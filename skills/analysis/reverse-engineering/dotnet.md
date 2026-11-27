@@ -1,6 +1,6 @@
 # .NET: assembly gerenciado, single-file bundle e NativeAOT
 
-Serve à seção 6 do `SKILL.md`. Os gates e as proibições também estão no `SKILL.md`. Estado (2026-11-26): `objdump -p` `conferido` contra `--help` em Kali Rolling; `ilspycmd` `não verificado` (`não instalado` lá). Em outra versão, confira `--help`.
+Serve ao ramo .NET do `SKILL.md`, passos 6.1 a 6.3. Os gates e as proibições ficam no `SKILL.md`. Estado (2026-11-26): `objdump -p` `conferido` contra `--help` em Kali Rolling; `ilspycmd` `não verificado` (`não instalado` lá). Em outra versão, confira `--help`.
 
 ## 6. .NET
 
@@ -28,8 +28,6 @@ ilspycmd -p -o ./App_src App.dll            # projeto compilável inteiro
 - O `objdump -p` lista a linha `CLR Runtime Header` para **todo** PE; só RVA e tamanho não zero
   indicam o diretório.
 
-**Gate:** diretório CLR não zero confirmado, hash do assembly, tipos/métodos de interesse
-decompilados e rotulados como reconstrução.
 
 ### 6.2 Single-file bundle
 
@@ -43,14 +41,11 @@ ilspycmd --bundle-entry App.dll -p -o ./App_src App
 ```
 
 Inspecione cada assembly extraído como na 6.1, guardando o hash do host e de cada membro.
-**Gate:** lista de membros do bundle e hash de cada assembly analisado.
 
 ### 6.3 NativeAOT
 
 Código de máquina nativo: decompiladores de CIL **não** recuperam os corpos de método. Sem
-metadados CLI, classifique como rota nativa (seção 4) e descreva a saída como pseudocódigo
+metadados CLI, classifique como ramo nativo e descreva a saída como pseudocódigo
 inferido. Identifique pelos bytes e metadados do loader, não por sufixo. PDB/debug/dSYM só valem
 se casarem com a imagem. Tipos recuperados não são o C# original. Unity IL2CPP (`global-metadata.dat`)
 é formato próprio: fora do escopo desta skill.
-**Gate:** rota nativa escolhida e saída rotulada
-como pseudocódigo inferido.

@@ -1,28 +1,29 @@
 ---
 name: engagement-recon
 description: >
-  Prepare o início de um pentest autorizado quando ainda faltam escopo, caminho de
-  rede, mapa inicial ou modelo de ameaças. Não acione para uma técnica já definida
-  em ativos autorizados: reúso de credencial vai para post-exploitation, spraying
-  de domínio para active-directory e trabalho travado para progression.
+  Abra um pentest ou CTF autorizado de alvo técnico: pasta do engajamento, contrato,
+  rota e mapa inicial. Use também quando outra skill parar por campo do contrato vazio
+  ou ativo fora do escopo. Trabalho travado vai para progression.
 ---
 
 # Preparação, reconhecimento e modelagem de ameaças
 
-O resultado desta skill é um mapa inicial de ativos e hipóteses priorizadas, com
-limites de execução explícitos. O agente executa as ferramentas no ambiente onde elas estão
-instaladas (a própria máquina, ou o que `docs/environment.md` indicar), registra evidência no formato de `docs/engagement-contract.md` e
-entrega o mapa à skill técnica adequada.
+Abre o engajamento técnico: cria a pasta `engagements/<id>/`, preenche o contrato, confirma o caminho de
+rede, faz o reconhecimento inicial dentro dos limites e entrega hipóteses priorizadas à skill técnica. Volta
+a ser usada no meio do trabalho sempre que outra skill parar por lacuna de contrato.
 
 ## Quando usar e quando não usar
 
-**Use** no início de um engajamento técnico autorizado, quando ainda falta pelo menos um destes: contrato preenchido, caminho de rede do Kali até o alvo, mapa inicial de ativos ou hipóteses priorizadas.
+**Use** em dois momentos:
 
-| Não use quando | Vai para |
+- **Início:** falta ao menos um destes: contrato preenchido, caminho de rede da máquina de ataque até o alvo, mapa inicial de ativos, hipóteses priorizadas.
+- **Lacuna de contrato no meio do engajamento:** outra skill parou porque um campo está vazio, ou apareceu ativo, rede, conta ou técnica que o contrato não cobre. Aqui só os passos 1 a 3 e a saída reduzida.
+
+| Situação | Vai para |
 |---|---|
-| A técnica já está definida em ativo autorizado e mapeado | A skill da técnica (`web-exploitation`, `web-api-authorization`, `active-directory`…) |
+| A técnica já está definida em ativo autorizado e mapeado, com os campos que ela exige preenchidos | A skill da técnica (`web-exploitation`, `web-api-authorization`, `active-directory`, …) |
 | Há credencial obtida e a pergunta é onde reusá-la | `post-exploitation` |
-| O pedido é password spraying de domínio | `active-directory` |
+| O pedido é uma senha contra várias contas do domínio | `active-directory` |
 | A enumeração já foi feita e o trabalho travou | `progression` |
 | Produto e versão já são conhecidos e falta escolher a CVE | `cve-watch` |
 | O alvo é pessoa ou empresa, não infraestrutura | `investigation-intake` |
@@ -31,63 +32,107 @@ entrega o mapa à skill técnica adequada.
 
 | Entrada | Se faltar |
 |---|---|
-| Autorização e objetivo do engajamento (em CTF, o regulamento da plataforma e o alvo da máquina) | Pare e peça: sem autorização não há primeira requisição |
-| Campos de `docs/engagement-contract.md`: ativos, exclusões, janela, limites, contato, condições de parada | Registre a lacuna e peça o campo; siga só com passos que já cabem no escopo conhecido (seção 1) |
-| Identificador do alvo (IP, domínio, aplicação ou OVA do lab) | Peça; não descubra alvo varrendo fora do escopo |
-| Ambiente de execução com as ferramentas da seção 3 e rota de rede até o alvo (seção 2) | Peça ao operador; sem ele, faça só o preparo documental (seções 1 e 4) |
+| Autorização e objetivo (em CTF, o regulamento da plataforma e a máquina alvo) | Pare e peça: sem autorização não há primeira requisição |
+| Identificador do alvo (IP, domínio, aplicação, ou a VM de laboratório) | Peça; não descubra alvo varrendo fora do escopo |
+| Respostas do operador para os campos do contrato que você não pode deduzir | Registre a lacuna no campo e siga só com o que os campos preenchidos cobrem |
+| Máquina de ataque com as ferramentas e rota até o alvo | Peça ao operador; sem ela, faça só o preparo documental (passos 1 a 3 e 7) |
+| Em lacuna no meio do engajamento: a skill que parou, o campo ou ativo em questão e o `log.md` atual | Peça à skill de origem; não reabra o contrato inteiro |
 
-## 1. Antes da primeira requisição
+## Fluxo de decisão
 
-1. Preencha objetivo, ativos, exclusões, janela, limites de taxa e autenticação,
-   dados permitidos, contato e condições de parada em `docs/engagement-contract.md`.
-2. Diferencie claramente laboratório/CTF de ambiente de cliente. Não extrapole o
-   regulamento do CTF para terceiros ou serviços alcançados por pivot/SSRF.
-3. Se um campo essencial à ação estiver indefinido, registre a lacuna. Continue
-   apenas com passos que já caibam no escopo conhecido.
-4. Abra um inventário de hosts, interfaces, serviços, tecnologias, credenciais de
-   teste e hipóteses; cada atualização tem horário e fonte.
+1. Crie `engagements/<id>/` na raiz do projeto em uso (em CTF, `<id>` é o nome da máquina). Copie `docs/engagement-contract.md` para `contract.md` e abra `log.md` com as quatro partes da seção "O que o log.md contém". O modelo em `docs/` não se preenche. Se a pasta já existe, continue nela.
+2. Preencha **todos** os campos de "Regras de abordagem" do `contract.md`, um por um (seção "Campos do contrato"). O que o operador não souber fica escrito como lacuna, com a consequência.
+3. Confirme com o operador os campos que liberam ação de risco. Em lacuna no meio do engajamento, atualize só o campo em questão, date a mudança no `contract.md` e devolva à skill de origem.
+4. Confirme o caminho de rede até o alvo (seção "Caminho de rede") e registre interface, IP de origem e rota.
+5. Reconhecimento em camadas, do passivo ao ativo, dentro de "Limite de taxa" (seção "Reconhecimento"). Recurso: [reconhecimento.md](reconhecimento.md).
+6. Registre cada ativo, serviço e versão no inventário do `log.md`, com horário, fonte e grau de confiança.
+7. Modele: para cada ativo, uma hipótese no formato da seção "Modelagem", com teste mínimo e critério de parada. Priorize.
+8. Atribua o veredito e entregue a hipótese de maior prioridade à skill dona, com `contract.md` e `log.md`.
 
-## 2. Caminho de rede até o alvo
+## Regras e limites
 
-Vale para qualquer máquina de ataque: um Kali local, uma VM, um contêiner ou outro
-Linux. Se o projeto tem `docs/environment.md`, ele diz onde as ferramentas rodam
-aqui e quais atalhos existem para VPN e laboratório; sem esse arquivo, as
-ferramentas rodam na própria máquina e as checagens abaixo bastam.
+**Lacuna não autoriza.** Campo vazio ou desconhecido não amplia o teste: a ação que depende dele não acontece. Escreva no campo "não definido — <o que fica bloqueado>" em vez de deixá-lo em branco, para que a skill seguinte não precise adivinhar.
 
-| Cenário | Pré-checagem | Próximo passo |
+**CTF não é cliente.** O regulamento da plataforma autoriza a máquina alvo. Não se estende a terceiros, à infraestrutura da plataforma nem a serviços alcançados por pivô ou SSRF. Diga em "Modalidade" qual dos dois é.
+
+**Ativo novo.** Host, rede, domínio ou conta descobertos durante o trabalho não entram em escopo por terem sido vistos. Entram em "Ativos e contas em escopo" só com confirmação do operador (ou, em CTF, se forem parte declarada da máquina); até lá ficam no log como "visto, fora do escopo".
+
+**Reconhecimento não explora.** Esta skill observa e enumera. Não envia credencial, payload nem pedido que mude estado; fuzzing de conteúdo e força bruta ficam para a skill técnica, com os limites dela.
+
+**Uma VPN por vez.** Duas rotas ativas para redes de clientes ou plataformas diferentes fazem tráfego de um engajamento sair pela rede do outro.
+
+**Nada criado no alvo.** Esta skill não deve deixar alteração; se deixou (arquivo de saída num host de salto, por exemplo), a linha entra na tabela de alterações e é removida antes de sair.
+
+### Vereditos
+
+| Condição observada | Veredito | Estado no contrato |
 |---|---|---|
-| Alvo atrás de VPN (plataforma de CTF, cliente) | A VPN autorizada está de pé: interface `tun`/`wg` com IP e `ip route get <alvo>` saindo por ela | Subir somente o perfil autorizado; uma VPN por vez |
-| Alvo público em escopo | Sem VPN por padrão; `curl -s ifconfig.me` mostra a origem | Confirmar que essa origem é permitida pelo contrato |
-| Laboratório local ou rede isolada (VM importada, rede interna) | A máquina de ataque tem interface no mesmo segmento do alvo | Descobrir o alvo só dentro desse segmento |
+| Ativo em escopo, hipótese concreta, evidência inicial, teste mínimo e limite definidos | Pronto para validação | Hipótese registrada como `suspeita` |
+| Inventário feito, nenhuma hipótese sustentada por evidência | Superfície mapeada, sem hipótese | Nenhuma entrada de hipótese; inventário entregue |
+| O ativo ou a técnica não estão cobertos e o operador não respondeu | Bloqueado por escopo | `inconclusiva`, com o campo que falta; nada foi testado |
+| Lacuna no meio do engajamento resolvida | Contrato atualizado | Sem mudança de estado; a skill de origem retoma |
+| Pedido parcial ("só preencha o contrato", "só confira a rota") | Preparo parcial | Sem hipótese; o que não foi feito fica listado |
+| Sem rota até o alvo, ou ferramenta falhou | Sem resposta | `inconclusiva`; "não respondeu" não é "não existe" |
 
-Antes de usar shell reversa, confirme que o alvo alcança o IP escolhido como
-`LHOST` (o da interface que fala com o alvo). Se a máquina de ataque é controlada
-à distância, não confunda o IP de administração dela com `LHOST`.
+## Campos do contrato
 
-## 3. Reconhecimento em camadas
+Os catorze, com o que cada um destrava adiante. Nenhum é opcional.
 
-Comece por dados já fornecidos e observação passiva; depois faça enumeração ativa
-limitada pelo contrato. Registre também resultados negativos e limitações de rede.
+| Campo | Quem depende dele |
+|---|---|
+| Identificador e objetivo | Todas; critério de saída e relatório |
+| Ativos e contas em escopo | Todas; `pivoting-tunneling` para cada rede de destino; `post-exploitation` para a lista de hosts nomeados; `active-directory` para a lista de contas |
+| Exclusões e terceiros | Todas |
+| Janela e fuso | Todas; `report-retest` |
+| Modalidade | Regras de prova em `privesc-linux` e `privesc-windows` (o que é aceitável em laboratório e não em cliente) |
+| Técnicas permitidas | `privesc-*` (elevação local, exploit de CVE), `active-directory` (coleta em escala, roasting, coerção, relay), skills web (fuzzing, exploração) |
+| Limite de taxa | Toda varredura: esta skill, `progression`, `pivoting-tunneling`, skills web |
+| Tentativas de autenticação | `post-exploitation`, `active-directory`, `privesc-linux`; contas permitidas, máximo por conta e janela, margem de lockout |
+| Dados e credenciais | `post-exploitation` (coleta, amostra), `active-directory` (roasting, DCSync, dump completo) |
+| Persistência e modificações | Tudo que cria ou altera: ferramentas enviadas, túneis, vetores de `privesc-*`, escrita em AD. Itens irreversíveis são nominais |
+| Provas OOB e cloud | Túnel reverso, listener, SSRF, metadata |
+| Contato de deconfliction | Condições de parada de todas |
+| Condições de parada | Todas |
+| Relatório e reteste | `report-retest`: destino, prazo, regra de severidade, janela de reteste |
 
-1. **Identidade do ativo:** IP, hostname, domínio, ambiente e responsável em escopo.
-2. **Superfície:** portas/serviços e versões observadas; para web, caminhos, vhosts,
-   endpoints, autenticação e funções expostas; para domínio, controladores e trusts.
-3. **Contexto:** tecnologia, configuração aparente e privilégios disponíveis.
-4. **Confiança:** diferencie banner observado, versão inferida e versão confirmada.
-5. **Mudança de contexto:** nova credencial, host ou interface exige uma nova
-   enumeração **restrita ao que esse contexto abriu**, sem refazer scans iguais.
+Pergunte de forma fechada o que costuma ficar vago: quais contas podem receber tentativa de login e quantas por janela; se é permitido deixar arquivo temporário em host; se troca de senha, dump completo de credenciais ou reinício de serviço estão autorizados; qual a regra de severidade; quando é a janela de reteste.
 
-Use `nmap`, `curl`, `whatweb`, `dig` e ferramentas da skill específica conforme
-o alvo. Verifique opções na versão instalada antes de executar um comando
-invasivo. Fuzzing e brute force são último recurso e seguem os
-limites do contrato.
+## O que o log.md contém
 
-## 4. Modelagem de ameaças
+Um arquivo, quatro partes. O formato das três últimas está em `docs/engagement-contract.md`; o do inventário é o da linha abaixo.
 
-Para cada ativo, anote: valor para o objetivo, entrada controlável, fronteira de
-confiança, identidade exigida, controle observado, impacto possível e incerteza.
-Priorize uma hipótese pelo **caminho plausível e pela prova segura disponível**,
-não só pela severidade de uma CVE ou pelo número de ferramentas que a mencionam.
+1. **Inventário:** `host | nome/vhost | interface ou rede | como alcançado | serviço e versão | confiança (banner, inferida, confirmada) | horário e fonte`.
+2. **Registro de evidência por hipótese**, com os cinco estados.
+3. **Tentativas de autenticação**, uma linha por conta e serviço, com o saldo.
+4. **Alterações no alvo**, com comando de remoção.
+
+As skills seguintes acrescentam a este arquivo; nenhuma cria registro paralelo.
+
+## Caminho de rede
+
+| Cenário | Conferência | Depois |
+|---|---|---|
+| Alvo atrás de VPN (plataforma de CTF, cliente) | Interface `tun` ou `wg` com IP, e `ip route get <alvo>` saindo por ela | Só o perfil autorizado ativo |
+| Alvo público | Sem VPN por padrão; confira o IP de origem que o alvo verá | Confirme que essa origem é a combinada no contrato |
+| Laboratório local ou rede isolada | A máquina de ataque tem interface no mesmo segmento do alvo | Descubra o alvo só dentro desse segmento |
+
+Se o projeto tem `docs/environment.md`, ele diz onde as ferramentas rodam e que atalhos existem para VPN e para importar VM de laboratório; sem ele, as ferramentas rodam na própria máquina e a importação da VM é feita pelo operador no hipervisor, em rede isolada, antes do passo 4.
+
+Para conexão reversa mais adiante, o endereço de retorno é o da interface que fala com o alvo, não o de administração da máquina de ataque. Anote-o no log.
+
+## Reconhecimento
+
+1. **Dado já fornecido** e observação passiva primeiro.
+2. **Identidade do ativo:** IP, nome, domínio, ambiente, responsável.
+3. **Superfície:** portas, serviços e versões; em web, tecnologia, caminhos expostos, autenticação; em domínio, controladores.
+4. **Confiança:** separe banner observado, versão inferida e versão confirmada. Versão inferida não sustenta escolha de CVE.
+5. **Negativos e limites:** porta filtrada, serviço que não respondeu, rede que não foi alcançada entram no inventário como tais.
+
+Contexto novo (credencial, host, interface) pede enumeração restrita ao que ele abriu; isso é de `progression` ou da skill técnica, não um recomeço daqui.
+
+## Modelagem
+
+Para cada ativo: valor para o objetivo, entrada controlável, fronteira de confiança, identidade exigida, controle observado, impacto possível, incerteza. Priorize pelo caminho plausível e pela prova segura disponível, não pela severidade nominal de uma CVE nem por quantas ferramentas a citam.
 
 ```text
 Ativo: <host/app>
@@ -95,39 +140,41 @@ Superfície observada: <serviço, porta, endpoint>
 Identidade atual: <anônimo, usuário de teste, foothold>
 Hipótese: <entrada -> controle -> efeito possível>
 Evidência inicial: <comando/saída, horário>
-Teste mínimo permitido: <uma ação e limite>
+Teste mínimo permitido: <uma ação e o campo do contrato que a libera>
 Critério de parada: <sucesso, falha, lockout, instabilidade>
-Próxima skill: <nome e por quê>
+Skill dona: <slug e por quê>
 ```
 
-## 5. Critério de saída
+**Estado de verificação (2026-11-27).** Opções de `nmap`, `curl`, `whatweb`, `dig` e `ip` conferidas com `--help`; nada foi executado contra alvo. Detalhe em [reconhecimento.md](reconhecimento.md).
 
-A skill termina quando existem, registrados no formato de `docs/engagement-contract.md`:
+## Critério de saída
 
-- o contrato preenchido, ou a lacuna anotada campo a campo;
-- o caminho de rede confirmado (cenário da seção 2, rota e IP do Kali usados);
-- o inventário de ativos, com horário e fonte por entrada;
-- o bloco da seção 4 preenchido para cada hipótese priorizada;
-- um veredito:
-  - **Pronto para validação:** ativo em escopo, hipótese concreta, evidência inicial,
-    teste mínimo e limite definidos.
-  - **Superfície mapeada, sem hipótese:** inventário preservado, modelagem ainda aberta.
-  - **Bloqueado por escopo:** o ativo ou técnica indefinidos não foram testados; a
-    decisão está registrada.
+- **Início de engajamento:** `engagements/<id>/contract.md` com os catorze campos preenchidos ou com lacuna escrita; `log.md` aberto com as quatro partes; caminho de rede registrado; inventário com horário, fonte e confiança; um bloco de modelagem por hipótese priorizada; um veredito.
+- **Lacuna no meio do engajamento:** o campo foi atualizado e datado, ou a recusa do operador está registrada; a skill de origem recebeu a resposta.
+- **Pedido parcial:** o que foi pedido está feito e o restante está listado como não feito.
+- Pare se o operador não confirmar a autorização, ou se o alvo indicado não for o que responde no endereço dado.
 
-## 6. Próxima skill
+## Próxima skill
 
-- **Pronto para validação:** `cve-watch` (produto e versão conhecidos),
-  `web-exploitation`, `web-api-authorization`, `active-directory` ou outra skill
-  específica do serviço. Entregue o registro, o inventário e os limites restantes.
-- **Superfície mapeada, sem hipótese:** volte à modelagem (seção 4); `progression`
-  ajuda quando a enumeração já foi suficiente e o próximo passo não está claro.
-- **Bloqueado por escopo:** nenhuma; peça esclarecimento sobre o limite concreto.
+| Resultado | Vai para | Entrega |
+|---|---|---|
+| Produto e versão confirmados | `cve-watch` | Produto, versão, como foi confirmada |
+| Aplicação web | `web-exploitation`, `php-exploitation`, `web-api-authorization` ou `jwt-pentest`, conforme a hipótese | URL, tecnologia, conta de teste |
+| Domínio Windows | `active-directory` | DC, domínio, ponto de partida, contas permitidas |
+| App móvel, binário ou código no escopo | `mobile-android`, `mobile-ios`, `reverse-engineering`, `code-understanding` | O artefato e o que o contrato permite |
+| Lacuna resolvida | A skill de origem | Campo atualizado |
+| Superfície mapeada, sem hipótese | Volte ao passo 7; se a enumeração já foi suficiente, `progression` | Inventário |
+| Bloqueado por escopo | Nenhuma; aguarde o operador | A pergunta fechada que falta responder |
+
+Em todos os casos a entrega inclui `contract.md` e `log.md`.
+
+## Recursos
+
+- [reconhecimento.md](reconhecimento.md) — comandos de conferência de rota e de reconhecimento por camada, com limite de taxa, e o estado de verificação das ferramentas. Abra nos passos 4 e 5.
 
 ## Referências
 
-- `docs/environment.md` (opcional) — onde as ferramentas rodam e atalhos de rede nesta instalação.
-- `docs/engagement-contract.md` — regras de abordagem e evidência.
+- `docs/engagement-contract.md` — modelo do contrato e formatos do `log.md`.
 - `docs/skill-routing.md` — escolha e passagem entre disciplinas.
-
-> **Estado de verificação (2026-11-26).** `conferido` (opções batem com `--help`, sem execução contra alvo) em Kali Rolling: `nmap` 7.991, `curl` 8.22.0 (`-s`), `whatweb` 0.6.4, `dig` 9.20.30, `ip` (iproute2 7.3.0; `ip route get`). `não verificado`: o serviço externo `ifconfig.me` e qualquer resultado contra alvo. Em outro sistema ou versão, confira `--help` antes de usar.
+- `docs/environment.md` (opcional) — onde as ferramentas rodam e atalhos de rede nesta instalação.
+- [Nmap — guia de referência](https://nmap.org/book/man.html), consultado em 2026-11-27.

@@ -235,6 +235,69 @@ class SkillFrameworkTests(unittest.TestCase):
         self.write_manifest()
         self.assertEqual(self.run_cli("validate").returncode, 0)
 
+    # --- contract v2 ---------------------------------------------------------
+
+    V2_HEAD = "---\nname: one\ndescription: Use for the first task.\n---\n# One\n"
+    V2_BODY = (
+        "## Quando usar e quando não usar\nx\n## Entrada exigida\nx\n## Fluxo de decisão\n1. x\n"
+        "## Critério de saída\nx\n## Próxima skill\n- `two`\n## Referências\n- Source\n"
+    )
+
+    def v2(self, body=None, head=None):
+        self.entries[0]["contract"] = "v2"
+        self.one.write_text((head or self.V2_HEAD) + (body or self.V2_BODY))
+        self.write_manifest()
+        return self.issues()
+
+    def test_contract_v2_accepts_minimal_skill(self):
+        self.assertNotIn("contract v2", self.v2())
+
+    def test_contract_v2_limits_bytes_and_prose_line_length(self):
+        out = self.v2(self.V2_BODY + "y" * 401 + "\n| " + "t" * 500 + " |\n```\n" + "c" * 500 + "\n```\nEstado de verificação (2026-11-27): conferido.\n")
+        self.assertEqual(out.count("characters, limit 400"), 1, out)
+        out = self.v2(self.V2_BODY + ("palavra " * 40 + "\n") * 80)
+        self.assertIn("one: contract v2: SKILL.md has", out)
+
+    def test_contract_v2_requires_early_decision_flow(self):
+        late = self.V2_BODY.replace("## Fluxo de decisão\n1. x\n", "") + "x\n" * 90 + "## Fluxo de decisão\n1. x\n"
+        self.assertIn("section 'Fluxo de decisão' must start by line 80", self.v2(late))
+
+    def test_contract_v2_requires_dated_verification_state(self):
+        body = self.V2_BODY + "```\nls\n```\nComandos conferido.\n"
+        self.assertIn("'Estado de verificação' needs a date", self.v2(body))
+        self.assertNotIn("needs a date", self.v2(body + "**Estado de verificação (2026-11-27).** conferido.\n"))
+
+    def test_contract_v2_next_skill_must_cover_routing_passages(self):
+        (self.root / "docs").mkdir()
+        (self.root / "docs/skill-routing.md").write_text(
+            "| Entrada | Primeira skill | Passagem |\n|---|---|---|\n| a | `one` | `two` se x |\n| b | `two` | fim |\n"
+        )
+        self.assertNotIn("lacks routing passage", self.v2())
+        self.assertIn("one: contract v2: Próxima skill lacks routing passage: two",
+                      self.v2(self.V2_BODY.replace("- `two`", "- fim")))
+
+    def test_contract_v2_rejects_numbered_section_of_another_skill_and_build_provenance(self):
+        out = self.v2(self.V2_BODY + "Veja `two`, seção 8.\nCitado conforme o design.\n")
+        self.assertIn("cite a section of two by title", out)
+        self.assertIn("build provenance in text: conforme o design", out)
+
+    def test_contract_v2_checks_resources(self):
+        paragraph = "Esta regra aparece igual no corpo e no recurso e por isso tem de morar em um lugar só, não em dois arquivos.\n"
+        resource = self.one.parent / "extra.md"
+        resource.write_text("# Extra\n" + paragraph)
+        out = self.v2(self.V2_BODY + paragraph)
+        self.assertIn("one: contract v2: resource not cited in SKILL.md: extra.md", out)
+        self.assertIn("one/extra.md: contract v2: repeats a paragraph of SKILL.md", out)
+        resource.write_text("# Extra\n" + "linha de recurso\n" * 1200)
+        self.assertIn("one/extra.md: contract v2: 20", self.v2(self.V2_BODY + "Abra [extra.md](extra.md).\n"))
+
+    def test_origin_terms_file_blocks_listed_names_in_any_contract(self):
+        self.one.write_text(self.one.read_text() + "Baseado no ProjetoAlheio.\n")
+        self.write_manifest()
+        self.assertNotIn("origin term", self.issues())
+        (self.root / ".origin-terms").write_text("# local\nprojetoalheio\n")
+        self.assertIn("one: origin term: ProjetoAlheio", self.issues())
+
     def test_legacy_contract_skips_section_check(self):
         self.one.write_text(self.one.read_text() + "\n[self](SKILL.md)\n")
         self.write_manifest()
@@ -366,14 +429,22 @@ class SkillFrameworkTests(unittest.TestCase):
         self.assertTrue(entries)
         for entry in entries:
             body = (PROJECT / "skills" / entry["group"] / entry["name"] / "SKILL.md").read_text()
-            for needle in ("docs/investigation-case.md", "## 2. Entrada exigida",
-                           "## 6. Critério de saída", "## 7. Próxima skill"):
+            for needle in ("docs/investigation-case.md", "cases/<id>/case.md", "## Entrada exigida",
+                           "## Fluxo de decisão", "## Critério de saída", "## Próxima skill"):
                 self.assertIn(needle, body, entry["name"])
 
     def test_catalog_has_no_legacy_contract_and_no_size_exception(self):
         for entry in json.loads((PROJECT / "skills/manifest.json").read_text())["skills"]:
-            self.assertEqual(entry["contract"], "v1", entry["name"])
+            self.assertEqual(entry["contract"], "v2", entry["name"])
             self.assertLessEqual(entry["max_lines"], 500, entry["name"])
+
+    def test_catalog_routing_cases_cover_each_skill_from_both_sides(self):
+        cases = json.loads((PROJECT / "skills/evals/routing-cases.json").read_text())["cases"]
+        for entry in json.loads((PROJECT / "skills/manifest.json").read_text())["skills"]:
+            name = entry["name"]
+            positives = [case for case in cases if case["kind"] == "positive" and case["expect"] == name]
+            self.assertGreaterEqual(len(positives), 2, f"{name}: needs two positive cases")
+            self.assertTrue(any(case.get("not") == name for case in cases), f"{name}: never the wrong answer of a near-miss")
 
     def test_real_catalog_validates_and_links_are_in_place(self):
         result = subprocess.run([sys.executable, str(SCRIPT), "check"], text=True, capture_output=True)

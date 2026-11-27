@@ -2,6 +2,8 @@
 
 Preencha este contrato antes de executar ações no alvo. Em CTF, o regulamento da plataforma e o alvo da máquina fazem o papel de autorização. Um campo desconhecido não autoriza ampliar o teste: registre a lacuna e continue somente com ações já cobertas.
 
+Este arquivo é o modelo e não se preenche. Cada engajamento tem uma pasta `engagements/<id>/` na raiz do projeto em uso, fora de qualquer repositório publicado, com `contract.md` (cópia preenchida deste contrato) e `log.md` (o registro único descrito abaixo: evidências, inventário, tentativas e alterações). Em CTF vale a mesma pasta, com o nome da máquina como `<id>`. `engagement-recon` cria a pasta, as skills técnicas acrescentam ao `log.md` e `report-retest` lê dele.
+
 ## Regras de abordagem
 
 | Campo | Valor do engajamento |
@@ -44,4 +46,47 @@ Rollback e confirmação da restauração:
 Próximo teste ou skill responsável:
 ```
 
-**Passagem entre skills:** entregue o registro, o inventário de ativos e os limites restantes. A skill seguinte não repete enumeração já concluída e não herda uma hipótese como fato. Ao chegar ao relatório, cada achado confirmado deve apontar para as entradas e artefatos que sustentam seus passos e impacto.
+## Estados e vereditos
+
+O campo `Estado` tem cinco valores e toda skill usa estes. Uma skill pode ter vereditos mais finos (por exemplo "pré-condição presente, não disparada"), desde que diga a qual estado cada um corresponde.
+
+| Estado | Quando |
+|---|---|
+| `suspeita` | Há sinal (scanner, versão, leitura de código) e nenhum teste próprio |
+| `em validação` | O teste começou e ainda não respondeu à hipótese |
+| `confirmada` | O efeito foi observado no alvo ou em réplica fiel, com o artefato guardado |
+| `descartada` | Um teste que cobre a hipótese deu negativo, com o artefato guardado |
+| `inconclusiva` | O teste não pôde ser feito ou não respondeu; a lacuna está escrita |
+
+O estado responde à hipótese da entrada. "O bug dispara" e "esta técnica de exploração funciona" são hipóteses diferentes, com entradas diferentes: a primeira pode estar `confirmada` e a segunda `descartada`. Candidato recebido de outra skill chega com o estado que ela registrou e não é herdado como fato; quem valida abre a própria entrada.
+
+## Tentativas de autenticação
+
+Toda tentativa de login conta contra o campo "Tentativas de autenticação", venha de onde vier: reúso de credencial, spraying, `su` local, enumeração que autentica, ferramenta automática com modo de força bruta. Antes de cada tentativa, some a linha no `log.md`; a skill seguinte parte do saldo, não do zero.
+
+```text
+Conta | Serviço e host | Tentativas nesta janela | Máximo do contrato | Última (horário e fuso) | Resultado
+```
+
+- **Reúso** é uma credencial já obtida contra hosts ou serviços nomeados; quem autentica é `post-exploitation`.
+- **Spraying** é uma senha contra várias contas; só em `active-directory`, com lista de contas e margem de lockout do contrato.
+- `progression` prioriza e registra o par conta/serviço a testar; não testa credencial.
+- Usar de novo uma credencial **já comprovada no mesmo serviço** (reenumerar autenticado, reabrir a sessão) não é teste de credencial: qualquer skill pode fazê-lo, somando ao saldo.
+- Senha achada no host e testada em `su` ou `sudo` **nesse mesmo host** é vetor de elevação local, de `privesc-linux`: uma tentativa por conta com indício, somada ao saldo. No Windows, credencial achada segue para `post-exploitation`.
+- Pedido com token ou cookie forjado não é tentativa de autenticação: conta no "Limite de taxa".
+
+## Alterações no alvo
+
+Tudo que a operação cria ou muda no alvo ou na máquina de ataque entra no `log.md` **no momento em que é feito**, com o comando que desfaz. Quem cria remove antes de passar adiante. A exceção é o que a skill seguinte precisa em pé (um túnel, uma sessão, um listener): fica como item aberto, com o comando de remoção completo (os dois lados, na ordem de fechamento) e a skill que depende dele. Se o trabalho passar a outra skill que ainda o usa, troca-se o nome da dependente na linha. Quem encerra o último uso remove antes o que criou nos hosts que só alcança por ele e então executa o comando. O que não puder ser removido fica como pendência com o motivo. `report-retest` só confere a lista: não executa rollback de outra skill, e não se chega a ela com item aberto sem motivo escrito.
+
+```text
+O quê (arquivo, conta, serviço, túnel, regra, configuração) | Onde | Criado em | Comando de remoção | Removido em / pendência
+```
+
+Ação **irreversível** não tem comando de remoção: troca de senha de conta real, exclusão, sobrescrita sem cópia e extração em massa de credenciais (base do domínio inteira, ou SAM, LSA e memória do LSASS de um host), porque o que foi extraído não volta. Só se executa com item nominal em "Persistência e modificações" ou "Dados e credenciais", e a entrada diz `irreversível`.
+
+**Exemplo nunca mais largo que o gate:** se a skill limita a ação a hosts nomeados, a uma conta ou a uma taxa, todo comando escrito nela obedece ao mesmo limite. Comando que escreve, extrai em massa, autentica ou varre cita ao lado o campo do contrato que o libera.
+
+## Passagem entre skills
+
+Entregue o `log.md` atualizado (evidências, inventário de ativos, saldo de tentativas, alterações pendentes) e diga o artefato que a skill seguinte recebe. A skill seguinte não repete enumeração já concluída e não herda uma hipótese como fato. Se ela exigir uma entrada que a anterior não produz, a lacuna é registrada e resolvida antes de continuar, não contornada. Ao chegar ao relatório, cada achado confirmado deve apontar para as entradas e artefatos que sustentam seus passos e impacto.

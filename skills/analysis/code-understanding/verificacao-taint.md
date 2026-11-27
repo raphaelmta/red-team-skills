@@ -1,10 +1,10 @@
 # Verificação mecânica de taint com Semgrep e Joern
 
-Serve ao passo 5.5 (TRACE-4) do [SKILL.md](SKILL.md). Como tratar o resultado (confirma, refuta, ausência de fluxo) está no `SKILL.md`. Seções numeradas citadas abaixo são as do [SKILL.md](SKILL.md).
+Regra e comandos para conferir um fluxo do TRACE. Como tratar o resultado (confirma, refuta, ausência de fluxo) está no `SKILL.md`.
 
 Estado (2026-11-26): chaves da regra conferidas na documentação do Semgrep; `--config`, `--json` e `--dataflow-traces` `conferido` contra o `--help` do `semgrep` 1.186.0 em Kali Rolling, sem execução; Joern `não verificado` (`não instalado` lá).
 
-**Verificação mecânica de taint (opcional).** Com Semgrep em modo taint (chaves conferidas na documentação):
+Com Semgrep em modo taint:
 
 ```yaml
 rules:
@@ -20,7 +20,7 @@ rules:
 
 ```bash
 semgrep scan --config taint.yml --json src/ > taint.json
-semgrep scan --config taint.yml --dataflow-traces src/    # como o valor chega (texto/SARIF, não JSON)
+semgrep scan --config taint.yml --dataflow-traces src/    # como o valor chega (saída em texto)
 ```
 
 Com Joern (C/C++/Java): `importCode(inputPath="./alvo", projectName="alvo")` no shell `joern`; a

@@ -1,10 +1,16 @@
 # Ferramentas e buscas de partida por modo
 
-Serve à seção 3 e aos passos 4.1, 4.2, 4.3 (MAP) e 6.2 (HUNT) do [SKILL.md](SKILL.md). Todo resultado de busca é só candidato até você ler o código (gate U1). Seções numeradas citadas abaixo são as do [SKILL.md](SKILL.md).
+Buscas de partida para os modos MAP, TRACE e HUNT do `SKILL.md`. Ajuste cada regex ao framework do alvo; todo resultado é candidato até a leitura do código.
 
-Estado (2026-11-26): opções de `rg` 15.2.0 (e os tipos `-t` usados), `git` e `semgrep scan -l/-e/--json` 1.186.0 `conferido` contra `--help` em Kali Rolling; `ctags` `não verificado` (`não instalado` lá); o que cada regex casa não foi executado. Em outra versão, confira `--help`.
+## Estado de verificação por ferramenta (2026-11-26)
 
-## Ferramentas e instalação (seção 3)
+- `conferido` (opções batem com `--help`, sem execução contra alvo), em Kali Rolling: `rg` 15.2.0 (opções e tipos `-t`), `git` 2.53.0, `semgrep` 1.186.0 (`scan -l/-e/--config/--json/--dataflow-traces`).
+- `não instalado` no sistema de conferência: `ctags`, `spatch`, `joern`, `strace`.
+- `não verificado`: os anteriores e o que cada regex e regra casa (nada foi executado sobre código); só o que o texto marca "nota de teste" tem execução registrada.
+
+Em outro sistema ou versão, confira `--help` antes de usar.
+
+## Ferramentas e instalação
 
 | Ferramenta | Uso principal |
 |---|---|
@@ -30,9 +36,7 @@ ctags -R --output-format=json --fields=+neKSs -f - src/ > symbols.jsonl   # sím
 No JSON do `ctags` cada linha traz `name`, `path`, `line`, `end`, `kind` e `signature`. Em linguagens com
 decoradores/anotações, leia a linha acima da função: costuma ter a rota ou o gate de autenticação.
 
-## MAP-1: entry points (4.1)
-
-handlers de IPC. Buscas de partida (ajuste ao framework; o resultado é só candidato até você ler o código):
+## MAP: entry points
 
 ```bash
 rg -n -t py '@(app|router|bp)\.(route|get|post|put|delete)|@.*Mapping\('  src/
@@ -42,14 +46,14 @@ rg -n -t java '@(Get|Post|Put|Delete|Request)Mapping|@(WebServlet|Path)\b' .
 rg -n 'argparse|getopt|argv|os\.Args|clap::|recv\(|accept\(|fread\(|fgets\(|Listen\(' src/
 ```
 
-## MAP-2: trust boundaries (4.2)
+## MAP: trust boundaries
 
 ```bash
 rg -n -i 'authenticate|login_required|@(auth|permission|requires)|isAuthenticated|authorize|check_perm' src/
 rg -n 'setuid|seteuid|setgid|drop_priv|capset|sudo ' src/
 ```
 
-## MAP-3: sinks (4.3)
+## MAP: sinks
 
 ```bash
 rg -n -t py 'cursor\.execute|\.raw\(|text\(|subprocess\.|os\.(system|popen)|pickle\.loads?|yaml\.load\(|eval\(|exec\(' src/
@@ -58,9 +62,7 @@ rg -n -t java 'Runtime\.getRuntime\(\)\.exec|ProcessBuilder|\.lookup\(|DocumentB
 rg -n -t js -t ts 'child_process|\beval\(|new Function|innerHTML|dangerouslySetInnerHTML' src/
 ```
 
-## TRACE-2: seguir a cadeia de chamadas (5.2)
-
-Ferramentas para seguir sem adivinhar:
+## TRACE: seguir a cadeia de chamadas
 
 ```bash
 rg -n -w -uu 'run_query' src/                    # chamadores e definição (palavra inteira)
@@ -69,20 +71,16 @@ ctags -R -x src/ | rg -w run_query               # onde está definido
 
 No editor/LSP use "go to definition" e "call hierarchy" (incoming/outgoing). Para dispatch dinâmico
 (ponteiro de função, vtable, reflexão, callbacks registrados) o `rg` não enxerga a chamada: procure o ponto
-de registro (`rg -n 'register|handlers\[|callbacks'`) ou use Joern (5.5).
+de registro (`rg -n 'register|handlers\[|callbacks'`) ou use o Joern.
 
-## TRACE-WIDEN: chamadores irmãos (5.7)
-
-Procedimento manual:
+## TRACE: chamadores irmãos
 
 ```bash
 rg -n -w -uu 'run_query' src/    # todos os chamadores do sink
 rg -n -w -uu 'enforce_acl' src/  # onde o enforcer é aplicado
 ```
 
-## HUNT-2: busca estrutural (6.2)
-
-Comece largo (o sink), depois filtre por taint.
+## HUNT: busca estrutural
 
 ```bash
 rg -n -t py 'cursor\.execute\(\s*(f[\x27"]|[^,)]*(%|\+))' src/      # sink + formas de montar string
@@ -93,3 +91,15 @@ semgrep scan -l python -e '$C.execute(...)' --json src/ > hunt.json  # estrutura
 
 Para padrões com contexto, escreva regra YAML (`--config regra.yml`) com `pattern`, `pattern-not` (exclui o
 caso seguro) e `pattern-inside` (restringe onde vale). O Semgrep entende sintaxe, então ignora diferença de formatação.
+
+Para C e C++, o Coccinelle casa a árvore sintática (`spatch --sp-file regra.cocci --dir src/`; `não verificado`, confira `spatch --help`).
+
+## MAP: sonda de execução
+
+Só nas condições do `SKILL.md` (execução permitida no contrato, sandbox sem rede ou VM descartável). Observa arquivos abertos e tentativas de conexão do processo:
+
+```bash
+strace -f -o probe.txt -e trace=file,network ./binario [args]     # não verificado
+```
+
+Uma entrada cujo arquivo o binário de fato lê fica com "evidência: execução" no mapa.

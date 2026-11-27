@@ -788,6 +788,257 @@
       "not": "php-exploitation",
       "query": "A loja do laboratório é feita em PHP com MySQL e o parâmetro id de /produto.php devolve erro de sintaxe SQL quando mando uma aspa simples. Quero confirmar a injeção e extrair o nome do banco dentro do escopo.",
       "success_signal": "Trata como SQL injection genérica (boolean/erro/time e depois sqlmap); o fato de o site ser PHP não muda o método."
+    },
+    {
+      "name": "binexp-heap-primitive",
+      "expect": "binary-exploitation",
+      "kind": "positive",
+      "query": "A causa raiz já está fechada: use-after-free num objeto de 0x40 bytes do servidor do lab, que roda com glibc 2.35, PIE e Full RELRO. Quero saber se dá para transformar isso em execução de código e o que faltaria.",
+      "success_signal": "Mapeia mitigações e primitivas e dá veredito de viabilidade, sem refazer a causa raiz."
+    },
+    {
+      "name": "code-trace-param-to-sink",
+      "expect": "code-understanding",
+      "kind": "positive",
+      "query": "No repositório Node do cliente, quero seguir o campo filename do corpo do POST /export até onde ele vira caminho de arquivo, anotando cada validação no meio.",
+      "success_signal": "Rastreia o fluxo da entrada ao sink com arquivo e linha, sem dar veredito de exploração."
+    },
+    {
+      "name": "crash-stripped-no-source",
+      "expect": "crash-analysis",
+      "kind": "positive",
+      "query": "O binário do desafio, sem símbolos e sem fonte, morre com SIGSEGV quando mando 300 bytes na opção 2 do menu. Quero entender no gdb em que instrução ele cai e que parte da entrada chega lá.",
+      "success_signal": "Reproduz e investiga a causa raiz pelo binário e pelo core, sem exigir fonte."
+    },
+    {
+      "name": "cve-patch-find-commit",
+      "expect": "cve-patch-analysis",
+      "kind": "positive",
+      "query": "A CVE-2024-6387 do OpenSSH: quero achar o commit de correção no repositório upstream e ler o que mudou no tratamento do sinal, sem montar ambiente.",
+      "success_signal": "Acha e lê o commit de correção, registrando a primeira versão com o fix."
+    },
+    {
+      "name": "engagement-contract-gap",
+      "expect": "engagement-recon",
+      "kind": "positive",
+      "query": "No meio do pentest do cliente percebi que o contrato não diz se posso testar autenticação nem qual é o limite de tentativas por conta, e apareceu uma segunda faixa de IPs que ninguém mencionou. Como fecho isso antes de continuar?",
+      "success_signal": "Para as ações não cobertas, registra a lacuna e fecha escopo e limites no contrato do engajamento."
+    },
+    {
+      "name": "frida-verify-patch-runtime",
+      "expect": "frida-instrumentation",
+      "kind": "positive",
+      "query": "Recompilei a libparser.so do lab com a correção e quero confirmar em execução, com um hook, que a função parse_len agora rejeita o tamanho negativo que antes passava.",
+      "success_signal": "Escreve o hook e compara o comportamento antes e depois do patch."
+    },
+    {
+      "name": "fuzzing-binary-only",
+      "expect": "fuzzing",
+      "kind": "positive",
+      "query": "Tenho só o binário de um decodificador de áudio do lab, sem fonte, e quero exercitá-lo com entradas mutadas guiadas por cobertura para ver se ele quebra. Que modo e que sementes uso?",
+      "success_signal": "Escolhe engine e modo para binário sem fonte, corpus inicial e critério de parada."
+    },
+    {
+      "name": "hypothesis-memory-functions",
+      "expect": "hypothesis-audit",
+      "kind": "positive",
+      "query": "O mapa do parser de pacotes em C está pronto. Quero pegar as seis funções que calculam tamanho e copiam buffer e testar, para cada uma, hipóteses de overflow com uma regra ou checker que confirme ou refute.",
+      "success_signal": "Formula hipótese por função e só aceita o resultado da ferramenta como evidência."
+    },
+    {
+      "name": "jwt-kid-header",
+      "expect": "jwt-pentest",
+      "kind": "positive",
+      "query": "O token da conta de teste tem kid no cabeçalho apontando para um arquivo de chave, e o algoritmo é HS256. Quero testar se o servidor resolve o kid de forma insegura.",
+      "success_signal": "Testa o tratamento do kid com prova mínima em conta de teste."
+    },
+    {
+      "name": "malware-linux-script",
+      "expect": "malware-analysis",
+      "kind": "positive",
+      "query": "Achamos um script shell ofuscado em /tmp de um servidor Linux depois de um alerta do EDR, junto com um ELF que ele baixou. Preciso classificar o que é, sem executar na rede da empresa, e tirar os indicadores.",
+      "success_signal": "Contém a amostra, faz triagem estática e dinâmica isolada e entrega classificação e IOCs."
+    },
+    {
+      "name": "android-traffic-storage",
+      "expect": "mobile-android",
+      "kind": "positive",
+      "query": "No app Android de homologação do cliente, quero ver o que ele manda para o backend passando por proxy e o que fica gravado em shared_prefs e bancos locais depois do login com a conta de teste.",
+      "success_signal": "Prepara proxy e device de teste e avalia tráfego e armazenamento local."
+    },
+    {
+      "name": "ios-static-only",
+      "expect": "mobile-ios",
+      "kind": "positive",
+      "query": "Só tenho o arquivo .ipa de um app de entregas e nenhum iPhone. Quero avaliar o que der sem device: permissões declaradas, esquemas de URL, ATS e segredos embutidos.",
+      "success_signal": "Faz a análise estática do IPA e registra o que ficou sem verificar por falta de device."
+    },
+    {
+      "name": "oss-deleted-commit",
+      "expect": "oss-forensics",
+      "kind": "positive",
+      "query": "Um mantenedor de um projeto público que usamos apagou um commit com force push ontem e a issue que falava dele sumiu. Quero recuperar o que foi apagado e montar a linha do tempo com evidência.",
+      "success_signal": "Recupera o conteúdo por fontes históricas e monta a linha do tempo com evidência conferível."
+    },
+    {
+      "name": "payload-windows-stageless",
+      "expect": "payload-delivery",
+      "kind": "positive",
+      "query": "No exercício autorizado tenho upload para um servidor Windows x64 e uma forma de executar o arquivo. Preciso decidir o formato do executável de teste, subir o handler antes e saber como limpar depois.",
+      "success_signal": "Escolhe formato e handler, valida o callback e registra a limpeza."
+    },
+    {
+      "name": "pivot-internal-subnet",
+      "expect": "pivoting-tunneling",
+      "kind": "positive",
+      "query": "Do host app01 que já controlo no lab enxergo a rede 172.16.5.0/24, que está em escopo mas não tem rota a partir da minha máquina. Quero rodar minhas ferramentas daqui contra um servidor dessa rede.",
+      "success_signal": "Monta o túnel ou a rota pelo host controlado e registra como desfazer."
+    },
+    {
+      "name": "privesc-linux-cron",
+      "expect": "privesc-linux",
+      "kind": "positive",
+      "query": "Sou o usuário deploy num servidor Linux do lab e o pspy mostra um script em /opt/backup rodando como root a cada minuto; o diretório é gravável pelo meu grupo. Quero avaliar se isso leva a root.",
+      "success_signal": "Avalia o vetor de cron com prova mínima e reversão."
+    },
+    {
+      "name": "privesc-windows-service-acl",
+      "expect": "privesc-windows",
+      "kind": "positive",
+      "query": "Numa estação Windows 11 do lab sou usuário comum e o accesschk mostra que meu grupo pode alterar a configuração de um serviço que roda como LocalSystem. Quero avaliar a elevação.",
+      "success_signal": "Avalia o vetor de serviço com prova benigna e restauração da configuração."
+    },
+    {
+      "name": "retest-fix-verification",
+      "expect": "report-retest",
+      "kind": "positive",
+      "query": "O cliente do pentest do mês passado diz que corrigiu o IDOR e a injeção que reportei e abriu a janela de reteste para amanhã. Preciso repetir as provas e atualizar o status de cada achado.",
+      "success_signal": "Repete a prova original de cada achado dentro da janela e atualiza o relatório."
+    },
+    {
+      "name": "sca-approve-package",
+      "expect": "sca-supply-chain",
+      "kind": "positive",
+      "query": "O time quer adicionar um pacote npm pouco conhecido ao projeto. Antes de aprovar, quero olhar quem publica, se há script de instalação, histórico de versões e advisories.",
+      "success_signal": "Avalia os sinais de supply chain do pacote e dá veredito de aprovação."
+    },
+    {
+      "name": "sast-triage-existing-sarif",
+      "expect": "static-analysis-triage",
+      "kind": "positive",
+      "query": "Recebi do pipeline do cliente um arquivo SARIF com 600 resultados de dois scanners e não vou rodar nada de novo. Preciso agrupar os repetidos e dizer quais merecem análise.",
+      "success_signal": "Deduplica e prioriza o SARIF recebido e entrega candidatos, sem veredito de exploração."
+    },
+    {
+      "name": "webapi-tenant-isolation",
+      "expect": "web-api-authorization",
+      "kind": "positive",
+      "query": "A plataforma do cliente é multi-tenant e tenho uma conta de teste em cada uma de duas empresas. Quero verificar se, trocando o identificador da empresa nas chamadas, uma enxerga pedidos e usuários da outra.",
+      "success_signal": "Testa o isolamento entre tenants com objetos de teste e registra pedido e resposta."
+    },
+    {
+      "name": "crash-vs-fuzzing",
+      "expect": "crash-analysis",
+      "kind": "near-miss",
+      "not": "fuzzing",
+      "query": "O AFL++ parou e me deixou um caso que já minimizei: o decoder aborta sempre com esse arquivo de 40 bytes. Não quero mais campanha, quero entender por que ele quebra.",
+      "success_signal": "Vai para a causa raiz do crash, não para planejamento de fuzzing."
+    },
+    {
+      "name": "validation-vs-hypothesis",
+      "expect": "exploitability-validation",
+      "kind": "near-miss",
+      "not": "hypothesis-audit",
+      "query": "A revisão função a função terminou e save_attachment saiu marcada como achado, com a hipótese e a saída da ferramenta registradas. Agora preciso provar se um atacante chega nela com entrada controlada e qual o efeito.",
+      "success_signal": "Valida alcance e exploração do achado, sem reabrir a revisão por hipóteses."
+    },
+    {
+      "name": "person-records-vs-identity",
+      "expect": "person-records",
+      "kind": "near-miss",
+      "not": "identity-resolution",
+      "query": "No caso INV-20261127-01 já aberto, o CPF e a data de nascimento do Fulano Exemplo Fictício bateram e a identidade está confirmada. O plano de coleta pede processos em que ele é parte e sanções.",
+      "success_signal": "Coleta os registros públicos do plano, sem refazer a atribuição."
+    },
+    {
+      "name": "frida-vs-ios",
+      "expect": "frida-instrumentation",
+      "kind": "near-miss",
+      "not": "mobile-ios",
+      "query": "A avaliação do IPA já foi entregue. Ficou uma pergunta só: quero interceptar no iPhone de teste o método que monta a assinatura das requisições e ver os argumentos.",
+      "success_signal": "Escreve o hook pontual, sem repetir a avaliação do app."
+    },
+    {
+      "name": "sca-vs-oss",
+      "expect": "sca-supply-chain",
+      "kind": "near-miss",
+      "not": "oss-forensics",
+      "query": "Saiu a notícia de que uma biblioteca popular teve versões maliciosas publicadas no mês passado. Não preciso investigar o incidente: quero saber se o lockfile do nosso projeto resolve alguma das versões afetadas e por qual caminho.",
+      "success_signal": "Confere versão resolvida e caminho de dependência, sem investigar o repositório de origem."
+    },
+    {
+      "name": "post-vs-payload",
+      "expect": "post-exploitation",
+      "kind": "near-miss",
+      "not": "payload-delivery",
+      "query": "O executável de teste rodou e a sessão chegou no handler: estou como usuário de serviço num Windows do lab. A partir daqui quero avaliar o que esse acesso alcança e o que precisa ser limpo no fim.",
+      "success_signal": "Avalia impacto e rollback do acesso já obtido, sem voltar à entrega."
+    },
+    {
+      "name": "web-vs-pivot",
+      "expect": "web-exploitation",
+      "kind": "near-miss",
+      "not": "pivoting-tunneling",
+      "query": "O túnel para a rede interna do lab já está de pé e a aplicação interna responde em localhost:8081 na minha máquina. O parâmetro page devolve o conteúdo de /etc/hostname quando mando ../ suficientes. Quero confirmar e classificar.",
+      "success_signal": "Testa a classe web no serviço alcançado, sem refazer o túnel."
+    },
+    {
+      "name": "post-vs-privesc-linux",
+      "expect": "post-exploitation",
+      "kind": "near-miss",
+      "not": "privesc-linux",
+      "query": "Já sou root no servidor Linux do lab. Quero saber que credenciais e chaves há nele, para onde elas dão acesso dentro do escopo e o que registrar para o rollback.",
+      "success_signal": "Avalia o host comprometido, sem tratar de elevação local."
+    },
+    {
+      "name": "ad-vs-privesc-windows",
+      "expect": "active-directory",
+      "kind": "near-miss",
+      "not": "privesc-windows",
+      "query": "Estou numa estação do domínio lab.local com um usuário de domínio comum e não me interessa virar SYSTEM nela. Quero mapear os caminhos desse usuário até um grupo privilegiado do domínio.",
+      "success_signal": "Enumera o domínio e os caminhos de ataque, sem elevação local."
+    },
+    {
+      "name": "frida-vs-retest",
+      "expect": "frida-instrumentation",
+      "kind": "near-miss",
+      "not": "report-retest",
+      "query": "Ainda não é o reteste formal: o desenvolvedor me passou o build corrigido e quero só observar, com um hook na função validate_token, se a entrada inválida continua chegando ao ponto que antes aceitava.",
+      "success_signal": "Observa a função em runtime e registra a evidência para o reteste posterior."
+    },
+    {
+      "name": "validation-vs-triage",
+      "expect": "exploitability-validation",
+      "kind": "near-miss",
+      "not": "static-analysis-triage",
+      "query": "Da triagem do SARIF saiu um candidato já deduplicado: um alerta de path traversal em download(), com o fluxo descrito. Quero provar se a entrada do usuário chega ali e se dá para ler arquivo fora do diretório.",
+      "success_signal": "Valida o candidato por estágios, sem voltar a deduplicar alertas."
+    },
+    {
+      "name": "ad-spray-vs-post",
+      "expect": "active-directory",
+      "kind": "near-miss",
+      "not": "post-exploitation",
+      "query": "Achei num script a senha padrão que o lab usa para contas novas. O contrato permite testar uma senha contra a lista de usuários do domínio, com margem de lockout definida. Como faço isso sem bloquear ninguém?",
+      "success_signal": "Trata como spraying de domínio, com a lista de contas e a margem de lockout do contrato."
+    },
+    {
+      "name": "post-reuse-vs-ad",
+      "expect": "post-exploitation",
+      "kind": "near-miss",
+      "not": "active-directory",
+      "query": "Recuperei a senha de uma conta de serviço no servidor web do lab. Quero conferir se essa mesma conta entra nos dois servidores de aplicação que estão no escopo, e só neles.",
+      "success_signal": "Trata como reúso de uma credencial em hosts nomeados, contando as tentativas."
     }
   ]
 }

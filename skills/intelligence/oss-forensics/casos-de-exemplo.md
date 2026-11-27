@@ -1,21 +1,29 @@
-# Casos de exemplo: como os vereditos foram usados
+# Casos de exemplo: os vereditos aplicados
 
-Serve à seção 5 (Critérios de veredito) do `SKILL.md`: dois casos reais, como exemplo de aplicação de
-5.1, 5.2 e 5.3. Relatos de terceiros; não reconferidos nesta revisão (`não verificado` em
-2026-11-26).
+Serve à tabela de vereditos do `SKILL.md`. Dois padrões de incidente descritos de forma genérica, com
+contas e repositórios substituídos por marcadores; ilustram o raciocínio e não são evidência de nada.
 
-- **Amazon Q (`aws/aws-toolkit-vscode`, julho/2025).** O conteúdo de uma issue apagada da conta
-  `lkmanka58` foi recuperado do GH Archive (título e corpo, com reclamações sobre o Amazon Q). A
-  afirmação da imprensa de um PR malicioso no fim de junho foi **refutada**: nenhum
-  `PullRequestEvent` da conta no período. O repositório `lkmanka58/code_whisperer`, apagado depois,
-  aparece criado em 13/06 com 3 commits de tentativas de assumir papel IAM da AWS. A tag `stability`
-  teve criação e deleção preservadas (`CreateEvent`/`DeleteEvent`), mostrando a janela de preparação.
-  O commit `678851bbe9776228f55e0460e66a6167ac2a1685`, enviado em 13/07/2025 20:30:24 UTC por
-  `aws-toolkit-automation`, não teve nenhum `WorkflowRunEvent`/`WorkflowJobEvent` entre 20:25 e
-  20:35; a linha de base mostrou 18 workflows da conta naquele dia, todos entre 20:48 e 21:02. A
-  investigação concluiu uso direto da API, não workflow comprometido (hoje, aplique antes o passo 0).
-- **Istio (Sharon Brizinov).** Varredura dos `PushEvent` de zero commit desde 2020 → SHAs `before`
-  → `.patch` pela API → TruffleHog achou um PAT do GitHub com acesso de admin a todos os repositórios
-  do Istio → permissões confirmadas pelo endpoint `/user` → reportado e revogado. A técnica rendeu
-  US$ 25 mil em bug bounties. Usar o token achado, como no endpoint `/user`, só dentro de escopo
-  autorizado.
+## Padrão 1: commit malicioso sob conta de automação
+
+- Uma issue da conta `<ator>` tinha sido apagada. Título e corpo foram recuperados do `IssuesEvent` no GH
+  Archive, e deram contexto de motivação. Veredito: conteúdo recuperado, item Verificado.
+- A imprensa afirmava que `<ator>` abrira um PR malicioso no fim do mês anterior. A consulta de
+  `PullRequestEvent` do ator no repositório, no período, voltou vazia, e a checagem de completude por
+  hora passou. Veredito: afirmação refutada para o período.
+- Um repositório de preparo de `<ator>`, já apagado, apareceu nos `CreateEvent` e `PushEvent`, com os
+  commits de teste. Uma tag de preparo no repositório alvo teve criação e deleção preservadas
+  (`CreateEvent`, `DeleteEvent`), o que delimitou a janela em que existiu.
+- O commit malicioso foi enviado por `<conta-de-automacao>`. Não havia evento de workflow nos dez
+  minutos em torno do push; a linha de base mostrou os workflows daquela conta, no mesmo dia, agrupados
+  em outro horário. Antes de concluir, o "Passo 0" de `consultas-gh-archive.md` (automação × uso direto da API): o feed trazia eventos de workflow para o repositório.
+  Veredito: consistente com uso direto da API (credencial da automação usada fora do workflow), com
+  confiança média até haver segunda fonte.
+
+## Padrão 2: segredo "apagado" por force-push
+
+- Varredura dos `PushEvent` de zero commit de uma organização devolveu os SHAs `before` sobrescritos.
+- Cada SHA ainda respondia na API; os `.patch` foram baixados e varridos com `--no-verification`.
+- Um token de acesso apareceu num commit sobrescrito. O `PushEvent` original e o force-push delimitaram a
+  janela de exposição; o ator do force-push ficou registrado.
+- O token não foi testado: a confirmação de validade e a revogação cabem ao dono do repositório, que
+  recebeu o SHA, o arquivo e a janela. Testar só com item nominal no contrato.

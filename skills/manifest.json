@@ -10,261 +10,261 @@
       "group": "operations",
       "precedence": "Dominio Windows; credenciais locais e movimentacao generica em post-exploitation.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "f65134a7805dd35fd0a767a52595645cad62a54a3e06e8b9cf10da8820ecc44f"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "cb8d6ea566287a40dc2264de520b8918a03dd768655b1224342b260f749c5b0f"
     },
     {
       "name": "binary-exploitation",
       "group": "analysis",
       "precedence": "Viabilidade de exploit nativo apos bug identificado; RE anterior em reverse-engineering.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "a943d604553698effda31c0d6b49d7d72faef14c1fa747a6b4693a691a5444fc"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "ace816c27fb4b26586a0536bb267f03108f6987cfa41f7599f1b4bc8fb2f74a4"
     },
     {
       "name": "breach-exposure",
       "group": "investigation",
       "precedence": "Vazamentos e credenciais comprometidas de identificador verificado; perfis e contas publicas ficam em digital-footprint.",
       "max_lines": 500,
-      "revision": "2026-11-25",
-      "contract": "v1",
-      "sha256": "33e9d546def5a7ba117d6ef70440ee7db3d54daacbc2b0048bf1c806e05e9bd7"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "a1f1b769548fbada424044c73e362191f26cb3b96c934b1dc2015b67b870c1c3"
     },
     {
       "name": "code-understanding",
       "group": "analysis",
       "precedence": "Codigo-fonte ainda sem mapa de entrada, confianca e sink; revisao sistematica por hipotese em hypothesis-audit e artefato sem fonte em reverse-engineering.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "0735f9c9f2c3a9366c690b9b4f95135e0381269cfe95809a83fe3f9c1b07606f"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "545f27afbf33a163c8753e08922a4d7a5e2f0025b37ef35e5180be9e07498a8a"
     },
     {
       "name": "company-records",
       "group": "investigation",
       "precedence": "Empresa identificada por CNPJ ou razao social; vinculos entre varias entidades passam para connection-mapping.",
       "max_lines": 500,
-      "revision": "2026-11-25",
-      "contract": "v1",
-      "sha256": "3662f952d2f0556b1b302a059f2628e96b5270cb6d202a5b831ba1ec7c604e3a"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "8e79b241b8f930ce6d63f1fd37df5db769844d2cb5bfd2e5b4a6f17c382558a3"
     },
     {
       "name": "connection-mapping",
       "group": "investigation",
       "precedence": "Vinculos entre pessoas e empresas ja levantadas; levantamento de cada entidade fica em company-records e person-records.",
       "max_lines": 500,
-      "revision": "2026-11-25",
-      "contract": "v1",
-      "sha256": "93d90ff55a07a708f726f4e3188601c3a71122c32e26c53ee795c2bbddafdf3c"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "e83e4c245193e3b3b57d989c48865b56f4ebdbc6a033b09d685557c573c803fc"
     },
     {
       "name": "crash-analysis",
       "group": "analysis",
       "precedence": "Crash ou PoC reproduzivel; viabilidade de exploit passa para binary-exploitation.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "9787d4631db2e089aceb00faad392cf4ae27ee960a948b103cc28bfa144ec3e8"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "a1291ab870557a9ebf641893da1037f30a84560b0da867c199890ce2b23c0412"
     },
     {
       "name": "cve-patch-analysis",
       "group": "intelligence",
       "precedence": "CVE e patch especificos; se a pergunta for inventario de dependencias, usar sca-supply-chain.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "094301790a01c0d8b5c16a70c61fa1e427311dab431d4252b39eddeab30f5a4c"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "967a13d8e51c8a3625a2f20b22fbbd15c9764ed63a0cf9b0345bdd2499b2c60c"
     },
     {
       "name": "cve-watch",
       "group": "intelligence",
       "precedence": "Versao ou produto conhecido; encaminhar patch especifico para cve-patch-analysis e dependencias para sca-supply-chain.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "a5163a6a9fdbb46c2bf0d61d15f5ac9f5cdfe11d0f9a0e7ec21f40ba21ff3899"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "7236310c76e61ed3fe1838b4ee2ef715cdeacd3f5279f45f768c6e4fab5c2ca7"
     },
     {
       "name": "digital-footprint",
       "group": "investigation",
       "precedence": "Contas e perfis publicos a partir de e-mail, telefone ou username; registros oficiais ficam em person-records.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "cc84780a6797bdd4db2d95309a5ce614b5823b6648e149853b43ef3363a36e60"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "52753c3c52350d06632e8a886a58e059025ed2daabb70a64f93dce1f46da8844"
     },
     {
       "name": "engagement-recon",
       "group": "coordination",
       "precedence": "Inicio do engajamento; depois encaminhar para a disciplina da superficie observada.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "fc0860fe7cc2113481004e78a8a43858f1533b0d69b79e96528b6cfa9f85ea32"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "da92175df99e965d3f890ee992ab5dcf7aa2cd4efad291318cf25cdcf2a09edb"
     },
     {
       "name": "evidence-assessment",
       "group": "investigation",
       "precedence": "Avaliar evidencias ja coletadas; coleta fica nas skills de fonte e a redacao final em investigation-report.",
       "max_lines": 500,
-      "revision": "2026-11-25",
-      "contract": "v1",
-      "sha256": "7941cc9e933366a570b501e2680987c51c48bfae8be5eb2b2a9c327cef04a201"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "df05bc186f4c709680d90149618b9d63ac24a3621be62d6786ed65800bed04a8"
     },
     {
       "name": "exploitability-validation",
       "group": "analysis",
       "precedence": "Achado candidato ja triado; crash usa crash-analysis e binario confirmado pode usar binary-exploitation.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "8985ecc30dabf39861222121b281f65ce1136465b097d7274f3008bce57747bd"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "570afa857b6131a7bda0b2947f381499c69b7bf399968229f2dad8c79874e4b7"
     },
     {
       "name": "frida-instrumentation",
       "group": "analysis",
       "precedence": "Observar ou alterar processo em runtime com hooks; avaliacao ampla de app em mobile-android ou mobile-ios e analise estatica em reverse-engineering.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "3c81e6ac0de004bc1b1f29a5a90e9e9b3a51cd5fa17eb4e8f739acf5571930c9"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "8b50c9fe16a680f21ca07ba6db6b2211be0b04624be3c4b7d42f270e561c85b3"
     },
     {
       "name": "fuzzing",
       "group": "analysis",
       "precedence": "Campanha de fuzzing, harness, corpus e cobertura; crash reproduzivel passa para crash-analysis.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "6b82862c897cbf1193faf9aecec17752b87b412597d2e150834f41a95ba81a2b"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "3f45416b070f8cc8ab81f44487c164229dd77fa8952215e44aab0338e2f24554"
     },
     {
       "name": "hypothesis-audit",
       "group": "analysis",
       "precedence": "Auditoria sistematica por hipotese; mapa de codigo antes em code-understanding.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "ab9c6e60d5bb4874dcc44006cbc07623cb726d4d33af43d5555e365aa2adce31"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "9c3f1681b6d155bcf9586674965c17ecec68d89dafe09a8e0fa01c3882c208f6"
     },
     {
       "name": "identity-resolution",
       "group": "investigation",
       "precedence": "Atribuir achados ao alvo certo; a coleta dos achados fica nas skills de fonte.",
       "max_lines": 500,
-      "revision": "2026-11-25",
-      "contract": "v1",
-      "sha256": "5ff4760398ce893eb835bcb0ab229adadc795d5410bd32efbf399c7f3abfbd48"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "5fbe6806a40cad1445572a4c42b7b99f42fff846b98c6b872e588b1e47af4c3e"
     },
     {
       "name": "investigation-intake",
       "group": "investigation",
       "precedence": "Primeira skill de qualquer investigacao de pessoa ou empresa; alvo tecnico (IP, dominio, aplicacao) segue em engagement-recon.",
       "max_lines": 500,
-      "revision": "2026-11-25",
-      "contract": "v1",
-      "sha256": "202b8c4b4e851cd4a9571cb4d54d7bf911b56eb73b29d2b86dd0149c9938b0e2"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "1b215ee91a2bcec062935156e2d55a032f94818e3065963736019d88b60ee2b3"
     },
     {
       "name": "investigation-report",
       "group": "investigation",
       "precedence": "Relatorio de investigacao de pessoa ou empresa; relatorio de pentest e reteste ficam em report-retest.",
       "max_lines": 500,
-      "revision": "2026-11-25",
-      "contract": "v1",
-      "sha256": "eec621a9628fbf934cb55c0d107c25bbe63928b24950709cdab0235a16e63a2c"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "b67e8c02c28ce7bd2c9f71a22ecf861d32ff99be426e310eb937e1c1d934f8f7"
     },
     {
       "name": "jwt-pentest",
       "group": "operations",
       "precedence": "Falhas em JWT; outras classes web em web-exploitation.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "8531b1ef22e8d6200715be6ee2e0d7e982f8967b560398e4ad70222cdb2e2b9e"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "43279e5d40e41333bef7178d7be69668f94a958a65a93ead6969c5fca2b8f9f6"
     },
     {
       "name": "malware-analysis",
       "group": "operations",
       "precedence": "Analise defensiva de amostra; implementacao de payload de teste em payload-delivery.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "8cd44fef1be8ec9d0ab2347e1478f6e29fec5e7f33cb63d2458ec3fcc0fd4907"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "ec99ba149c17acf3b03dea82831273e0d2b3c9435b9bd86ed033569546f8edd2"
     },
     {
       "name": "mobile-android",
       "group": "mobile",
       "precedence": "Aplicativo Android; instrumentacao profunda em frida-instrumentation.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "fce64918e7bf2d01102ecbc5c57b720ded707293ed3553f75928b162641b7569"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "19a74ba70cda15f8911debcbd3c9bc55d5fc1c7c14720cff272f2b6ed0668143"
     },
     {
       "name": "mobile-ios",
       "group": "mobile",
       "precedence": "Aplicativo iOS; instrumentacao profunda em frida-instrumentation.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "684da38d104d70dd27469a72d5f7c4597b8f837d8082641c2e188ae0cdba1d1a"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "e0c67224eeea8ba0ce18bb30d870a8f22d92fee62c3b27a507b045afbb2294c7"
     },
     {
       "name": "oss-forensics",
       "group": "intelligence",
       "precedence": "Atividade suspeita em repositorio publico com linha do tempo e atribuicao; dependencia vulneravel em sca-supply-chain e patch de CVE em cve-patch-analysis.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "981ab42367639be63ee3812c686ea8f7ed98cd26ec0b71d3e7c8880c3044c12f"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "84ef09ce040d7732c3f76bf37ef386e517c295da302d09d08dbf6912012cd2ae"
     },
     {
       "name": "payload-delivery",
       "group": "operations",
       "precedence": "Sessao de teste autorizada; analise de artefato suspeito em malware-analysis.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "0a49f8ea743736672e59f5869ce53ca70cd65dd489f611ce2fe00e86cf4e26ff"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "7d6e8bd9acb6fa6b6697c08384202dda5e04b0896979eabe1d50beaf5d2ef7b1"
     },
     {
       "name": "person-records",
       "group": "investigation",
       "precedence": "Registros publicos de pessoa ja confirmada; contas e perfis online ficam em digital-footprint.",
       "max_lines": 500,
-      "revision": "2026-11-25",
-      "contract": "v1",
-      "sha256": "4d73f11412045ae08c5af248f8ce16303078f756ac96e204954f42e371afd8b8"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "b3ea963ff18c58ffda30e6d64bc3a6f525644be7b44643d8442a0a76116b7d1b"
     },
     {
       "name": "php-exploitation",
       "group": "operations",
       "precedence": "Superficie especifica de PHP (phpinfo/SAPI, semantica da linguagem, unserialize/phar, LFI ate execucao, PHP-CGI/FPM, frameworks, CMS e CVEs do ecossistema); classe web generica sem angulo PHP em web-exploitation, JWT em jwt-pentest, autorizacao/IDOR em web-api-authorization, CVE de outro produto em cve-watch.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "47de47a262335fa172a7f10f41d0bd876acda45525448b71a01481ffd11b4683"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "4448436d2afaf45baa7d7552dcbe27c2991a3d7dd4715f0b7cfc51e5df37221b"
     },
     {
       "name": "pivoting-tunneling",
       "group": "operations",
       "precedence": "Alcancar rede ou porta interna a partir de host ja comprometido; o que fazer no host fica em post-exploitation e a elevacao local em privesc-linux ou privesc-windows.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "e92f6d376d07e3cf01f7ff5eebd0bae487e1d1a6d8fcdd366c50daae798d7e58"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "75dae16963ca2dfe8859defc4ef3a9f69929f69a8abf6261140fb26bec38f179"
     },
     {
       "name": "post-exploitation",
       "group": "operations",
       "precedence": "Depois de acesso confirmado; privilegio local em privesc, rede em pivoting, dominio em active-directory.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "679ea5b98436d6d23fe28d51d84a9a3e3eb86b2dc77664e3930d9b4bb0757d80"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "7a099d8a2dc0fbb4d4b94c8e536663ca697adf41b24127c2e7a46931a2bfa248"
     },
     {
       "name": "privesc-linux",
@@ -272,62 +272,62 @@
       "precedence": "Elevacao local em Linux apos foothold; impacto, credenciais e movimento lateral depois do root ficam em post-exploitation.",
       "max_lines": 500,
       "revision": "2026-11-27",
-      "contract": "v1",
-      "sha256": "8aeab708cd3c3409ac61acfd27be8185fb07a91e4de46ac50f0dfe759dc65318"
+      "contract": "v2",
+      "sha256": "da20afb6ae730e346013c134d663668c8ef3a6e822655c25c656a832132c72bd"
     },
     {
       "name": "privesc-windows",
       "group": "operations",
       "precedence": "Elevacao local em Windows apos foothold; ataques de dominio em active-directory e o pos-SYSTEM em post-exploitation.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "1f2b8a32c9a2239c714d4c82a62ff4768739d66f42a458ffdb10b6c55d31fe29"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "ad304e2233ebeb177ac4a04dda18f3f4ff5753234fc0d49eeed56b4681a0ab7a"
     },
     {
       "name": "progression",
       "group": "coordination",
       "precedence": "Quando o proximo passo nao esta claro; delega tecnicas especificas por contexto.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "3474085b72ebaed04afa937d2cec72700663039b099439ded3500075f2277c62"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "8e1f175a1b1422862edf7bbe01e43951b26c59e90cfd99f376131bc1191e1440"
     },
     {
       "name": "report-retest",
       "group": "coordination",
       "precedence": "Evidencias prontas ou reteste; nao substitui validacao tecnica de hipotese aberta.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "44b7d06360987a71b9b10c8461ecbdc5bf2b583fb87088068537bad88ab4c2ab"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "fead649f2e2146c767fb7e61f6ab8afcaff5c679e5f308d24e4ea3e0b531800f"
     },
     {
       "name": "reverse-engineering",
       "group": "analysis",
       "precedence": "Artefato sem fonte; crash concreto vai para crash-analysis.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "0cdc5454adcbc9fbfc7f72c323dec8b4e27cff5fea666f6679b381d4402f8fc5"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "4de78ba1095488a7b58f65759f554308ba5535d0af19e1ea4964b6d1968e8790"
     },
     {
       "name": "sca-supply-chain",
       "group": "intelligence",
       "precedence": "Dependencias de um projeto; CVE unica no codigo-fonte vai para cve-patch-analysis.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "6bf42b701118bb9425c47c8bd395c761d61f14211ce2e5c532aafd236b1d34d6"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "343d84557620c6c290ee12d2f7f808ef49bacce28f45d0c780f3a42dbfb0ad96"
     },
     {
       "name": "static-analysis-triage",
       "group": "analysis",
       "precedence": "Saida bruta de scanners; achado candidato passa para exploitability-validation.",
       "max_lines": 500,
-      "revision": "2026-11-26",
-      "contract": "v1",
-      "sha256": "263f16ec86f9e466206628d7108b296586d6e5c1e583b18bcea1e0ceee84f8ba"
+      "revision": "2026-11-27",
+      "contract": "v2",
+      "sha256": "78674bb8570c0d9d5cb0d9d6684d245e2a64d80a8b82f31b05986be7b039ab5f"
     },
     {
       "name": "web-api-authorization",
@@ -335,8 +335,8 @@
       "precedence": "Autorizacao, objetos e logica de negocio; injecao web em web-exploitation e JWT em jwt-pentest.",
       "max_lines": 500,
       "revision": "2026-11-27",
-      "contract": "v1",
-      "sha256": "7a6dc5063a45592a7ae530130d15e62d5d136caad3e2ca086aea85f6d6f65e16"
+      "contract": "v2",
+      "sha256": "6e963de624ee3133067a2864cdb2f6f1fb168d88f556b3337fb4dfa02acd8dde"
     },
     {
       "name": "web-exploitation",
@@ -344,8 +344,8 @@
       "precedence": "Vulnerabilidades web; JWT especifico em jwt-pentest e API/autorizacao em web-api-authorization.",
       "max_lines": 500,
       "revision": "2026-11-27",
-      "contract": "v1",
-      "sha256": "8fa04db5ed65d1fb3459c65573ce960df9d760c5bc3e5b4a6659061779a06c18"
+      "contract": "v2",
+      "sha256": "f39602ee5f0829d0784fa66aaaa6cf249fee7c9574e193c7501427650ae1ad6a"
     }
   ]
 }

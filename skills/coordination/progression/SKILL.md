@@ -1,238 +1,146 @@
 ---
 name: progression
 description: >
-  Destrave CTF ou pentest autorizado quando não há próximo passo: reenumere com contexto
-  novo, credenciais, portas internas, loot e hipóteses. Roteie para privesc, pivoting,
-  web ou post-exploitation conforme evidência.
+  Destrave CTF ou pentest autorizado sem próximo passo: reveja o log, reenumere o que o
+  contexto novo abriu, ordene hipóteses e entregue à skill dona (privesc, pivoting, web,
+  active-directory). Não autentica: testar credencial é de post-exploitation.
 ---
 
-# Progression Skill
+# Progressão
 
-Guia de decisão para quando o progresso para. "Travado" quase nunca significa que não há vetor —
-significa que o vetor não foi enumerado ainda, ou que uma informação já coletada não foi usada.
-Esta skill é um roteiro de **o que reexaminar e em que ordem**, e aponta para a skill específica
-que executa cada passo.
-
-A regra central: **antes de concluir que não há saída, prove que reenumerou com o contexto novo
-que você não tinha no começo** (um usuário, uma senha, um diretório, um host interno, uma versão).
-
----
+Quando o trabalho para, quase sempre falta usar algo que já foi coletado ou reenumerar com o contexto que
+não existia no começo. Esta skill revê o `log.md`, reenumera o que o contexto novo abriu, ordena as
+hipóteses e entrega a próxima à skill que a executa. Ela prioriza e registra; não autentica e não explora.
 
 ## Quando usar e quando não usar
 
-**Use** quando um CTF ou pentest autorizado já tem enumeração ou acesso inicial e não há próximo passo claro: o operador "travou" com credenciais, portas internas, loot ou hipóteses que ainda não foram reexaminados.
+**Use** quando já há enumeração ou acesso inicial em CTF ou pentest autorizado e não há próximo passo claro, ou quando outra skill devolveu "esgotado", "bloqueio legítimo" ou "sem rota".
 
-| Não use quando | Vai para |
+| Situação | Vai para |
 |---|---|
-| O engajamento está começando, sem escopo, rede ou mapa inicial | `engagement-recon` |
-| O vetor já está identificado e falta executá-lo | A skill do vetor (`privesc-linux`, `privesc-windows`, `pivoting-tunneling`, `web-exploitation`…) |
-| Há pergunta definida sobre um acesso confirmado: impacto, credenciais ou movimento lateral | `post-exploitation` |
+| O engajamento está começando, sem escopo, rede ou mapa inicial; ou falta campo do contrato | `engagement-recon` |
+| O vetor já está identificado e falta executá-lo | A skill do vetor (`privesc-linux`, `privesc-windows`, `pivoting-tunneling`, `web-exploitation`, …) |
+| Há pergunta definida sobre um acesso confirmado: impacto, credenciais, reúso, lateral | `post-exploitation` |
+| Uma senha a testar em várias contas, ou trabalho de domínio | `active-directory` |
 | As evidências estão prontas e falta relatar | `report-retest` |
 
 ## Entrada exigida
 
 | Entrada | Se faltar |
 |---|---|
-| Escopo e limites de `docs/engagement-contract.md` (ativos, tentativas de autenticação, condições de parada) | Pare: volte a `engagement-recon` |
-| O que já existe: enumeração feita, acessos, credenciais, arquivos e versões coletados | Sem nenhuma enumeração, não é travamento: `engagement-recon` |
-| Inventário vivo (seção 7) | Monte-o com o que já foi coletado antes de entrar na árvore da seção 3 |
-| Acesso ao Kali e, se houver, ao foothold | Peça ao operador; sem acesso, só a revisão do inventário é possível |
+| `engagements/<id>/contract.md` com ativos, limite de taxa, tentativas de autenticação e condições de parada | Pare e volte a `engagement-recon` |
+| `engagements/<id>/log.md` com o que já existe: enumeração, acessos, credenciais, arquivos, versões, hipóteses descartadas, saldo de tentativas | Sem nenhuma enumeração não é travamento: `engagement-recon`. Com material fora do log, o passo 1 é trazê-lo para o log |
+| Acesso à máquina de ataque e, se houver, ao foothold | Sem acesso, faça só a revisão do log (passos 1, 2 e 7) |
 
----
+## Fluxo de decisão
 
-## 1. Conceitos mínimos
+1. Ponha o `log.md` em dia: cada host, serviço, credencial, arquivo e versão conhecidos, e para cada um "já usado onde" e "ainda não usado onde" (seção "Fila de hipóteses").
+2. Para cada artefato obtido desde a última enumeração, responda as quatro perguntas, nesta ordem:
+   a. O que ele deixa enumerar que antes era negado?
+   b. Onde mais ele é plausivelmente aceito? (só registra o par; não testa)
+   c. Ele revela superfície interna (porta em loopback, outra interface, outra rede)?
+   d. Ele aponta para mais arquivos ou credenciais?
+3. Reenumere o que a pergunta (a) abriu, e só isso, dentro do limite de taxa: portas completas se a primeira passada foi parcial, conteúdo web com a extensão e o vhost que agora se conhecem, serviço com a credencial já comprovada nele. Recurso: [reenumeracao.md](reenumeracao.md).
+4. Releia respostas que foram tratadas como parede: `401`, `403`, `302`, tamanho de resposta divergente, porta filtrada. Cada uma é uma hipótese a registrar, não um fim.
+5. Nada novo? Troque de classe de vetor em vez de insistir: versão exata conhecida, camada de autenticação, código ou binário disponível, outro host do escopo.
+6. Há base local de notas ou writeups (`docs/environment.md` diz se existe)? Consulte pelo nome da tecnologia, versão e comportamento observado. Se não há, pule.
+7. Ordene a fila de hipóteses (regra "Prioridade") e atribua o veredito.
+8. Entregue a primeira hipótese da fila à skill dona, com o artefato que ela pede. Volte aqui quando ela devolver.
 
-- **Contexto muda a enumeração.** O scan inicial foi feito sem credenciais, sem shell, sem saber a
-  versão exata. Cada coisa que você obtém (um login, um arquivo, uma porta interna) reabre toda a
-  enumeração com um ângulo que antes não existia. Travar é, quase sempre, não ter reenumerado.
-- **Nada se joga fora.** Toda credencial, hash, nome de usuário, caminho, versão e string de
-  configuração vira insumo para o próximo passo. Mantenha um inventário vivo (seção 7).
-- **Largura antes de profundidade.** Quando travar, não aprofunde o mesmo buraco: varra em largura
-  as classes de vetor que ainda não tocou (seção 3). O custo de uma passada larga é baixo; o custo
-  de insistir num beco é alto.
-- **Um foothold não é o objetivo.** Shell de usuário sem privilégio, um arquivo lido, um redirect —
-  cada um é um degrau. A pergunta certa não é "cheguei?", é "o que isto me deixa enumerar agora?".
+## Regras e limites
 
----
+**Não autentica.** Esta skill não envia credencial a serviço nenhum além de reusar, no passo 3, uma credencial já comprovada no próprio serviço em que foi comprovada (e isso soma ao saldo).
 
-## 2. Ferramentas essenciais
+Descobrir onde mais uma credencial entra é reúso, de `post-exploitation`; testar uma senha em várias contas é spraying, de `active-directory`. Aqui o resultado é a linha na fila: conta, serviço, host e por que é plausível.
 
-| Ferramenta | Uso no desbloqueio |
+**Não explora.** Vetor identificado vai para a skill dele. Se você está montando payload, túnel ou comando de elevação, saiu desta skill.
+
+**Reenumeração restrita.** Só o que o contexto novo abriu; repetir a varredura inicial igual não é reenumerar. Toda varredura cita "Limite de taxa". Força bruta de conteúdo é o último recurso e usa lista de contexto, não a maior lista disponível.
+
+**Prioridade.** Ordene por: (1) evidência direta já em mãos, (2) menor ação necessária para testar, (3) menor consumo de saldo e menor alteração no alvo, (4) proximidade do objetivo do contrato. Severidade teórica de uma CVE não entra antes desses quatro.
+
+**Sinais de beco.** Mesma prova repetida com variação mínima mais de três vezes sem mudança de resposta; força bruta onde nada indica que a resposta está atrás de credencial; um serviço aprofundado por muito tempo sem que os outros tenham sido olhados. Ao reconhecer, registre o beco com o motivo e volte ao passo 2.
+
+**Escopo.** Host, rede ou conta que apareceu durante o trabalho e não está no contrato entra no log como "visto, fora do escopo" e vai a `engagement-recon`; não entra na fila.
+
+### Vereditos
+
+| Condição observada | Veredito | Estado no contrato |
+|---|---|---|
+| Há ao menos uma hipótese nova na fila, com evidência e skill dona | Próximo passo definido | A hipótese entra como `suspeita`; quem a testa muda o estado |
+| Um ramo foi descartado com evidência ("testei X e Y, a resposta foi sempre Z por este motivo") | Beco registrado | `descartada` |
+| Todos os artefatos passaram pelas quatro perguntas, a reenumeração não trouxe nada e a troca de classe não se aplica | Travamento legítimo | Objetivo `inconclusiva`, com a lista do que foi percorrido |
+| A fila só tem hipóteses que dependem de gate fechado (saldo esgotado, técnica ou ativo fora do contrato) | Bloqueado por contrato | `inconclusiva`, com o gate; vai a `engagement-recon` ou ao operador |
+| Pedido parcial ("o que faço com esta credencial?", "só reveja o web") | Fila parcial | Só os artefatos pedidos passam pelo passo 2; o resto fica "não revisto" |
+| Ferramenta de reenumeração falhou ou a saída veio truncada | Sem resposta | `inconclusiva`; repita antes de registrar que não há nada |
+
+Travamento legítimo é raro. Só ele justifica escalar ao operador, e vai com o log e a lista do que foi percorrido.
+
+## Fila de hipóteses
+
+Fica no `log.md`, junto do inventário. Uma linha por hipótese:
+
+```text
+ID | Artefato de origem | Hipótese (entrada → efeito esperado) | Evidência | Skill dona | Custo (tentativas, alteração) | Estado
+```
+
+E, para cada credencial do inventário:
+
+```text
+Conta | Tipo (senha, hash, chave, token) | Origem | Comprovada em | Pares plausíveis ainda não testados (serviço@host, motivo)
+```
+
+Os "pares plausíveis" são o que `post-exploitation` recebe. Plausível tem motivo escrito: mesmo dono, mesmo serviço em outro host, nome de conta que aparece em outro lugar, chave cujo fingerprint está num `authorized_keys` coletado. "Pode ser que funcione" não é motivo.
+
+## Para onde cada achado vai
+
+| O que apareceu | Skill dona |
 |---|---|
-| `nmap -p- -sV` / `-sC`, depois `nmap --script` por serviço | Reenumerar **todas** as portas (a passada rápida inicial some com serviços altos) |
-| `ffuf`, `feroxbuster`, `gobuster` | Fuzzing de diretórios/vhosts/parâmetros com wordlist adequada ao contexto |
-| `nmap`/`ss`/`netstat`, `ss -tlnp` | Portas internas visíveis só de dentro do host (gatilho de pivot) |
-| `linpeas.sh`, `winPEASx64.exe` | Enumeração automatizada pós-foothold (privesc + loot) |
-| `crackmapexec`/`netexec`, `hydra` | Reúso de credencial contra outros serviços/hosts |
-| Base local de writeups ou notas, se houver (`docs/environment.md`) | Consultar técnicas já documentadas para a tech/serviço achado |
-| `curl -s`, `wfuzz` | Reexaminar respostas HTTP (headers, códigos, tamanhos divergentes) |
+| Tarefa agendada, serviço, SUID, regra de sudo, privilégio no token | `privesc-linux` / `privesc-windows` |
+| Porta em loopback, segunda interface, sub-rede interna | `pivoting-tunneling` |
+| Credencial com pares plausíveis; acesso confirmado a outro host | `post-exploitation` |
+| Conta de domínio, SPN, ACL, uma senha para várias contas | `active-directory` |
+| Parâmetro, upload, inclusão de arquivo, vhost novo | `web-exploitation` |
+| Alvo PHP com segredo de framework, `phpinfo`, desserialização | `php-exploitation` |
+| Token JWT | `jwt-pentest` |
+| Objeto de outro usuário acessível, papel, fluxo de negócio | `web-api-authorization` |
+| Produto e versão exatos | `cve-watch` |
+| Código-fonte ou binário obtido | `code-understanding`, `static-analysis-triage`, `reverse-engineering` |
 
-Wordlists: prefira as de contexto (`seclists`) à força bruta cega. `rockyou.txt` inteiro sem filtro
-raramente é o passo certo — brute force é último recurso e segue os limites de `docs/engagement-contract.md`.
+**Estado de verificação (2026-11-27).** Opções de `nmap`, `ffuf`, `feroxbuster`, `gobuster` e `curl` conferidas com `--help`; nada foi executado contra alvo. Detalhe em [reenumeracao.md](reenumeracao.md).
 
-> **Estado de verificação (2026-11-26).** `conferido` (opções batem com `--help`, sem execução contra alvo) em Kali Rolling: `nmap` 7.991 (`-p`, `-sV`, `-sC`, `--script`, `--top-ports`), `ffuf` 2.3.0, `feroxbuster` 2.13.1, `gobuster` 3.8.2, `ss` (iproute2 7.3.0; `-tlnp`), `netstat` (net-tools 2.10), `netexec` 1.5.1, `hydra` 9.7, `curl` 8.22.0, `wfuzz` 3.1.0, `linpeas.sh` e `winPEASx64.exe` (pacote `peass` 20261019, em `/usr/share/peass/`), `seclists` 2025.3 e `rockyou.txt.gz` em `/usr/share/wordlists/`. `não instalado` no sistema de conferência: `crackmapexec` (o sucessor `netexec`/`nxc` está). `não verificado`: o formato da lista de extensões do `ffuf -e` e qualquer resultado contra alvo. Em outro sistema ou versão, confira `--help` antes de usar.
+## Critério de saída
 
----
+- **Pedido completo:** o `log.md` está em dia, todo artefato novo passou pelas quatro perguntas e há um veredito da tabela.
+- **Pedido parcial:** os artefatos pedidos passaram pelas quatro perguntas; os outros estão marcados "não revisto".
+- **Em qualquer caso:** a hipótese entregue tem skill dona, evidência e o artefato que a skill pede; o saldo de tentativas está atualizado; nada foi criado no alvo por esta skill (se a reenumeração deixou arquivo de saída no foothold, foi removido).
+- Pare antes disso numa condição de parada do contrato.
 
-## 3. Árvore de decisão — quando travar, nesta ordem
+## Próxima skill
 
-Percorra os ramos de cima para baixo. Pare assim que um ramo render algo novo e volte a trabalhar;
-só desça ao próximo ramo quando o anterior não produzir nada.
+| Resultado | Vai para | Entrega |
+|---|---|---|
+| Vetor de elevação local | `privesc-linux` / `privesc-windows` | Host, conta, sinal observado |
+| Porta em loopback ou rede interna | `pivoting-tunneling` | Host de salto, destino, evidência de escopo |
+| Credencial com pares plausíveis, ou acesso a outro host | `post-exploitation` | Credencial, pares, saldo de tentativas |
+| Trabalho de domínio ou uma senha para várias contas | `active-directory` | Credencial ou lista, saldo |
+| Vetor web | `web-exploitation`, `php-exploitation`, `jwt-pentest` ou `web-api-authorization` | URL, parâmetro, resposta observada |
+| Versão exata conhecida | `cve-watch` | Produto, versão, origem da informação |
+| Código ou binário | `code-understanding`, `static-analysis-triage` ou `reverse-engineering` | O artefato e de onde veio |
+| Ativo ou técnica fora do contrato | `engagement-recon` | A lacuna, campo a campo |
+| Travamento legítimo | Operador | `log.md` e a lista do que foi percorrido |
+| Objetivo atingido | `report-retest` | `log.md` |
 
-### 3.1 Reenumeração com o contexto atual
-- Rodou `nmap -p-`? A passada inicial rápida (`--top-ports`) esconde serviços em portas altas.
-- Reescaneou **com credenciais** os serviços que aceitam auth (SMB, SNMP, HTTP, DB, WinRM)?
-- Rodou fuzzing de diretório com extensão certa (`-x php,txt,bak,old` no `gobuster`/`feroxbuster`; no `ffuf` a opção é `-e`) e procurou `.bak`, `.git`,
-  `backup`, `~` (swap/editor)?
-- Enumerou **vhosts** (`Host:` header) e subdomínios? Um vhost novo é uma aplicação nova.
-- Releu as respostas: um `403`, um `302`, um tamanho de resposta divergente é um vetor escondido.
+## Recursos
 
-### 3.2 Reúso do que você já tem
-- Para cada credencial/senha/hash, quais serviços e contas **dentro do escopo** têm
-  indício de aceitá-la? Teste primeiro a combinação mais provável, respeitando o
-  limite de tentativas e a janela do engajamento; pare ao confirmar ou ao atingir
-  a condição de parada. Ver `post-exploitation` e `docs/engagement-contract.md`.
-- Nomes de usuário coletados viraram lista para auth em SSH/SMB/web/DB?
-- Chaves SSH, tokens, cookies e strings de conexão achados foram usados onde aceitam?
+- [reenumeracao.md](reenumeracao.md) — comandos de reenumeração por contexto novo (portas, conteúdo web, vhosts, leitura local no foothold), com limite de taxa, e o estado de verificação das ferramentas. Abra no passo 3.
 
-### 3.3 Superfície interna (gatilho de pivot)
-- No host com shell, há portas em `127.0.0.1` que não aparecem de fora (`ss -tlnp`)? Serviço interno
-  = nova superfície. → `pivoting-tunneling`.
-- Há outras interfaces de rede / sub-redes alcançáveis a partir do host? → pivoting.
-- Há containers, DBs locais, filas, caches (redis, memcached) escutando só local?
+## Referências
 
-### 3.4 Loot deixado para trás
-- Histórico de shell (`~/.bash_history`, `.zsh_history`, PowerShell `ConsoleHost_history.txt`).
-- Arquivos de config com segredo (`.env`, `config.php`, `web.config`, `wp-config.php`, `.git/config`).
-- Home de usuários, `/var/www`, `/opt`, `/tmp`, shares SMB, `C:\Users\*`, Desktop/Documents.
-- Tarefas agendadas, serviços e scripts (cron, systemd, Scheduled Tasks) — caminho de privesc e de
-  credencial. → `privesc-linux` / `privesc-windows`.
+Consultadas em 2026-11-27.
 
-### 3.5 Troca de classe de vetor
-Se um buraco não cede, mude de classe em vez de insistir:
-- Web parado → tente a camada de autenticação (JWT: `jwt-pentest`), injeção
-  (`web-exploitation`), ou upload/LFI.
-- Binário/serviço parado → análise estática (`code-understanding`,
-  `static-analysis-triage`) ou fuzzing (`fuzzing`).
-- Versão conhecida → procurar CVE pública da versão exata (`cve-watch`).
-
-### 3.6 Consultar precedente
-- Consulte a base local de writeups com o nome da tech, da versão e do comportamento observado. Máquinas e
-  challenges repetem padrões; alguém já pode ter documentado o truque.
-
----
-
-## 4. Loop de reenumeração (o hábito que destrava)
-
-A cada novo artefato obtido, rode este loop antes de declarar "travado":
-
-```
-novo artefato (cred / arquivo / porta / versão / usuário)
-        │
-        ▼
-1. Onde mais este artefato é aceito?  (reúso — 3.2)
-2. O que ele me deixa enumerar que antes era negado?  (reenumerar com auth — 3.1)
-3. Ele revela superfície interna nova?  (pivot — 3.3)
-4. Ele aponta para loot/credencial adicional?  (3.4)
-        │
-        ▼
-atualizar inventário (seção 7) → repetir
-```
-
-Só quando os quatro ramos saírem vazios para **todos** os artefatos conhecidos é que a conclusão
-"não há vetor com o contexto atual" fica honesta.
-
----
-
-## 5. Sinais de que você está insistindo no beco errado
-
-- Repetiu o mesmo exploit/payload com variações mínimas mais de 3–4 vezes sem mudança de resposta.
-- Está forçando brute force onde não há indício de que a resposta esteja atrás de credencial.
-- Aprofundou um único serviço por muito tempo sem ter varrido em largura os outros (seção 3).
-- Ignorou um `403`/`401`/`302`/porta filtrada porque "não dava" — isso é vetor, não parede.
-
-Quando reconhecer o sinal: pare, volte ao topo da árvore (3.1) e desça com disciplina.
-
----
-
-## 6. Critério de saída
-
-A skill termina quando um destes vereditos está registrado, com o inventário (seção 7) atualizado:
-
-- **Progresso real**: um artefato novo entrou no inventário e abriu pelo menos um dos quatro ramos
-  do loop (seção 4). Documente qual.
-- **Beco**: um ramo específico (um serviço, um exploit) foi descartado com evidência — não "não
-  consegui", e sim "testei X, Y, Z e a resposta foi sempre a mesma por este motivo".
-- **Travamento legítimo** (raro): todos os artefatos conhecidos passaram pelo loop sem abrir ramo, a
-  árvore da seção 3 foi percorrida inteira, e a base local de writeups não trouxe precedente. Só aqui vale
-  escalar para o usuário — e com o inventário em mãos, não de mãos vazias.
-
----
-
-## 7. Inventário vivo (modelo)
-
-Mantenha isto atualizado durante o engajamento; é o que impede o travamento.
-
-```
-# Inventário — <alvo>
-## Hosts / interfaces
-<ip>  <hostname/vhost>  <interface/sub-rede>  <como alcançado>
-## Portas / serviços (externo e interno)
-<host:porta>  <serviço versão>  <auth?>  <enumerado com cred? s/n>
-## Credenciais / segredos
-<usuário>:<senha/hash>  <origem>  <onde já testei>  <onde falta testar>
-## Arquivos / loot
-<caminho>  <o que contém>  <já explorado? s/n>
-## Becos (descartados com evidência)
-<vetor>  <por que não cede>
-## Próximos passos abertos
-<ramo da árvore ainda não percorrido>
-```
-
----
-
-## 8. Fluxo resumido
-
-1. Travou? Não conclua nada ainda.
-2. Topo da árvore (3.1): reenumerar com o contexto que você não tinha antes.
-3. Reusar tudo que já tem (3.2); abrir superfície interna (3.3); varrer loot (3.4).
-4. Nada cedeu? Trocar de classe de vetor (3.5) e consultar precedente (3.6).
-5. A cada artefato novo, rodar o loop da seção 4 e atualizar o inventário (seção 7).
-6. Só declare travamento legítimo pelos critérios da seção 6.
-
----
-
-## 9. Armadilhas e erros comuns
-
-- **Enumerar uma vez e nunca mais.** A enumeração inicial é a mais fraca que você vai fazer: sem
-  credencial, sem contexto. Reenumere a cada degrau.
-- **Guardar credencial sem avaliar reúso.** Priorize combinações plausíveis e
-  autorizadas; registre onde foi testada e por que parou.
-- **Confundir parede com vetor.** `403`/porta filtrada/redirect é informação, não fim de linha.
-- **Aprofundar em vez de alargar.** Travou = varra largura primeiro; o beco atual pode não ser o
-  caminho.
-- **Declarar "travado" sem inventário.** Sem o registro da seção 7 não dá para provar que a árvore
-  foi percorrida — e quase sempre não foi.
-
----
-
-## 10. Próxima skill
-
-- Vetor de elevação local (cron, serviço, SUID, token): `privesc-linux` ou `privesc-windows`.
-- Porta em loopback ou sub-rede interna: `pivoting-tunneling`.
-- Credencial com reúso plausível em escopo, ou acesso confirmado a outro host: `post-exploitation`;
-  em domínio Windows (Kerberos, spraying, ACL): `active-directory`.
-- Vetor web: `web-exploitation`, `jwt-pentest` ou `web-api-authorization`.
-- Versão exata conhecida: `cve-watch`. Código ou binário: `code-understanding`,
-  `static-analysis-triage` ou `fuzzing`.
-- Travamento legítimo: escale ao operador com o inventário. Objetivo atingido: `report-retest`.
-
----
-
-## 11. Referências
-
-- [HackTricks — Pentesting Methodology](https://book.hacktricks.xyz/generic-methodologies-and-resources/pentesting-methodology)
-- [PTES — Technical Guidelines](http://www.pentest-standard.org/index.php/PTES_Technical_Guidelines)
-- [SecLists — wordlists de contexto](https://github.com/danielmiessler/SecLists)
-- [GTFOBins](https://gtfobins.github.io/) e [LOLBAS](https://lolbas-project.github.io/) — reúso de binários legítimos
-- Base local de writeups, quando `docs/environment.md` indicar uma — precedentes documentados (ramo 3.6).
+- [Nmap — guia de referência](https://nmap.org/book/man.html)
+- [ffuf](https://github.com/ffuf/ffuf), [feroxbuster](https://github.com/epi052/feroxbuster), [gobuster](https://github.com/OJ/gobuster)
+- [PTES — Technical Guidelines](http://www.pentest-standard.org/index.php/PTES_Technical_Guidelines) (o site só responde por HTTP)
+- `docs/engagement-contract.md` — campos do contrato, estados, saldo de tentativas e passagem entre skills.
+- `docs/environment.md` (opcional) — se a instalação tem base local de notas.

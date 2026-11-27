@@ -8,127 +8,126 @@ description: >
 
 # Autorização e lógica de negócio em web e APIs
 
-Esta skill começa com **identidades de teste e objetos próprios**. Não use dados
-de terceiros para demonstrar acesso horizontal; uma dupla de contas de teste
-com objetos criados por você é suficiente. Siga o contrato em
-`docs/engagement-contract.md` e registre pedido/resposta redigidos.
+Verifica se uma identidade, papel ou tenant consegue ler ou alterar o que não devia, ou pular e
+repetir etapa de um fluxo. Trabalha só com contas de teste e objetos criados por elas: dado de
+terceiro não é usado para demonstrar acesso.
 
 ## Quando usar e quando não usar
 
-**Use** quando há contas de teste e a pergunta é se uma identidade, papel ou tenant
-consegue ler ou alterar objeto alheio, executar ação de outro papel, ou pular e
-repetir etapa de um fluxo de negócio (IDOR/BOLA, vertical, tenant, sessão).
-
-**Não use:**
+**Use** quando há contas de teste e a pergunta é de autorização: objeto alheio (IDOR/BOLA), ação de
+outro papel (vertical), fronteira de tenant, estado de sessão, ou etapa de processo de negócio.
 
 | Situação | Vai para |
 |---|---|
 | Injeção, XSS, SSRF, traversal ou upload | `web-exploitation` |
 | Assinatura, algoritmo ou aceitação do token JWT | `jwt-pentest` |
-| Escopo, contas ou superfície ainda indefinidos | `engagement-recon` |
-| Não há próximo passo operacional claro | `progression` |
+| Forjar cookie ou sessão a partir de segredo de framework PHP | `php-exploitation`; volte aqui para medir o alcance |
+| Backend de app mobile ainda sem pedido capturado | `mobile-android` / `mobile-ios`; volte com os pedidos |
+| Escopo, contas ou superfície indefinidos | `engagement-recon` |
+| Sem próximo passo operacional | `progression` |
 
 ## Entrada exigida
 
 | Entrada | Se faltar |
 |---|---|
-| Contrato de `docs/engagement-contract.md` com a aplicação, as contas de teste e o limite de taxa | Pare: preencha o contrato ou volte a `engagement-recon` |
-| Contas de teste que formem o par da pergunta: A e B do mesmo papel (horizontal), papéis diferentes (vertical), tenants separados (tenant) | Peça as contas; teste só o eixo coberto e dê `inconclusivo` ao resto (seção 4) |
-| Objetos criados pelas próprias contas de teste | Crie-os antes; nunca use objeto de usuário real |
-| Pedido legítimo capturado e um meio de observar o estado do objeto depois | Capture o controle positivo primeiro; só código HTTP não prova |
-| Para ação com efeito externo (pagamento, e-mail, publicação): modo de teste ou objeto reversível autorizado | Interrompa antes do efeito real; registre a lacuna |
+| `engagements/<id>/contract.md` com a aplicação, as contas de teste e o "Limite de taxa" | Pare: volte a `engagement-recon` |
+| Contas que formem o par da pergunta: A e B do mesmo papel (horizontal), papéis diferentes (vertical), tenants separados (tenant) | Peça as contas; teste só o eixo coberto e dê `inconclusiva` ao resto |
+| Objetos criados pelas próprias contas de teste | Crie-os antes (e anote, para remover); nunca objeto de usuário real |
+| Pedido legítimo capturado e um meio de observar o estado do objeto depois | Capture o controle positivo primeiro; código HTTP sozinho não prova |
+| Para ação que altera estado: "Persistência e modificações" respondido | Teste só leitura; registre a lacuna |
+| Para ação com efeito externo (pagamento, e-mail, publicação): modo de teste ou objeto reversível autorizado | Interrompa antes do efeito real; `inconclusiva` |
+| Veio de `jwt-pentest` ou `php-exploitation` com token ou sessão forjados | Use só a identidade de teste forjada; o método de forja vem registrado |
 
-## 1. Matriz de identidades e objetos
+## Fluxo de decisão
 
-Mapeie contas A e B do mesmo papel, uma conta de papel diferente e, se houver,
-tenants separados. Registre quais objetos cada conta criou e qual acesso é
-esperado. Para cada endpoint, anote método, autenticação, identificadores de
-objeto, ação e efeito de estado.
+1. **Montar a matriz** identidade × objeto × ação, com o acesso esperado em cada célula (modelo em "Procedimento"). Para cada endpoint: método, autenticação, identificadores, ação e efeito de estado.
+2. **Controle positivo**: a conta dona executa o pedido legítimo; guarde pedido, resposta e estado do objeto.
+3. **Escolher o eixo da pergunta** e trocar **uma variável por vez** em relação ao controle:
+   - **Horizontal**: mesmo pedido com a sessão de B sobre o objeto de A; depois o identificador em cada lugar em que aparece (caminho, query, corpo, header).
+   - **Vertical**: o pedido do papel maior enviado com a sessão do papel menor; depois o mesmo endpoint por outro método (`GET` no lugar de `POST`, `PUT`/`PATCH` direto) e o campo de papel ou de dono incluído no corpo de um pedido permitido.
+   - **Tenant**: identificador de objeto do tenant Y com sessão do tenant X; depois o identificador de tenant em header, subdomínio ou corpo.
+   - **Sessão**: o mesmo pedido após logout, troca de senha, rebaixamento de papel ou troca de tenant.
+   - **Processo**: pular etapa, repetir etapa já concluída, alterar na etapa N um valor fixado na etapa N-1.
+4. **Ler antes de alterar.** Se a leitura indevida já responde à hipótese, não teste a escrita. Escrita e exclusão só com "Persistência e modificações", sobre objeto de teste.
+5. **Verificar o efeito no objeto**, não na resposta: releia com a conta dona. Ação com efeito externo para antes do efeito real.
+6. **Reverter** toda alteração feita (inclusive a que não devia ter funcionado): desfaça com a conta dona ou de administração de teste, confira, e anote na tabela de alterações do `log.md`.
+7. **Endpoints vizinhos** que usam o mesmo identificador ou a mesma checagem: um pedido em cada, para saber se a falha é do endpoint ou do componente. Pare quando a hipótese estiver confirmada ou descartada.
+8. **Registrar o veredito** por célula da matriz, com a fronteira atravessada e a regra que deveria ter barrado o pedido, e passar adiante.
+
+## Regras e limites
+
+- **Só contas e objetos de teste.** Identificador de objeto real que apareça numa resposta não é consultado de novo nem enumerado; registre que apareceu e pare.
+- **Sem enumeração.** A prova é um objeto alheio de teste, não uma faixa de IDs. Identificador sequencial ou previsível se registra como agravante, sem varrer.
+- **Limite de taxa conta operações.** Batching e aliases de GraphQL, e endpoints de lote em REST, põem várias operações num pedido: cada operação conta contra o "Limite de taxa". Usar o lote para passar do limite é o que o contrato proíbe, mesmo que o servidor permita; a ausência de limite por operação é achado e se prova com duas ou três operações.
+- **Tentativa de login não é desta skill.** Teste de credencial, inclusive por lote, segue "Tentativas de autenticação" e pertence a `post-exploitation` ou `active-directory`.
+- **Quem altera reverte.** Objeto criado, campo mudado, papel elevado em conta de teste: tudo entra no `log.md` na hora, com o pedido que desfaz. Exclusão de objeto é irreversível: só de objeto criado para o teste, e a entrada diz `irreversível`.
+- **Corrida e repetição em volume** (condição de corrida, replay) só com limite de taxa que comporte e plano de reversão escrito.
+- **Pare** em condição de parada do contrato, quando o teste exigiria objeto de usuário real, ou quando a ação teria efeito externo não autorizado.
+
+### Vereditos
+
+| Condição | Veredito | Estado no `log.md` |
+|---|---|---|
+| Diferença de código HTTP ou de tamanho, sem efeito conferido no objeto | Sinal | `suspeita` |
+| Pedido enviado, efeito ainda não conferido | Em teste | `em validação` |
+| Conta ou papel de teste leu ou alterou o que a matriz proibia, com pedido, resposta, estado final e controle positivo guardados | Confirmado | `confirmada` |
+| O servidor aplicou a regra em todos os caminhos testados daquela célula | Descartado | `descartada`, listando endpoints e identidades cobertos, sem alegar cobertura universal |
+| Falta conta ou objeto comparável; o efeito não pode ser observado com segurança; a ferramenta ou o ambiente falhou | Inconclusivo | `inconclusiva`, com o teste que falta |
+| Pedido parcial (um endpoint, um eixo) | O veredito daquela célula | O estado correspondente; as outras células ficam em branco, não descartadas |
+
+## Procedimento: o que decide
+
+### Matriz
 
 | Pedido de teste | Esperado | Prova de falha |
 |---|---|---|
-| A lê/edita objeto de A | Permitido | Controle positivo do fluxo |
-| B lê/edita objeto de A | Negado | Resposta ou alteração real indevida |
-| Papel comum executa ação de admin | Negado | Ação concluída sem autorização |
-| Tenant X usa identificador de Y | Negado | Dado ou efeito cruzou fronteira |
+| A lê ou edita objeto de A | Permitido | É o controle positivo |
+| B lê ou edita objeto de A | Negado | Conteúdo devolvido ou alteração real |
+| Papel comum executa ação de administração | Negado | Ação concluída |
+| Tenant X usa identificador de Y | Negado | Dado ou efeito cruzou a fronteira |
+| Sessão encerrada ou rebaixada repete o pedido | Negado | Pedido ainda aceito |
 
-Uma diferença de código HTTP isolada não prova autorização quebrada. Compare
-conteúdo, estado do objeto e logs disponíveis. Use IDs de objetos de teste, sem
-enumeração em massa.
+### O que costuma enganar
 
-## 2. Fluxo de teste
+- **403 em um caminho não cobre os outros**: a mesma ação pode existir em outra versão da API, em endpoint de exportação, em rota de administração ou em operação de lote, com checagem diferente.
+- **200 com corpo vazio ou filtrado** pode ser negação silenciosa; **404** pode ser negação ou objeto inexistente. Só o estado do objeto decide.
+- **Campo extra aceito** (papel, dono, tenant, preço, status) num pedido de criação ou edição é atribuição em massa: teste um campo, em objeto de teste, e reverta.
+- **Claims de papel no token** não substituem a checagem no servidor; se a pergunta virar a validação do token, é de `jwt-pentest`.
+- **Resposta em cache** pode devolver o objeto de A a B sem falha de autorização no backend: repita com parâmetro que fure o cache antes de concluir.
 
-1. Capture um pedido legítimo da conta A e seu resultado. Identifique a decisão
-   de autorização: identidade, papel, tenant, propriedade do objeto e estado.
-2. Reenvie o mesmo pedido com a sessão B, alterando **uma variável por vez**:
-   ID no caminho, query, corpo ou cabeçalho; método; papel; tenant.
-3. Verifique no objeto de teste se ocorreu leitura ou mutação. Para ações com
-   efeitos externos (pagamento, e-mail, publicação), use modo de teste ou objeto
-   reversível e interrompa antes do efeito real se isso não estiver autorizado.
-4. Registre a fronteira atravessada e a regra que deveria ter barrado o pedido.
-5. Revise endpoints vizinhos que usam o mesmo identificador ou ação; pare quando
-   a hipótese estiver confirmada ou descartada com evidência suficiente.
+### GraphQL
 
-### GraphQL (quando a API for GraphQL)
+O endpoint único concentra a autorização, e os mesmos eixos valem.
 
-Um endpoint único concentra a autorização; os mesmos testes valem, com armadilhas próprias:
+- Com introspection habilitada, o schema lista queries e mutations ausentes do front; mapeie antes de testar. Introspection aberta em produção se registra à parte.
+- IDOR por `id` ou `node`: a mesma query com o `id` do objeto de A na sessão de B. Campos sensíveis de um tipo (token, e-mail, papel) podem ser alcançáveis por outro caminho do grafo que não reavalia a propriedade: teste o campo, não só a query raiz.
+- Mutations seguem o eixo vertical: a de administração enviada pelo papel comum.
 
-- **Introspection** (`{__schema{types{name fields{name args{name}}}}}`) lista todas as queries e
-  mutations, inclusive as ausentes do front. Mapeie o schema antes de testar.
-- **IDOR por id/node:** queries como `user(id:N){email token role}` muitas vezes não reavaliam a
-  propriedade — troque o `id` com a conta B ou sem papel e veja se volta dado de outro. Objeto de
-  teste, sem enumeração em massa.
-- **Batching fura rate limit:** um array JSON de operações num só POST conta como **um** request
-  para limitadores que contam requests, não operações — bypass clássico para enumerar ids ou testar
-  credenciais sob limite. **Aliases** fazem o mesmo num único documento
-  (`a:user(id:1){token} b:user(id:2){token}`). Use só o necessário para provar, respeitando o limite
-  do contrato; não varra.
+## Critério de saída
 
-## 3. Estado de sessão e processo de negócio
+- A matriz está preenchida com esperado e observado para cada célula testada.
+- Cada hipótese tem veredito e estado no `log.md`, com pedido e resposta redigidos, estado final do objeto e o controle positivo.
+- Toda alteração de teste foi revertida e conferida; o que não pôde ser revertido está na tabela de alterações como pendência.
+- **Pedido parcial**: basta a célula pedida com controle positivo, veredito e reversão.
+- Saia antes em condição de parada do contrato, se o teste exigir objeto de usuário real, ou se a ação tiver efeito externo não autorizado.
 
-Verifique se logout, troca de senha, mudança de papel e troca de tenant mudam
-imediatamente o que a sessão pode fazer. Em fluxos de múltiplas etapas, compare
-o estado permitido antes/depois de cada transição: pular etapa, repetir ação ou
-alterar parâmetro só é achado quando produz um efeito não autorizado. Evite
-concorrência ou repetição em volume sem limite de taxa e plano de reversão.
+## Próxima skill
 
-JWT pode carregar claims de papel, mas a autorização deve ser avaliada no
-servidor; para investigar falhas de assinatura e aceitação do token, passe para
-`jwt-pentest`. Para injeção, XSS e SSRF, passe para
-`web-exploitation`.
+| Resultado | Vai para | Entrega |
+|---|---|---|
+| Apareceu classe de injeção, XSS ou SSRF | `web-exploitation` | Pedido e parâmetro |
+| A falha está na assinatura ou na aceitação do token | `jwt-pentest` | Token da conta de teste e endpoint |
+| Achado confirmado, ou matriz concluída | `report-retest` | Matriz e entradas do `log.md` |
+| Próximo passo incerto | `progression` | Matriz, sem expandir os testes para objetos reais |
 
-## 4. Veredito
+## Recursos
 
-- **Confirmado:** conta ou papel de teste realizou ação ou leu objeto que a
-  matriz proibia; guarde pedido, resposta, estado final e controle positivo.
-- **Descartado:** o servidor aplicou a regra em todos os caminhos testados;
-  registre os endpoints e identidades cobertos, sem alegar cobertura universal.
-- **Inconclusivo:** falta conta/objeto comparável, ou o efeito não pode ser
-  observado com segurança; descreva o teste necessário.
-
-## 5. Critério de saída
-
-- A matriz da seção 1 está preenchida com esperado e observado para cada par
-  identidade × endpoint testado.
-- Cada hipótese tem veredito da seção 4 no registro de evidência, com pedido e
-  resposta redigidos, estado final do objeto e o controle positivo.
-- Objetos e alterações de teste foram revertidos, ou estão listados com o que
-  falta reverter.
-- Pare antes disso quando: uma condição de parada do contrato for atingida; o
-  teste exigir objeto de usuário real; ou a ação tiver efeito externo não
-  autorizado.
-
-## 6. Próxima skill
-
-| Resultado | Vai para |
-|---|---|
-| Achado confirmado | `report-retest` |
-| Apareceu classe de injeção, XSS ou SSRF | `web-exploitation` |
-| A falha está na assinatura ou na aceitação do token | `jwt-pentest` |
-| Próximo passo operacional não está claro | `progression`, com o inventário, sem expandir os testes para objetos de usuários reais |
+Esta skill não tem arquivos de recurso: o procedimento cabe no corpo e não há comandos de ferramenta.
 
 ## Referências
 
-- `docs/engagement-contract.md` — escopo, limites e evidência.
-- `web-exploitation` — classes de vulnerabilidade web.
-- `jwt-pentest` — falhas específicas de JWT.
+Consultadas em 2026-11-27.
+
+- [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
+- [OWASP WSTG, Authorization Testing](https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/05-Authorization_Testing/README)
+- `docs/engagement-contract.md` — modelo do contrato, do `log.md` e dos cinco estados.

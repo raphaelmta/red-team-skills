@@ -34,7 +34,7 @@ MACHINE_SPECIFIC = re.compile(
 )
 BROKEN_SLUG = re.compile(r"[a-z0-9]+- [a-z0-9]+")
 GENERIC_PRECEDENCE = "Usar quando a descricao desta disciplina"
-CONTRACTS = ("v1", "legacy")
+CONTRACTS = ("v2", "v1", "legacy")
 CONTRACT_SECTIONS = (
     "Quando usar e quando não usar",
     "Entrada exigida",
@@ -43,6 +43,94 @@ CONTRACT_SECTIONS = (
     "Referências",
 )
 VERIFICATION_WORDS = ("executado", "conferido", "não verificado")
+# Contract v2: size is measured in bytes and line length, the decision comes first,
+# a rule lives in one file only, and handoffs match the routing table.
+V2_MAX_BYTES = 24000
+V2_MAX_LINE = 400
+V2_MAX_RESOURCE_BYTES = 16000
+V2_FLOW_BY_LINE = 80
+V2_DUPLICATE_MIN = 100
+FLOW_HEADING = re.compile(r"^##\s+(?:\d+\.\s*)?Fluxo de decisão", re.IGNORECASE)
+VERIFICATION_STATE = re.compile(r"Estado de verificação[^\n]{0,200}?\d{4}-\d{2}-\d{2}", re.IGNORECASE)
+NEXT_SECTION = re.compile(r"^##\s+(?:\d+\.\s*)?Próxima skill.*?\n(.*?)(?=^##\s|\Z)", re.MULTILINE | re.DOTALL | re.IGNORECASE)
+SLUG = re.compile(r"`([a-z0-9*-]+)`")
+BUILD_PROVENANCE = re.compile(r"conforme o design|design do grupo|fora deste guia", re.IGNORECASE)
+ORIGIN_TERMS = ".origin-terms"
+
+
+def prose_lines(text: str) -> list[tuple[int, str]]:
+    """Numbered lines outside code fences and tables."""
+    lines, fenced = [], False
+    for number, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            continue
+        if not fenced and not line.lstrip().startswith("|"):
+            lines.append((number, line))
+    return lines
+
+
+def routing_passages(routing: str | None, names: set[str]) -> dict[str, set[str]]:
+    """Skills each routing row hands off to, keyed by the row's first skill."""
+    passages: dict[str, set[str]] = {}
+    for line in (routing or "").splitlines():
+        cells = [cell.strip() for cell in line.split("|")]
+        if len(cells) < 5 or not re.fullmatch(r"`[a-z0-9-]+`", cells[2]):
+            continue
+        targets = set()
+        for slug in SLUG.findall(cells[3]):
+            targets |= {name for name in names if name.startswith(slug[:-1])} if slug.endswith("*") else {slug} & names
+        passages.setdefault(cells[2].strip("`"), set()).update(targets)
+    return passages
+
+
+def origin_terms(root: Path) -> re.Pattern | None:
+    """Local, unversioned list of names that must not appear in the public catalog."""
+    path = root / ORIGIN_TERMS
+    if not path.exists():
+        return None
+    terms = [line.strip() for line in path.read_text().splitlines() if line.strip() and not line.startswith("#")]
+    return re.compile("|".join(terms), re.IGNORECASE) if terms else None
+
+
+def validate_v2(name: str, folder: Path, body: str, names: set[str], passages: set[str]) -> list[str]:
+    issues = []
+    size = len(body.encode())
+    if size > V2_MAX_BYTES:
+        issues.append(f"{name}: contract v2: SKILL.md has {size} bytes, limit {V2_MAX_BYTES}")
+    prose = prose_lines(body)
+    for number, line in prose:
+        if len(line) > V2_MAX_LINE:
+            issues.append(f"{name}: contract v2: line {number} has {len(line)} characters, limit {V2_MAX_LINE}")
+    flow = next((number for number, line in prose if FLOW_HEADING.match(line)), None)
+    if flow is None or flow > V2_FLOW_BY_LINE:
+        issues.append(f"{name}: contract v2: section 'Fluxo de decisão' must start by line {V2_FLOW_BY_LINE}")
+    if "```" in body and not VERIFICATION_STATE.search(body):
+        issues.append(f"{name}: contract v2: 'Estado de verificação' needs a date")
+    section = NEXT_SECTION.search(body)
+    handed = set(SLUG.findall(section.group(1))) if section else set()
+    for slug in sorted(passages - handed):
+        issues.append(f"{name}: contract v2: Próxima skill lacks routing passage: {slug}")
+    others = "|".join(re.escape(other) for other in sorted(names - {name}))
+    long_lines = {line.strip() for _, line in prose if len(line.strip()) >= V2_DUPLICATE_MIN}
+    for document in sorted(folder.rglob("*.md")):
+        text = document.read_text()
+        label = name if document.name == "SKILL.md" else f"{name}/{document.relative_to(folder).as_posix()}"
+        if others:
+            for match in re.finditer(rf"`({others})`[^.\n|]{{0,25}}(?:seç(?:ão|ões)|§)\s*\d", text):
+                issues.append(f"{label}: contract v2: cite a section of {match.group(1)} by title, not by number")
+        for match in sorted(set(BUILD_PROVENANCE.findall(text))):
+            issues.append(f"{label}: contract v2: build provenance in text: {match}")
+        if document.name == "SKILL.md":
+            continue
+        relative = document.relative_to(folder).as_posix()
+        if relative not in body:
+            issues.append(f"{name}: contract v2: resource not cited in SKILL.md: {relative}")
+        if len(text.encode()) > V2_MAX_RESOURCE_BYTES:
+            issues.append(f"{label}: contract v2: {len(text.encode())} bytes, limit {V2_MAX_RESOURCE_BYTES}")
+        if any(line.strip() in long_lines for _, line in prose_lines(text)):
+            issues.append(f"{label}: contract v2: repeats a paragraph of SKILL.md")
+    return issues
 
 
 def skill_dir(root: Path, entry: dict) -> Path:
@@ -123,6 +211,9 @@ def validate(
     precedences: dict[str, str] = {}
     valid_entries = []
     routing = (root / ROUTING_DOC).read_text() if (root / ROUTING_DOC).exists() else None
+    all_names = {entry["name"] for entry in entries if isinstance(entry, dict) and isinstance(entry.get("name"), str)}
+    passages = routing_passages(routing, all_names)
+    forbidden = origin_terms(root)
     for entry in entries:
         if not isinstance(entry, dict):
             issues.append("invalid manifest entry")
@@ -151,8 +242,8 @@ def validate(
         if not isinstance(cap, int) or cap < 1:
             issues.append(f"{name}: invalid max_lines")
         contract = entry.get("contract")
-        if preview:  # preview the end state: every skill on contract v1 and within 500 lines
-            contract, cap, check_hash, check_index = "v1", min(cap, 500), False, False
+        if preview:  # preview the end state: every skill on contract v2 and within 500 lines
+            contract, cap, check_hash, check_index = "v2", min(cap, 500), False, False
         if contract not in CONTRACTS:
             issues.append(f"{name}: invalid contract")
         folder = skill_dir(root, entry)
@@ -187,15 +278,20 @@ def validate(
             issues.append(f"{name}: missing Referências section")
         if isinstance(cap, int) and len(body.splitlines()) > cap:
             issues.append(f"{name}: {len(body.splitlines())} lines exceeds {cap}")
-        if contract == "v1":
+        if contract in ("v1", "v2"):
             for title in CONTRACT_SECTIONS:
                 if not re.search(rf"^##\s+(?:\d+\.\s*)?{re.escape(title)}", body, re.MULTILINE | re.IGNORECASE):
                     issues.append(f"{name}: contract v1 missing section: {title}")
             if "```" in body and not any(word in body for word in VERIFICATION_WORDS):
                 issues.append(f"{name}: contract v1 missing verification status (executado/conferido/não verificado)")
+        if contract == "v2":
+            issues += validate_v2(name, folder, body, all_names, passages.get(name, set()))
         for document in sorted(folder.rglob("*.md")):
             text = document.read_text()
             label = name if document == path else f"{name}/{document.relative_to(folder).as_posix()}"
+            if forbidden:
+                for match in sorted({found.group(0) for found in forbidden.finditer(text)}):
+                    issues.append(f"{label}: origin term: {match}")
             for match in sorted(set(MACHINE_SPECIFIC.findall(text))):
                 issues.append(f"{label}: machine-specific reference: {match} (belongs in docs/environment.md)")
             for reference in LEGACY_REFERENCE.findall(text):
@@ -308,7 +404,7 @@ def main() -> int:
                         help="sync: replace a copied skill folder with a link")
     parser.add_argument("--keep-revision", action="store_true", help="stamp: refresh the hash only")
     parser.add_argument("--target", action="store_true",
-                        help="validate: judge every skill by contract v1 and 500 lines, ignoring stamps")
+                        help="validate: judge every skill by contract v2 and 500 lines, ignoring stamps")
     parser.add_argument("--days", type=int, default=90, help="stale: age threshold")
     args = parser.parse_args()
     manifest = args.manifest or args.root / "skills/manifest.json"

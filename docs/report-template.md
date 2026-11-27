@@ -34,7 +34,7 @@ Este relatório contém detalhes de segurança e deve ser compartilhado apenas c
 
 ## 4. Metodologia
 
-Descreva as fases efetivamente executadas: planejamento, reconhecimento, modelagem de ameaças, análise, validação, pós exploração autorizada, limpeza e relatório. Identifique onde PTES e o guia OWASP aplicaram-se ao escopo. Explique como as evidências foram coletadas, como hipóteses foram classificadas e como a pontuação CVSS 4.0 foi calculada. Não declare uma fase executada se ela não ocorreu.
+Descreva as fases efetivamente executadas: planejamento, reconhecimento, modelagem de ameaças, análise, validação, pós exploração autorizada, limpeza e relatório. Identifique onde PTES e o guia OWASP aplicaram-se ao escopo. Explique como as evidências foram coletadas, como hipóteses foram classificadas e como a severidade foi calculada pela regra do contrato (CVSS 4.0 por padrão). Não declare uma fase executada se ela não ocorreu.
 
 ## 5. Sumário executivo
 

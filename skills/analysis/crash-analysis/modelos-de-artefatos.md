@@ -1,15 +1,14 @@
 # Modelos de artefatos da análise
 
-Serve às seções 3 (diretório de trabalho), 4.7 (formato da hipótese) e 4.8 (rebuttal) do `SKILL.md`.
-A autochecagem, a checagem mecânica e o limite de iterações continuam no `SKILL.md`.
+Serve aos passos 7 e 8 do `SKILL.md` e à criação do diretório de trabalho. As regras da hipótese, a
+checagem mecânica e o limite de iterações ficam no `SKILL.md`.
 
-## Diretório de trabalho (seção 3)
+## Diretório de trabalho
 
-Estrutura sugerida do diretório de trabalho:
 ```
 crash-AAAAMMDD_HHMMSS/
-├── bug-report.md          # fatos do relatório (4.1)
-├── repo/                  # clone
+├── bug-report.md          # registro do crash e origem
+├── repo/                  # clone, quando há
 ├── attachments/           # entradas do crash
 ├── rr-trace/              # gravação
 ├── traces/                # trace_<tid>.log
@@ -19,31 +18,58 @@ crash-AAAAMMDD_HHMMSS/
 └── root-cause-hypothesis-002-confirmed.md
 ```
 
-## Formato da hipótese (seção 4.7)
+## Hipótese
 
-**Formato da hipótese** (`root-cause-hypothesis-001.md`; contador cresce a cada hipótese nova):
-1. Resumo: o que está errado e por quê.
-2. Cadeia causal, um bloco por passo:
-```
+Arquivo `root-cause-hypothesis-NNN.md`; o contador cresce a cada hipótese nova.
+
+````
+# Hipótese NNN
+Caminho: com fonte | sem fonte        Gravação: rr | sem gravação (gdb em reexecução)
+## Resumo
+O que está errado e por quê.
+## Cadeia causal
 ### Passo N: <descrição>
-**Local:** `arquivo.c:linha`
-**Código:** <trecho>
-**Verificação RR:** <comando de replay + comandos do gdb: break, commands, printf, end>
-**Saída RR real:** <saída colada, com valores de ponteiro 0x...>
+**Local:** `arquivo.c:linha`   (sem fonte: módulo+offset)
+**Código:**
 ```
-3. Intenção do código: o que ele tentava fazer.
-4. Premissa violada: que suposição quebra no exemplo do crash.
-
-## Rebuttal (seção 4.8)
-
-**Rebuttal** (`root-cause-hypothesis-001-rebuttal.md`) quando achar erro, inconsistência ou afirmação sem
-suporte:
+<trecho de fonte ou de assembly>
 ```
-# Rejeição da Hipótese 001
+**Comandos:** <replay ou execução + comandos do gdb>
+**Saída real (rr):**
+```
+<saída colada, com os valores 0x...>
+```
+## Intenção do código
+O que ele tentava fazer.
+## Premissa violada
+Que suposição quebra com esta entrada.
+## Verificação cruzada
+Função no trace / linha na cobertura / endereço calculado × endereço do sanitizer, por passo.
+````
+
+Código e saída vão sempre em bloco cercado: a checagem mecânica olha só a prosa.
+
+## Macro com várias desreferências na mesma linha
+
+Reconstrua com as macros expandidas para que cada desreferência tenha a própria linha no depurador
+(ajuste às flags do build real):
+
+```bash
+gcc -E -P <flags do build> arquivo.c -o arquivo.i.c
+clang-format -i arquivo.i.c
+gcc -g -O1 -fsanitize=address -c arquivo.i.c
+```
+
+## Rebuttal
+
+Arquivo `root-cause-hypothesis-NNN-rebuttal.md`:
+
+```
+# Rejeição da Hipótese NNN
 ## Resultado da checagem mecânica
-- Seções de saída RR: achou X, exige >= 3 [FALHA/OK]
-- Endereços de memória: achou X, exige >= 5 [FALHA/OK]
-- Frases de alerta: achou X [FALHA se > 0]
+- Blocos "Saída real": achou X, exige >= 3 [FALHA/OK]
+- Endereços distintos: achou X, exige >= 5 em bug de memória [FALHA/OK/não se aplica]
+- Frases de alerta na prosa: achou X [FALHA se > 0]
 - Passos completos: N verificados [FALHA se algum incompleto]
 ## Deficiências específicas
 ### Problema 1: <categoria>

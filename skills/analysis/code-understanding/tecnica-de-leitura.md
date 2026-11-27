@@ -1,10 +1,8 @@
-# Técnica de leitura: teach e study
+# Técnica de leitura: mecanismo no trace e estudo de subsistema
 
-Serve à seção 7 (entender mecanismo desconhecido no meio de um trace) e ao passo 7.1 (estudo semântico de subsistema) do [SKILL.md](SKILL.md). Os gatilhos, os graus de confiança e o teto para alvo binário também estão no `SKILL.md`. Seções numeradas citadas abaixo são as do [SKILL.md](SKILL.md).
+Passos da leitura dirigida: entender um mecanismo no meio de um trace e estudar a semântica de um subsistema. Os gatilhos e os limites de uso do resultado estão no `SKILL.md`.
 
-## Procedimento de teach (seção 7)
-
-**Procedimento:**
+## Mecanismo no meio de um trace
 
 1. **Mecanismo.** Leia o código real (fonte da biblioteca **na versão em uso**, documentação oficial ou a
    implementação do projeto; não descreva só a API): o que faz, o que protege quando usado corretamente, que
@@ -14,10 +12,10 @@ Serve à seção 7 (entender mecanismo desconhecido no meio de um trace) e ao pa
    contorna a parametrização se o argumento já contém interpolação.) Como é o uso correto versus o incorreto?
    Mostre os dois com exemplos do código real quando possível.
 3. **Volta à análise com veredito.** A explicação termina em conclusão de segurança e você retoma de onde parou:
-   "[TEACH completo] `text()` em src/db/query.py:89 NÃO é parametrizado: a string é montada antes. A entrada do
+   "[leitura concluída] `text()` em src/db/query.py:89 NÃO é parametrizado: a string é montada antes. A entrada do
    passo 4 chega como string bruta. Retomando o trace no passo 4."
 
-## Estudo semântico de um subsistema (7.1)
+## Estudo semântico de um subsistema
 
 Estrutura (grafo de chamadas, taxonomia de sinks) não acha bugs cuja violação é **semântica**: uma função que
 põe páginas de cache em uma lista gravável é estruturalmente correta; o bug é que páginas somente leitura ficam
@@ -41,13 +39,12 @@ adivinhado, operação pareada sem o par) vira pendência; estude-os e repita at
 Registre conceitos (com `arquivo:linha`), **invariantes** (o que deve ser sempre verdade + o que acontece quando
 violado: a classe de bug) e **contratos** por função (precondição, semântica de entradas e saídas, posse após a chamada).
 
-Graus de confiança: `inferred` (só nome/estrutura; não serve de base para regra mecânica), `traced` (um caminho
+Graus de evidência de um conceito do estudo (não são a confiança alta/média/baixa das notas): `inferred` (só nome/estrutura), `traced` (um caminho
 lido; candidato), `corroborated` (vários caminhos independentes), `documented` (bate com a documentação oficial),
 `tested` (bate com teste; o mais forte). Evidência: conhecimento prévio gera hipótese, o código em disco é a
 evidência; todo conceito cita `arquivo:linha`; divergência entre o que você "sabia" e o código é sinal: registre;
 documentação é evidência, não conclusão; sem evidência em disco, marque `inferred` e sinalize.
 
-**Alvo binário.** Com pseudo-código decompilado (`reverse-engineering`) a evidência é derivada: **todo
-conceito tem teto `traced`**, com o qualificador "evidência decompilada", e nunca vira regra mecânica. Conceitos
+**Alvo binário.** Com pseudo-código decompilado (`reverse-engineering`) o grau máximo é `traced`. Conceitos
 úteis: pares alocador/desalocador e posse, contratos de tamanho (qual argumento limita qual buffer), códigos de
 erro, disciplina de lock, wrappers de ingresso, discriminantes de switch, nomes propostos para funções sem nome.

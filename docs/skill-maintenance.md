@@ -51,14 +51,14 @@ Tudo roda da raiz do projeto, com Python 3 e as dependências de `tools/requirem
 | `... index` | Regenera `skills/README.md` |
 | `... sync` / `... check` | Cria ou confere os symlinks em todos os `install_dirs` (ou nas pastas de usuário, com `--global`); `sync` também remove link órfão que aponte para `skills/` |
 | `... stale --days 90` | Lista skills sem revisão há mais de N dias |
-| `... validate --target` | Mostra o que falta para todas cumprirem contrato v1 e 500 linhas |
+| `... validate --target` | Mostra o que falta para todas cumprirem contrato v2 |
 | `python3 tools/routing_eval.py --runner claude\|codex [--reps 3] [--only caso]` | Pergunta a cada CLI qual skill usaria em cada caso e grava o resultado em `routing-results/` |
 
-O que o `validate` reprova: skill fora de `skills/<grupo>/<slug>/SKILL.md`; frontmatter inválido ou `name` diferente do slug; descrição com slug partido por quebra de linha (`crash- analysis`); precedência genérica ou repetida; skill ausente de `docs/skill-routing.md`; skill sem caso positivo ou sem caso de quase colisão; referência a outra skill por nome de arquivo em vez de slug; link local quebrado (inclusive dentro de recursos); arquivo acima de `max_lines`; contrato v1 sem as seções obrigatórias ou sem estado de verificação quando há comandos; conteúdo alterado sem `stamp`; índice desatualizado.
+O que o `validate` reprova: skill fora de `skills/<grupo>/<slug>/SKILL.md`; frontmatter inválido ou `name` diferente do slug; descrição com slug partido por quebra de linha (`crash- analysis`); precedência genérica ou repetida; skill ausente de `docs/skill-routing.md`; skill sem caso positivo ou sem caso de quase colisão; referência a outra skill por nome de arquivo em vez de slug; link local quebrado (inclusive dentro de recursos); arquivo acima de `max_lines`; contrato sem as seções obrigatórias ou sem estado de verificação quando há comandos; as regras de tamanho, duplicação e passagem do contrato v2 (abaixo); nome listado em `.origin-terms`; conteúdo alterado sem `stamp`; índice desatualizado.
 
 ## Ciclo de mudança
 
-1. Edite a fonte. Skill nova: crie `skills/<grupo>/<slug>/SKILL.md`, a entrada no manifesto (slug, grupo, precedência própria, `max_lines: 500`, `contract: "v1"`), a linha em `docs/skill-routing.md` e ao menos um caso positivo e um de quase colisão.
+1. Edite a fonte. Skill nova: crie `skills/<grupo>/<slug>/SKILL.md`, a entrada no manifesto (slug, grupo, precedência própria, `max_lines: 500`, `contract: "v2"`), a linha em `docs/skill-routing.md` e ao menos um caso positivo e um de quase colisão.
 2. Mudou regra do validador ou do sync: escreva antes o teste que falha em `tests/`, depois implemente.
 3. `stamp <slug>`, `index` se mudou `name`, `description` ou grupo, e `sync` se a skill é nova, foi renomeada ou removida.
 4. Mudou `description`, precedência ou fronteira entre skills: rode `routing_eval.py` nos dois runners e compare com a última rodada em `routing-results/`. Caso que passa a falhar é regressão; corrija a descrição ou o caso, uma coisa por vez, e rode de novo com `--only`. Os casos são dados de avaliação, não autorização para executar técnicas.
@@ -66,11 +66,40 @@ O que o `validate` reprova: skill fora de `skills/<grupo>/<slug>/SKILL.md`; fron
 6. `bash tools/verify.sh` e commit.
 7. Falha observada em laboratório: registre hipótese, comando, saída, efeito e rollback no formato de `docs/engagement-contract.md`; ajuste a skill só quando a evidência mostrar uma regra generalizável.
 
-## Contrato v1
+## Contrato v2
 
-Toda skill tem as seções `Quando usar e quando não usar`, `Entrada exigida` (tabela "Entrada | Se faltar"), `Critério de saída` (condições observáveis), `Próxima skill` (slugs entre crases) e `Referências`. Skill com comandos declara o estado de verificação.
+O `SKILL.md` inteiro entra no contexto quando a skill é acionada; os recursos só quando o agente os abre. Por isso o corpo traz o que decide e o recurso traz o que se consulta.
 
-`SKILL.md` tem no máximo 500 linhas. O que passar disso vai para arquivos de recurso na pasta da skill, ligados por uma seção `Recursos` que diz em que situação abrir cada um. Gates, proibições, limites de escopo e critérios de veredito nunca ficam só em recurso.
+Ordem das seções:
+
+1. Frontmatter e até três linhas de propósito.
+2. `Quando usar e quando não usar` (tabela "Situação | Vai para").
+3. `Entrada exigida` (tabela "Entrada | Se faltar").
+4. `Fluxo de decisão`: até 15 passos numerados, cada um com o gate que o libera e o recurso a abrir naquele ramo. Começa antes da linha 80.
+5. Regras e limites: gates, proibições, limites de escopo e a tabela de vereditos ("condição → veredito → estado do contrato"), incluindo erro de ferramenta e pedido parcial.
+6. Procedimento: só o que muda decisão ou que o agente erraria sem ler.
+7. `Critério de saída` (condições observáveis, com a saída reduzida para pedido parcial), `Próxima skill` (slug entre crases e o artefato entregue), `Recursos` (em que situação abrir cada um), `Referências`.
+
+Regras que o `validate` cobra de uma skill `v2`:
+
+- `SKILL.md` com no máximo 24000 bytes e 500 linhas; nenhuma linha de prosa acima de 400 caracteres (tabelas e blocos de código não contam).
+- Recurso com no máximo 16000 bytes, citado pelo nome no `SKILL.md`. Tabela longa de consulta (CVEs, flags) se divide por assunto, e o corpo manda buscar pelo termo em vez de ler inteiro.
+- Nenhum parágrafo igual no corpo e num recurso. Gate, proibição, limite e critério de veredito ficam **só** no corpo; comando, exemplo, enumeração e nota de versão ficam **só** no recurso.
+- `Próxima skill` cita toda passagem que `docs/skill-routing.md` dá para a skill.
+- Seção de outra skill se cita pelo título, não pelo número.
+- Skill com comandos traz uma linha "Estado de verificação (AAAA-MM-DD)"; o detalhe por ferramenta vai para um recurso.
+- Nada de proveniência de construção ("conforme o design", "fora deste guia") nem dos nomes listados em `.origin-terms` (arquivo local, um padrão por linha, não versionado).
+
+Regras que dependem de leitura:
+
+- Não há seção "Conceitos mínimos": o que o modelo já sabe não entra; convenção do catálogo entra nas regras.
+- "Armadilhas" só traz o que não é o inverso de um passo ou gate já escrito.
+- Cada técnica tem uma skill dona; as vizinhas citam o slug em vez de repetir o comando.
+- Nenhum exemplo é mais largo que o gate da própria skill, e toda ação que muda estado traz o comando inverso ao lado (regras em `docs/engagement-contract.md`).
+- Vereditos mapeiam para os cinco estados do contrato.
+- Origem de conteúdo não se cita no corpo. Em `Referências` entram documentação oficial de ferramenta, norma e advisory, com data de consulta.
+
+O contrato `v1` (mesmas seções obrigatórias, sem as regras de tamanho e de duplicação) segue aceito enquanto a skill não foi migrada; `validate --target` mostra o que falta.
 
 ## Quando revisar
 

@@ -1,8 +1,15 @@
 # Comandos e ressalvas por scanner
 
-Serve à seção 2 e às etapas 3.2 a 3.5 do [SKILL.md](SKILL.md): instalação, comandos, flags e ressalvas de Semgrep, CodeQL, Joern, Coccinelle e analisador do compilador. Seções numeradas citadas abaixo são as do [SKILL.md](SKILL.md).
+Instalação, comandos, flags e ressalvas de cada scanner. Quando rodar cada um, o que conta como cobertura e as regras de build e de rede estão no `SKILL.md`.
 
-Estado (2026-11-26): opções de `semgrep` 1.186.0 (inclusive os padrões de `--timeout` e `--max-target-bytes`) e de `codeql` 2.27.5, `gcc -fanalyzer` e `clang --analyze` `conferido` contra `--help` em Kali Rolling, sem execução; `joern-scan`, `joern` e `spatch` `não verificado` (`não instalado` lá), assim como pacotes `p/...` e suites `.qls`. No `codeql` 2.27.5 o `--help` lista `--build-mode=none` só para C#, Java, JavaScript/TypeScript, Python e Ruby. Em outra versão, confira `--help`.
+## Estado de verificação por ferramenta (2026-11-26)
+
+- `conferido` (opções batem com `--help`, sem execução contra alvo), em Kali Rolling: `semgrep` 1.186.0 (inclusive os padrões de `--timeout` e `--max-target-bytes`), `codeql` 2.27.5, `jq` 1.8.2 (só `-s`), `gcc` 16.2.0 (`-fanalyzer`), `clang` 21.1.8 (`--analyze`), `rg` 15.2.0, `nm`/`readelf` (binutils 2.47.50).
+- `não instalado` no sistema de conferência: `spatch` (Coccinelle), `joern`/`joern-scan`.
+- `não verificado`: os anteriores, os filtros `jq`, os pacotes `p/...` do registry, o download de regras para uso offline e as suites `.qls` (nada foi executado).
+- No `codeql` 2.27.5 o `--help` lista `--build-mode=none` para C#, Java, JavaScript/TypeScript, Python e Ruby, e não para C e C++.
+
+Em outro sistema ou versão, confira `--help` antes de usar.
 
 ## Ferramentas e instalação
 
@@ -10,16 +17,14 @@ Estado (2026-11-26): opções de `semgrep` 1.186.0 (inclusive os padrões de `--
 |---|---|---|
 | `semgrep` | Pattern/taint multi-linguagem, rápido, sem build | `pip install semgrep` (ou `pipx install semgrep`) |
 | `codeql` (CLI) | Banco de dados + queries de dataflow interprocedural | Baixar o *CodeQL bundle* do GitHub (CLI + packs padrão) e pôr `codeql` no `PATH` |
-| `joern` / `joern-scan` | CPG, taint e alcançabilidade por consulta; importa código sem build | `joern-install.sh` do repositório joernio/joern; requer JDK (docs citam JDK 19) |
-| `jq` | Merge, dedup e ranking de SARIF (procedimento manual da seção 4) | gerenciador de pacotes |
-| `spatch` (Coccinelle) | Padrões estruturais C/C++ sensíveis a fluxo de controle | versão >= 1.3 (a 1.1.1 do apt do Ubuntu 22.04/24.04 não processa certas regras com atributos) |
-| `gcc -fanalyzer` / `clang --analyze` | Análise do compilador em C (corroboração, ver 3.5) | compilador do sistema |
-| Z3 (`pip install z3-solver`) | Viabilidade de caminho (opcional, seção 6.4) | `pip` |
+| `joern` / `joern-scan` | CPG, taint e alcançabilidade por consulta; importa código sem build | `joern-install.sh` do repositório joernio/joern; requer JDK (versão mínima: confira a documentação atual) |
+| `jq` | Merge, dedup e ranking de SARIF | gerenciador de pacotes |
+| `spatch` (Coccinelle) | Padrões estruturais C/C++ sensíveis a fluxo de controle | pacote `coccinelle`; versões antigas de distribuição não processam certas regras com atributos (piso exato `não verificado`) |
+| `gcc -fanalyzer` / `clang --analyze` | Análise do compilador em C (corroboração) | compilador do sistema |
 
-Anote as versões (`semgrep --version`, `codeql version`, `spatch --version`): regras que exigem
-versão mais nova são puladas individualmente em ferramenta velha, e isso reduz cobertura.
+Versões: `semgrep --version`, `codeql version`, `spatch --version`.
 
-### 3.2 Etapa 1 — Semgrep
+## Semgrep
 
 ```bash
 # SARIF por pacote de regras, para poder inspecionar cada um depois
@@ -31,17 +36,21 @@ semgrep scan --config p/secrets        --sarif --sarif-output=out/semgrep-secret
 - Baseline (sempre): `p/security-audit`, `p/owasp-top-ten`, `p/secrets`; por tema,
   acrescente `p/command-injection`, `p/jwt`, `p/xss`, `p/default`. Regras próprias:
   `--config regras.yaml` (arquivo ou diretório; repetível).
-- Exclusões: `--exclude 'tests' --exclude 'vendor'` (glob estilo gitignore); registre na Etapa 0.
+- Exclusões: `--exclude 'tests' --exclude 'vendor'` (glob estilo gitignore).
   `--dataflow-traces` explica como valores não locais chegam ao achado (texto e SARIF).
 - `--timeout <s>` é por regra por arquivo (padrão 5 s; `0` = sem limite) e arquivos acima de
-  `--max-target-bytes` (padrão 1 MB) são pulados. **Ambos reduzem cobertura**: anote se ajustou.
-- Falha de um pacote não é "scan limpo": rode cada pacote separado e confirme que cada SARIF existe
-  e tem `runs`.
+  `--max-target-bytes` (padrão 1 MB) são pulados.
+- Conferir cada SARIF: `jq '.runs|length' out/semgrep-owasp.sarif`.
+- `p/...` baixa as regras do registry a cada execução. Para rodar sem rede, baixe antes e aponte para o
+  arquivo local (`não verificado`):
 
-- Supressão inline (`# nosemgrep: <rule-id>`, `// nosemgrep`, `/* nosemgrep */`, na linha do achado
-  ou na anterior) **anota** o achado, não o remove do SARIF. Ao ler SARIF, olhe
-  `results[].suppressions`: quem suprimiu e por quê é informação de triage (pode ser um supressor
-  legítimo ou alguém escondendo um bug).
+```bash
+curl -sS https://semgrep.dev/c/p/security-audit -o regras/security-audit.yaml     # com rede, antes de isolar
+semgrep scan --config regras/security-audit.yaml --sarif --sarif-output=out/semgrep-security-audit.sarif --metrics=off <alvo>
+```
+
+- Formas de supressão inline: `# nosemgrep: <rule-id>`, `// nosemgrep`, `/* nosemgrep */`, na linha do achado
+  ou na anterior. No SARIF aparecem em `results[].suppressions`.
 
 **Ressalvas de regras Semgrep** (cada uma muda o veredito do achado):
 
@@ -57,7 +66,7 @@ semgrep scan --config p/secrets        --sarif --sarif-output=out/semgrep-secret
   precisa de contexto de saída de rede; wrappers, dispatch dinâmico e templates pedem revisão à parte.
 - **Cripto fraca** usa heurística de nome: confirme se o valor protege senha ou token de segurança.
 
-### 3.3 Etapa 2 — CodeQL
+## CodeQL
 
 ```bash
 codeql resolve languages                      # extratores disponíveis
@@ -65,10 +74,10 @@ codeql resolve languages                      # extratores disponíveis
 # Linguagens interpretadas: sem build
 codeql database create db-py --language=python --source-root=<alvo>
 
-# Compiladas, alvo NÃO confiável: sem executar o build (ver nota abaixo)
+# Compiladas, alvo NÃO confiável: sem executar o build (se a CLI oferece o modo para a linguagem)
 codeql database create db-java --language=java --source-root=<alvo> --build-mode=none
 
-# Compiladas, alvo confiável: build real, instrumentado
+# Compiladas, alvo confiável, dentro da sandbox: build real, instrumentado
 codeql database create db-cpp --language=cpp --source-root=<alvo> --command='make -j4'
 
 # Análise: suite de segurança, saída SARIF
@@ -80,38 +89,29 @@ codeql database analyze db-java \
 - **Suites**: `security-and-quality` (padrão desta skill) e `security-extended` (mais profunda: regras
   experimentais/preview). Troque o `.qls` (`cpp-security-extended.qls`,
   `python-security-and-quality.qls`...). TypeScript reusa a suite de JavaScript; Kotlin, a de Java.
-  Pack ausente: `--download`. Um banco por linguagem (ou `--db-cluster` com `--language` repetido);
+  Pack ausente: `--download` (usa rede; em ambiente isolado, `codeql pack download` antes). Um banco por linguagem (ou `--db-cluster` com `--language` repetido);
   `--overwrite` recria um banco existente.
 
-- **Build sem executar (`--build-mode=none`)**: postura recomendada para repositório não confiável
-  (pisos de CLI, não verificado: C/C++ >= 2.16, Java >= 2.16.4, C# >= 2.17.1).
+- **Build sem executar (`--build-mode=none`)**: as linguagens suportadas dependem da versão da CLI
+  (pisos por linguagem `não verificado`).
   Custo: fidelidade (headers gerados como `config.h` não existem, dependências sem resolução,
   macros inferidas). Confira se sua CLI suporta o modo para a linguagem (`codeql database create
   --help`); Go, Swift e Kotlin exigem `autobuild`/`--command`.
 
-- **Build rastreado (`--command` / `autobuild`)**: captura as invocações reais do compilador, mas
-  **executa o build do repositório**: só para código em que você confia, em sandbox sem credenciais
-  e sem rede (dependências já no tree). Extensões de compilador ainda podem exceder o suporte do
+- **Build rastreado (`--command` / `autobuild`)**: captura as invocações reais do compilador; as
+  dependências precisam já estar na árvore. Extensões de compilador podem exceder o suporte do
   extrator (ex.: `__seg_gs`/`__seg_fs` do GCC em kernel x86).
 
-- **Confira a configuração do pack**: `codeql-pack.yml` do alvo com extractors/hooks próprios é
-  anomalia (projetos legítimos quase nunca têm). Se aparecer, pare e audite antes de seguir; é o
-  vetor para envenenar a análise em repos que você considerava confiáveis.
-- **Fontes locais (CLI, env, stdin, arquivo, banco)**: `--threat-model=local` (CLI >= 2.15.3)
-  habilita essas fontes nas queries padrão (opções são processadas em ordem; `!nome` desliga).
-  Sem isso as queries padrão só modelam fontes remotas. Para aplicações que leem env/argv/stdin,
-  rode com e sem e compare.
-- **Cobertura da extração (C/C++)**: build e `database create` com sucesso **não** garantem que
-  todas as unidades de tradução foram extraídas. Procure erros de frontend em `log/extractor` do
-  banco e, quando existir, `diagnostic/extractors/cpp/summary.jsonl` (`extractor-failures` e
+- **Configuração do pack**: procure `codeql-pack.yml` e `qlpack.yml` na árvore do alvo antes de criar o banco
+  (`rg --files -uu -g 'codeql-pack.yml' -g 'qlpack.yml' <alvo>`).
+- **Fontes locais (CLI, env, stdin, arquivo, banco)**: `--threat-model=local` habilita essas fontes nas
+  queries padrão (opções são processadas em ordem; `!nome` desliga; versão mínima `não verificado`).
+- **Cobertura da extração**: procure erros de frontend em `log/` do banco (todas as linguagens). Em C e C++,
+  quando existir, `diagnostic/extractors/cpp/summary.jsonl` (`extractor-failures` e
   `extractor-successes` em `attributes`: contam invocações, não funções). Summary ausente não
-  prova extração completa; summary sem falhas também não. **Achado ausente numa função extraída
-  parcialmente não prova que ela está limpa.**
+  prova extração completa; summary sem falhas também não.
 
-### 3.4 Etapa 3 — Joern (CPG, taint e alcançabilidade)
-
-Objetivo: segunda opinião de dataflow e verificação de alcançabilidade; importa código mesmo sem
-build ou com partes faltando.
+## Joern
 
 ```bash
 joern-scan <alvo>                            # queries do Joern Query Database
@@ -134,16 +134,13 @@ sink.reachableBy(source).l          // quais fontes alcançam o sink
 sink.reachableByFlows(source).p     // caminhos, em tabela (nó, expressão, linha, método, arquivo)
 ```
 
-- Mantenha o código **inalterado** durante a análise (mudar linguagem, flags, escopo ou versão do
-  Joern pode exigir reconstruir o grafo). Queries personalizadas devem deixar o grafo intacto e não
-  podem depender de variáveis de outra query.
-- **Falha, indisponibilidade ou timeout do Joern não estabelecem que o alvo é seguro**; consulta
-  interrompida é evidência incompleta: rode de novo. O Joern pode exceder o `-Xmx`.
+- Mudar linguagem, flags, escopo ou versão do Joern pode exigir reconstruir o grafo. Queries personalizadas
+  devem deixar o grafo intacto e não podem depender de variáveis de outra query.
+- O Joern pode exceder o `-Xmx`; consulta interrompida por memória se repete com mais heap.
 
-### 3.5 Etapa 4 (C/C++) — Coccinelle e análise do compilador
+## Coccinelle e analisador do compilador (C e C++)
 
-Opcional, para padrões estruturais sensíveis a fluxo de controle que o Semgrep não alcança (double
-free, use-after-free, `strncpy` sem NUL, TOCTOU). Coccinelle não tem supressão inline: exclua o diretório.
+Coccinelle não tem supressão inline: exclua o diretório.
 
 ```bash
 spatch --sp-file regra.cocci --dir <alvo>/src     # Coccinelle: patch semântico por regra
@@ -151,15 +148,13 @@ gcc -fanalyzer -c arquivo.c -o /dev/null          # compilador como analisador, 
 clang --analyze arquivo.c
 ```
 
-- **"Nenhum achado" nesses checks parciais é inconclusivo, não "limpo".** Eles seguem nomes locais,
+- O que esses checks não veem: eles seguem nomes locais,
   campos diretos e índices constantes; alias, ponteiros indiretos, wrappers, índices variáveis e
   helpers próprios exigem leitura manual.
-- Todo achado é *candidato de revisão*: confirme dono do recurso, caminho de erro e contrato da API
+- Ao revisar um achado, confirme dono do recurso, caminho de erro e contrato da API
   (ex.: `close()` repetido num descritor inválido pode só falhar com `EBADF`; `free` em ponteiro de
   `mmap` é bug, e `munmap` sozinho não o torna heap).
-- Diagnóstico de compilador **sozinho não basta**: precisa de corroboração (caminho viável sob o
-  mesmo pré-processamento). Os caminhos que ele imprime servem para revisar as suposições dele, não
+- Diagnóstico de compilador: os caminhos que ele imprime servem para revisar as suposições dele, não
   provam viabilidade; tags CWE descrevem o mecanismo, não alcançabilidade; strict-aliasing costuma
   ser cast seguro ou código inalcançável.
-- Arquivos que o analisador não processou por inteiro (include não resolvido, construção que
-  suprime saída) **não** estão limpos: anote como lacuna de cobertura.
+- Sinais de arquivo não processado por inteiro: include não resolvido, construção que suprime saída.

@@ -1,12 +1,13 @@
-# Extração de IOCs de relatório de fornecedor
+# Extração de IOCs de relatório de terceiro
 
-Serve à Fase 2e do `SKILL.md`. Regra que continua lá: baixar somente o relatório; link para outro
-domínio vira IOC do tipo URL e não é seguido; IOC é alvo de coleta, não prova. Estado: `não verificado` na revisão de 2026-11-26 (sem execução registrada nesta revisão; confira
-`--help` e a documentação atual antes de usar).
+Serve ao passo 8 do `SKILL.md`. As regras estão lá: baixar só o relatório, link para outro domínio vira
+IOC e não é seguido, IOC é alvo de coleta e não prova. Estado: opções de `grep`, `sed` e `curl`
+conferidas contra `--help` em 2026-11-27.
 
 ```bash
 curl -sL "https://vendor.example/report" -o vendor-report.html
-grep -oE '\b[0-9a-fA-F]{40}\b' vendor-report.html | sort -u                       # COMMIT_SHA
+grep -oE '\b[0-9a-fA-F]{40}\b' vendor-report.html | sort -u                       # COMMIT_SHA (completo)
+grep -oE '\b[0-9a-f]{7,12}\b' vendor-report.html | sort -u                        # candidatos a SHA curto: confira no contexto
 grep -oE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' vendor-report.html | sort -u   # EMAIL
 grep -oE '\b([0-9]{1,3}\.){3}[0-9]{1,3}\b' vendor-report.html | sort -u           # IP_ADDRESS
 grep -oE 'github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]*[A-Za-z0-9_-]' vendor-report.html \

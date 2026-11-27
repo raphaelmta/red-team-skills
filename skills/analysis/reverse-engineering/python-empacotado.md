@@ -1,8 +1,8 @@
 # Python empacotado
 
-Serve à seção 7 do `SKILL.md` (PyInstaller e `.pyc`). Os gates e as proibições também estão no `SKILL.md`. Estado (2026-11-26): `grep` e `xxd` `conferido` contra `--help` em Kali Rolling; `pyinstxtractor`, `pycdc` e `pycdas` `não verificado` (`não instalado` lá). Em outra versão, confira `--help`.
+Serve ao ramo Python do `SKILL.md` (PyInstaller e `.pyc`). Os gates e as proibições ficam no `SKILL.md`. Estado (2026-11-26): `grep` e `xxd` `conferido` contra `--help` em Kali Rolling; `pyinstxtractor`, `pycdc` e `pycdas` `não verificado` (`não instalado` lá). Em outra versão, confira `--help`.
 
-## 7. Python empacotado (PyInstaller e `.pyc`)
+## PyInstaller e `.pyc`
 
 ```bash
 LC_ALL=C grep -obUaPz 'MEI\x0c\x0b\x0a\x0b\x0e' app.exe | tr '\0' '\n' | cut -d: -f1   # offset do cookie
@@ -25,5 +25,3 @@ python3.X -c 'import dis,marshal,sys; f=open(sys.argv[1],"rb"); f.seek(16); dis.
 - Cabeçalho decodificado não prova que o `.py` correspondente existe; decompilação é inferência
   e completa não significa semântica completa.
 
-**Gate:** CArchive extraído com hash, versão do Python pelo magic, entradas `o`/`d` e PYZ cifrado
-registrados, decompilações rotuladas como inferência.

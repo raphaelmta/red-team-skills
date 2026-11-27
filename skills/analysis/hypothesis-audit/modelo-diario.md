@@ -1,10 +1,6 @@
 # Modelo de entrada do diário
 
-Serve à Etapa 3, Passo 5 do `SKILL.md`: uma entrada por função, com hipótese, ferramenta, resultado e veredito.
-
-**Passo 5. Registrar o veredito** no diário, **uma vez por função** (seção 5 para os status).
-O corpo registra: (1) hipóteses formadas, (2) ferramentas rodadas (nome + regra/consulta), (3) o que cada
-uma devolveu, (4) veredito e por quê. Prosa em markdown, sem JSON. Modelo de entrada:
+Exemplos de entrada, uma por função. O que cada entrada precisa trazer está no `SKILL.md`.
 
 ```
 ## src/db.c : run_query
@@ -19,7 +15,15 @@ Alcançável: sim, chamada por handler_query (src/http.c:210), entry point HTTP.
 ## src/net.c : get_header
 Status: suspicious
 Hipótese: se o índice excede header_count, leitura OOB na linha 83.
-Corpo: Semgrep casou, mas os chamadores protegem com header_count. Não explorável pelos call sites atuais.
+Ferramenta: semgrep, regra unchecked-index (arquivo rules/unchecked-index.yaml).
+Resultado: match em src/net.c:83 (evidencias/get_header-semgrep.json). Dois dos três chamadores limitam o índice por header_count; o de src/net.c:140 ainda não foi conferido.
+Próxima verificação: Z3 sobre o guard do terceiro chamador.
 ```
-Para `clean`, liste cada hipótese testada, a ferramenta e por que foi refutada (ex.: "regra sql-concat sem
-match, username parametrizado na linha 34").
+
+```
+## src/api/users.py : update_user
+Status: clean
+Hipótese 1: se `role` vem do corpo do pedido, usuário comum grava role=admin.
+Ferramenta: semgrep, regra mass-assignment-role (fixtures em rules/mass-assignment-role.py: positiva casa, negativa não).
+Resultado: sem match; arquivo parseado; o serializer da linha 34 lista os campos aceitos e não inclui role. Refutada.
+```

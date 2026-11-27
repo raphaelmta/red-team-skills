@@ -1,10 +1,10 @@
 # Deduplicar e priorizar SARIF com jq
 
-Serve aos passos 4.1 a 4.3 do [SKILL.md](SKILL.md): os comandos `jq` de normalização, filtro de escopo, dedup e ordenação. As regras de dedup e os critérios de prioridade ficam no `SKILL.md`. Seções numeradas citadas abaixo são as do [SKILL.md](SKILL.md).
+Filtros `jq` de normalização, filtro de escopo, dedup e ordenação. As regras de dedup, os critérios de prioridade e o teto estão no `SKILL.md`; os filtros só aproximam as regras, e os casos limítrofes se resolvem à mão.
 
 Estado (2026-11-26): `jq` 1.8.2 presente em Kali Rolling e `-s` `conferido` contra `--help`; os filtros em si ficam `não verificado` (não executados).
 
-## 4.1 Normalizar e filtrar escopo
+## Normalizar e filtrar escopo
 
 ```bash
 jq -s '[.[].runs[] | .tool.driver as $d | $d.name as $t | (.results // [])[] | {
@@ -24,17 +24,16 @@ jq -s '[.[].runs[] | .tool.driver as $d | $d.name as $t | (.results // [])[] | {
 O `(.results // [])` evita abortar em run sem resultados; o nível vem do resultado e, se faltar, da
 regra via `ruleIndex` em `runs[].tool.driver.rules[]` (o CodeQL usa `defaultConfiguration.level`).
 
-Nunca edite o SARIF por ferramenta; trabalhe sobre a lista derivada. Para tirar testes/vendor/
-fixtures, filtre a lista derivada e registre quantos achados saíram:
+Para tirar testes, vendor e fixtures da lista derivada (conte quantos saíram com `jq length` antes e depois):
 
 ```bash
 jq '[.[] | select(.file | test("(^|/)(test|tests|vendor|node_modules|fixtures)/") | not)]' \
   out/findings.json > out/findings-scope.json
 ```
 
-## 4.2 Deduplicar
+## Deduplicar
 
-Primeiro colapse duplicatas exatas (mesmo local, regra e mensagem) mantendo o de maior sinal:
+Duplicatas exatas (mesmo local, regra e mensagem), mantendo a de mais `codeFlows`:
 
 ```bash
 jq 'group_by([.file, .line, .rule, .msg])
@@ -42,7 +41,9 @@ jq 'group_by([.file, .line, .rule, .msg])
   out/findings-scope.json > out/findings-dedup.json
 ```
 
-## 4.3 Priorizar
+## Priorizar
+
+Agrupa por local para contar ferramentas e ordena por nível, corroboração e `codeFlows`. Achados com `suppressed > 0` continuam na lista:
 
 ```bash
 jq 'group_by([.keep.file, .keep.line])

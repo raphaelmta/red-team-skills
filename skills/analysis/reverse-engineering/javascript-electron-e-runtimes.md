@@ -1,6 +1,6 @@
 # JavaScript, Electron e runtimes JS empacotados
 
-Serve à seção 5 do `SKILL.md` (roteado pela seção 3: `app.asar`, Node SEA, Bun, Deno, `.jsc`). Os gates e as proibições também estão no `SKILL.md`. Estado (2026-11-26): `readelf`, `objcopy --dump-section`, `rabin2 -S`, `xxd`, `strings` e `grep` `conferido` contra `--help` em Kali Rolling; `npx @electron/asar` e `@electron/fuses` (exigem download), o script `notes.py` e os casos Mach-O/PE ficam `não verificado`. Em outra versão, confira `--help`.
+Serve ao ramo JavaScript do `SKILL.md`, passos 5.1 a 5.6 (`app.asar`, Node SEA, Bun, Deno, `.jsc`). Os gates e as proibições ficam no `SKILL.md`. Estado (2026-11-26): `readelf`, `objcopy --dump-section`, `rabin2 -S`, `xxd`, `strings` e `grep` `conferido` contra `--help` em Kali Rolling; `npx @electron/asar` e `@electron/fuses` (exigem download), o script `notes.py` e os casos Mach-O/PE ficam `não verificado`. Em outra versão, confira `--help`.
 
 ## 5. JavaScript / Electron e runtimes JS empacotados
 
@@ -27,8 +27,6 @@ Ordem de leitura: `package.json` (`main`) → processo principal → construtore
   contradição (caminho, hash declarado e calculado) e trate os bytes como não confiáveis.
 - Arquivo que não parseia ou source map ilegível é escopo desconhecido, não ausência.
 
-**Gate:** `app.asar` e companions unpacked com hash; entry, preloads e `webPreferences` explícitos
-anotados; contradições de integridade registradas.
 
 ### 5.2 Fuses do Electron
 
@@ -45,8 +43,6 @@ byte é observado mas o efeito é desconhecido. Nenhum sentinel = estado desconh
 desligado; mais de um sentinel = reporte todos. **Confira os fuses antes de tentar `--inspect`** no
 processo principal: com o fuse desligado o app ignora a flag. Fuses não provam que o app não abre
 um inspector por outro meio (`app.commandLine`, switch de remote debugging no código).
-**Gate:** estado de cada fuse (ou `unknown`) anotado por fatia/plataforma antes de qualquer
-tentativa em execução.
 
 ### 5.3 JavaScript minificado e source maps
 
@@ -92,8 +88,6 @@ Em ELF, os `PT_NOTE` (program headers) são autoritativos; entradas `SHT_NOTE` p
 velhas após a injeção (por isso o offset vem do `readelf -lW`, não do `-SW`). O blob contém o script principal (CommonJS ou módulo), assets, e
 opcionalmente snapshot e code cache V8. App só com snapshot não tem script principal recuperável.
 Sentinel é observação estática: texto parecido dentro de script/asset também casa.
-**Gate:** blob copiado com hash, offset de origem registrado, script principal identificado ou
-marcado ausente (só snapshot).
 
 ### 5.5 Bun `--compile` e `deno compile`
 
@@ -112,8 +106,6 @@ flags V8, permissões e **valores de `--env-file` e bytes de CA** da compilaçã
 segredos ao compartilhar evidência); o snapshot npm não é decodificado. Decodificar o layout
 completo desses grafos não tem ferramenta pública conferida aqui: extraia os bytes, procure
 JavaScript legível, e registre o resto como desconhecido.
-**Gate:** seção extraída com hash; arquivos JS legíveis listados; o que não foi decodificado
-(bytecode, VFS, snapshot npm) declarado desconhecido.
 
 ### 5.6 V8 code cache (`.jsc`, bytenode)
 
@@ -127,5 +119,3 @@ só magic (metade alta `0xc0de`), tamanho do fonte (`0x08`) e tamanho do payload
 confirmados. Layout de seis palavras (V8 8.8–11.7 / Node 16–20, cabeçalho de 24 bytes): payload
 em `0x10`, e só magic e a relação de tamanho do payload são confirmados (tamanho do fonte é
 inferido). O resto depende de versão.
-**Gate:** registre hash e palavras do cabeçalho com o
-status de cada uma; nunca afirme lógica recuperada.
