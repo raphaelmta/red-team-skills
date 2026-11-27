@@ -1,0 +1,73 @@
+# Catálogo de skills
+
+Arquivo gerado por `python3 tools/skill_framework.py index`; não edite à mão.
+Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
+`docs/skill-routing.md`, manutenção em `docs/skill-maintenance.md`.
+
+## analysis (9)
+
+| Skill | Quando usar |
+|---|---|
+| [`binary-exploitation`](analysis/binary-exploitation/SKILL.md) | Avalie a viabilidade de explorar bug de memória em binário nativo ELF/PE, após identificar a falha. Cobre mitigações, primitivas, gadgets e veredito. Para reproduzir crash use crash-analysis; para artefato sem fonte use reverse-engineering. |
+| [`code-understanding`](analysis/code-understanding/SKILL.md) | Mapeie superfície, rastreie dados da entrada ao sink e procure variantes de bug em código-fonte durante revisão de segurança. Use para MAP, TRACE ou HUNT; achado candidato segue para exploitability-validation. |
+| [`crash-analysis`](analysis/crash-analysis/SKILL.md) | Investigue causa raiz de crash C/C++ com ASAN, gdb/rr, cobertura e evidência de execução. Use para segfault, sanitizer ou PoC que derruba processo; viabilidade de exploit segue para binary-exploitation. |
+| [`exploitability-validation`](analysis/exploitability-validation/SKILL.md) | Valide se um achado candidato já triado é alcançável e explorável, com estágios, gates e veredito baseado em prova. Saída bruta de scanner vai primeiro para static-analysis-triage; crash concreto vai para crash-analysis. |
+| [`frida-instrumentation`](analysis/frida-instrumentation/SKILL.md) | Instrumente processo ou app com Frida para observar argumentos, chamadas e comportamento em runtime, ou verificar patch. Use para frida-trace, hooks e spawn/attach; análise mobile ampla usa mobile-android ou mobile-ios. |
+| [`fuzzing`](analysis/fuzzing/SKILL.md) | Planeje fuzzing coverage-guided, escolha harness e corpus, acompanhe cobertura e triae crashes com AFL++, libFuzzer ou equivalentes. Crash reproduzível segue para crash-analysis. |
+| [`hypothesis-audit`](analysis/hypothesis-audit/SKILL.md) | Revise código-fonte de segurança por hipóteses e ferramentas determinísticas, função a função, com checker e evidência. Para mapear código desconhecido primeiro use code-understanding; achado segue para exploitability-validation. |
+| [`reverse-engineering`](analysis/reverse-engineering/SKILL.md) | Analise artefato sem fonte (ELF/PE, Electron, .NET, Python empacotado, Android ou firmware), roteando pelo formato e separando observado de inferido. Para crash concreto use crash-analysis. |
+| [`static-analysis-triage`](analysis/static-analysis-triage/SKILL.md) | Execute ou triae saída bruta de scanners como Semgrep, CodeQL e Joern; deduplique, priorize e contextualize achados. Um candidato segue para exploitability-validation, não vira finding só por aparecer no SARIF. |
+
+## coordination (3)
+
+| Skill | Quando usar |
+|---|---|
+| [`engagement-recon`](coordination/engagement-recon/SKILL.md) | Prepare o início de um pentest autorizado quando ainda faltam escopo, caminho de rede, mapa inicial ou modelo de ameaças. Não acione para uma técnica já definida em ativos autorizados: reúso de credencial vai para post-exploitation, spraying de domínio para active-directory e trabalho travado para progression. |
+| [`progression`](coordination/progression/SKILL.md) | Destrave CTF ou pentest autorizado quando não há próximo passo: reenumere com contexto novo, credenciais, portas internas, loot e hipóteses. Roteie para privesc, pivoting, web ou post-exploitation conforme evidência. |
+| [`report-retest`](coordination/report-retest/SKILL.md) | Consolide evidências de pentest em relatório reproduzível, justifique severidade e verifique correções no reteste. Use após validação técnica; hipótese ainda aberta volta à skill técnica. |
+
+## intelligence (4)
+
+| Skill | Quando usar |
+|---|---|
+| [`cve-patch-analysis`](intelligence/cve-patch-analysis/SKILL.md) | Ache e analise o commit que corrigiu uma CVE específica e, quando preciso, reproduza a versão vulnerável em laboratório. Para descobrir CVEs a partir de versão use cve-watch; para dependências de projeto use sca-supply-chain. |
+| [`cve-watch`](intelligence/cve-watch/SKILL.md) | Descubra e priorize CVEs aplicáveis a produto e versão usando fontes atuais como NVD, KEV, EPSS e advisories. Registre data da consulta. Para commit de correção de uma CVE conhecida use cve-patch-analysis. |
+| [`oss-forensics`](intelligence/oss-forensics/SKILL.md) | Investigue atividade suspeita em repositório OSS público com linha do tempo, atribuição, intenção e impacto sustentados por evidências GitHub, git e arquivos históricos. Para dependências vulneráveis use sca-supply-chain. |
+| [`sca-supply-chain`](intelligence/sca-supply-chain/SKILL.md) | Investigue dependências, SBOM, advisories e risco de supply chain em projeto; confirme versão e alcançabilidade antes de priorizar. Para uma CVE e seu patch use cve-patch-analysis. |
+
+## investigation (9)
+
+| Skill | Quando usar |
+|---|---|
+| [`breach-exposure`](investigation/breach-exposure/SKILL.md) | Verifique em quais vazamentos um e-mail ou domínio verificado aparece: nome, data e tipos de dado, nunca o conteúdo. Nunca teste credencial nem baixe base. Perfis públicos ficam em digital-footprint. |
+| [`company-records`](investigation/company-records/SKILL.md) | Levante cadastro, quadro societário, histórico, sanções e sinais de empresa fantasma de empresa por CNPJ ou razão social, com fonte e data. Ligações entre várias entidades vão para connection-mapping. |
+| [`connection-mapping`](investigation/connection-mapping/SKILL.md) | Monte o grafo de vínculos entre pessoas e empresas já levantadas, uma aresta por vínculo permitido com evidência, período e confiança, em um salto. Levantar cada entidade fica em company-records e person-records. |
+| [`digital-footprint`](investigation/digital-footprint/SKILL.md) | Ache contas e perfis públicos a partir de e-mail, telefone ou username, só conteúdo público sem login, e entregue riscos agregados no modo exposicao-equipe. Registros oficiais ficam em person-records. |
+| [`evidence-assessment`](investigation/evidence-assessment/SKILL.md) | Avalie evidências já coletadas de pessoa ou empresa: código Admiralty, origem comum e confiança 0-5 por afirmação, por tabela e nunca por opinião. Rode antes de investigation-report; coleta fica nas skills de fonte. |
+| [`identity-resolution`](investigation/identity-resolution/SKILL.md) | Decida se perfil, processo ou registro achado é do alvo: normalize CPF, CNPJ, e-mail, telefone e username, aplique a regra dos dois identificadores e marque possível homônimo. Não recoleta; coleta fica nas skills de fonte. |
+| [`investigation-intake`](investigation/investigation-intake/SKILL.md) | Abra qualquer investigação de pessoa ou empresa: verifique o solicitante, defina tipo de caso, limite de saída e plano de coleta, e recuse monitoramento. Alvo técnico (IP, domínio, aplicação) vai para engagement-recon. |
+| [`investigation-report`](investigation/investigation-report/SKILL.md) | Redija o relatório de investigação de pessoa ou empresa por tipo de caso: afirmação com citação e confiança, lacunas, o que não se coletou, CPF mascarado, sem senha. Pentest e reteste ficam em report-retest. |
+| [`person-records`](investigation/person-records/SKILL.md) | Colete registros públicos de pessoa já confirmada: processos, diários oficiais, sanções, sociedades, candidaturas. Só fontes dentro do limite de saída do caso. Contas e perfis online ficam em digital-footprint. |
+
+## mobile (2)
+
+| Skill | Quando usar |
+|---|---|
+| [`mobile-android`](mobile/mobile-android/SKILL.md) | Avalie APK ou app Android autorizado: manifesto, DEX, IPC, deep links, armazenamento, proxy e execução em device de teste. Para hooks aprofundados use frida-instrumentation. |
+| [`mobile-ios`](mobile/mobile-ios/SKILL.md) | Avalie IPA ou app iOS autorizado: assinatura, plist, Keychain, armazenamento, proxy e comportamento em device de teste. Para hooks aprofundados use frida-instrumentation. |
+
+## operations (11)
+
+| Skill | Quando usar |
+|---|---|
+| [`active-directory`](operations/active-directory/SKILL.md) | Use para pentest autorizado de domínio Windows: Kerberos, BloodHound, ACL, ADCS, trusts, DCSync e password spraying com contas/limites definidos. Para privilégio local use privesc-windows; para movimento lateral genérico use post-exploitation. |
+| [`jwt-pentest`](operations/jwt-pentest/SKILL.md) | Teste falhas de autenticação JWT: alg none/confusion, JKU, KID, segredo fraco, assinatura e claims. Use quando o artefato central for um token JWT; outras classes web vão para web-exploitation. |
+| [`malware-analysis`](operations/malware-analysis/SKILL.md) | Analise defensivamente amostra suspeita ou artefato de incidente: contenção, triagem estática/dinâmica, classificação e IOCs. Para engenharia reversa aprofundada use reverse-engineering; não é geração de payload. |
+| [`payload-delivery`](operations/payload-delivery/SKILL.md) | Planeje geração, entrega e validação de payload de teste em CTF ou red team autorizado, com listener, formato e limpeza. Para analisar amostra suspeita use malware-analysis; após acesso confirmado use post-exploitation. |
+| [`php-exploitation`](operations/php-exploitation/SKILL.md) | Teste a superfície específica de PHP em escopo autorizado: phpinfo/SAPI, type juggling, unserialize/phar, LFI até execução, PHP-CGI/FPM, segredo de framework vazado (Laravel, Symfony), CMS e CVEs recentes. Classe web genérica fica em web-exploitation. |
+| [`pivoting-tunneling`](operations/pivoting-tunneling/SKILL.md) | Alcance serviço ou rede interna em escopo a partir de host já comprometido com SSH, SOCKS, chisel, ligolo ou proxychains. Use para porta em loopback, sub-rede interna ou falta de rota; registre e reverta túneis. |
+| [`post-exploitation`](operations/post-exploitation/SKILL.md) | Após acesso confirmado em host Windows/Linux autorizado, avalie impacto, credenciais, reúso limitado de credenciais, movimento lateral, persistência permitida e rollback. Para elevação local use privesc-linux/windows; para spraying de domínio use active-directory. |
+| [`privesc-linux`](operations/privesc-linux/SKILL.md) | Avalie elevação local user→root em Linux após foothold: sudo, SUID, capabilities, cron, serviços, credenciais e kernel. Priorize configuração antes de exploit de kernel; depois use post-exploitation. |
+| [`privesc-windows`](operations/privesc-windows/SKILL.md) | Avalie elevação local user→SYSTEM em Windows após foothold: tokens, serviços, ACLs, UAC, tarefas e AlwaysInstallElevated. Para domínio use active-directory; depois use post-exploitation. |
+| [`web-api-authorization`](operations/web-api-authorization/SKILL.md) | Teste autorização horizontal/vertical, IDOR/BOLA, papéis, tenants, sessão e lógica de negócio em web/API com contas e objetos de teste. Para injeção use web-exploitation; para assinatura JWT use jwt-pentest. |
+| [`web-exploitation`](operations/web-exploitation/SKILL.md) | Teste classes web como SQLi, XSS, LFI, SSRF, command injection, SSTI, deserialization e upload em escopo autorizado. Passo específico de PHP vai para php-exploitation; autorização para web-api-authorization; JWT para jwt-pentest. |

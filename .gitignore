@@ -1,0 +1,16 @@
+# Lista de permissão: só o catálogo de skills e sua infraestrutura são versionados.
+/*
+!/.gitignore
+!/README.md
+!/skills/
+!/docs/
+!/tools/
+!/tests/
+!/.claude/
+/.claude/*
+!/.claude/skills/
+!/.agents/
+__pycache__/
+
+# Ficam só na máquina: perfil do ambiente, notas de trabalho e resultados de avaliação.
+/docs/environment.md

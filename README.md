@@ -1,0 +1,159 @@
+# red-team-skills
+
+Catálogo de 38 skills para **Claude Code** e **Codex** cobrindo pentest, análise de código e binários, mobile, inteligência de vulnerabilidades e investigação de pessoas e empresas em fontes abertas.
+
+Uma skill é um procedimento escrito para o agente: quando usar, o que exigir antes de começar, o que fazer, quando parar e para qual skill passar o trabalho. O agente lê a descrição de todas, escolhe a que casa com o pedido e só então carrega o conteúdo.
+
+> [!WARNING]
+> **Uso restrito a ambiente autorizado.**
+>
+> Este material descreve técnicas ofensivas. Use somente em sistemas que são seus ou para os quais você tem autorização por escrito do responsável: pentest contratado com escopo definido, CTF, laboratório próprio ou pesquisa defensiva. Executar essas técnicas contra terceiros sem autorização é crime em praticamente toda jurisdição (no Brasil, art. 154-A do Código Penal, entre outros).
+>
+> As skills de investigação tratam dados pessoais. Só as use com finalidade legítima, solicitante verificado e dentro da LGPD ou da lei aplicável; elas recusam monitoramento de pessoas por desenho.
+>
+> O material é fornecido como está, sem garantia. Quem executa responde pelo uso. Os comandos podem derrubar serviços, bloquear contas ou alterar dados: leia antes de rodar.
+
+## Como as skills impõem o uso autorizado
+
+O aviso acima não é só texto. As skills param sozinhas quando falta autorização:
+
+- **Contrato antes da ação.** Toda skill operacional exige `docs/engagement-contract.md` preenchido (ativos em escopo, técnicas permitidas, limite de taxa, tentativas de autenticação, tratamento de dados, persistência, condições de parada). Campo vazio não autoriza a técnica; a skill manda voltar a `engagement-recon`.
+- **Caso antes da coleta.** As skills de investigação exigem `docs/investigation-case.md` (solicitante verificado, tipo de caso, finalidade, limite de saída). Um achado não amplia o caso.
+- **Prova antes do veredito.** Sinal de scanner não vira vulnerabilidade sem validação; o registro de evidência tem hipótese, comando, saída, efeito e rollback.
+- **Menor experimento.** Onde a ação pode afetar contas, disponibilidade ou dados, a skill pede o menor teste que responde à hipótese e o plano de reversão.
+
+## O que há no catálogo
+
+| Grupo | Skills | Para quê |
+|---|---|---|
+| `coordination` | `engagement-recon`, `progression`, `report-retest` | Abrir o engajamento, destravar quando não há próximo passo, relatar e retestar |
+| `operations` | `web-exploitation`, `php-exploitation`, `web-api-authorization`, `jwt-pentest`, `active-directory`, `privesc-linux`, `privesc-windows`, `post-exploitation`, `pivoting-tunneling`, `payload-delivery`, `malware-analysis` | Técnica contra alvo em escopo |
+| `analysis` | `code-understanding`, `hypothesis-audit`, `static-analysis-triage`, `exploitability-validation`, `fuzzing`, `crash-analysis`, `binary-exploitation`, `reverse-engineering`, `frida-instrumentation` | Código-fonte, binários e runtime |
+| `intelligence` | `cve-watch`, `cve-patch-analysis`, `sca-supply-chain`, `oss-forensics` | CVEs, patches, dependências e repositórios |
+| `mobile` | `mobile-android`, `mobile-ios` | Apps em device de teste |
+| `investigation` | `investigation-intake`, `person-records`, `company-records`, `digital-footprint`, `breach-exposure`, `connection-mapping`, `identity-resolution`, `evidence-assessment`, `investigation-report` | Pessoas e empresas em fontes abertas |
+
+O índice completo, com a descrição de cada skill, está em [`skills/README.md`](skills/README.md). A tabela "situação observada → primeira skill → passagem" está em [`docs/skill-routing.md`](docs/skill-routing.md).
+
+## Requisitos
+
+- Linux (conferido em Kali Rolling; funciona em outras distribuições).
+- [Claude Code](https://claude.com/claude-code) ou Codex CLI.
+- Python 3 com PyYAML, só para validar e instalar o catálogo.
+- As ferramentas que cada skill cita (nmap, ffuf, sqlmap, impacket, netexec, Ghidra, Frida etc.). O repositório não instala nenhuma; cada skill diz o que usa.
+
+## Instalação
+
+```bash
+git clone https://github.com/raphaelmta/red-team-skills.git
+cd red-team-skills
+pip install -r tools/requirements.txt
+bash tools/verify.sh        # deve terminar em "OK: catálogo verificado"
+```
+
+**Usar só dentro deste diretório:** não há mais nada a fazer. O Claude Code lê `.claude/skills` e o Codex lê `.agents/skills`; os dois são links para a mesma fonte em `skills/`.
+
+**Usar em qualquer diretório da máquina:**
+
+```bash
+python3 tools/skill_framework.py sync --global
+python3 tools/skill_framework.py check --global
+```
+
+Isso cria links em `~/.claude/skills` e `~/.agents/skills` apontando para este clone. Não há cópia: um `git pull` aqui atualiza os dois agentes. Se mover o clone, rode `sync --global` de novo.
+
+Dois ajustes valem a pena na instalação global:
+
+- **Codex com muitos plugins:** a lista de skills tem orçamento de contexto e as descrições podem ser cortadas. Em `~/.codex/config.toml`, acrescente `[skills]` com `max_context_tokens = 10000`.
+- **Modelos de `docs/` fora do clone:** as skills citam `docs/engagement-contract.md` e afins por caminho relativo. Na instrução global do agente (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`), diga onde está o clone e mande copiar o modelo para o projeto atual antes de preencher.
+
+## Uso na prática
+
+### Como uma skill é acionada
+
+| | Automático | Explícito |
+|---|---|---|
+| Claude Code | Descreva a situação; o agente escolhe pela descrição | `/nome-da-skill` |
+| Codex | Idem | `$nome-da-skill`, ou `/skills` para listar |
+
+Descreva **o que você tem e em que fase está**, não a ferramenta que quer rodar. "Tenho shell como www-data num Ubuntu 22.04 em escopo e preciso de root" aciona `privesc-linux`; "roda o linpeas" não diz nada ao roteamento.
+
+### Fluxo de um pentest ou CTF
+
+1. **Abrir.** Crie uma pasta para o engajamento e peça o início:
+
+   > Vou começar um pentest autorizado em 10.10.10.5 (laboratório próprio). Tenho o IP e o objetivo de obter root. Abra o engajamento.
+
+   `engagement-recon` copia e preenche o contrato, confirma o caminho de rede e faz o reconhecimento limitado. Em CTF, o regulamento da plataforma e a máquina alvo fazem o papel da autorização, mas o contrato continua sendo preenchido.
+
+2. **Seguir a evidência.** Cada skill termina dizendo qual é a próxima. Exemplos de pedido e da skill que atende:
+
+   | Situação | Skill |
+   |---|---|
+   | "A porta 80 tem um parâmetro `id` que devolve erro de SQL" | `web-exploitation` |
+   | "Achei um `.env` de Laravel com `APP_KEY` exposta" | `php-exploitation` |
+   | "A API devolve o pedido de outro usuário se eu trocar o número na URL" | `web-api-authorization` |
+   | "Tenho um usuário de domínio de baixo privilégio e a saída do BloodHound" | `active-directory` |
+   | "O serviço escuta só em 127.0.0.1:8080 no host comprometido" | `pivoting-tunneling` |
+   | "Enumerei tudo e não sei o que fazer agora" | `progression` |
+
+3. **Fechar.** `report-retest` consolida as evidências registradas em relatório reproduzível, a partir de `docs/report-template.md`, e conduz o reteste depois da correção.
+
+### Fluxo de revisão de código
+
+`code-understanding` (mapear entradas e sinks) → `hypothesis-audit` ou `static-analysis-triage` (achar candidatos) → `exploitability-validation` (provar ou descartar) → `report-retest`. Para alvo nativo: `fuzzing` → `crash-analysis` → `binary-exploitation`.
+
+### Fluxo de investigação
+
+`investigation-intake` (verifica o solicitante, define tipo de caso e limite de saída) → skills de fonte (`person-records`, `company-records`, `digital-footprint`, `breach-exposure`) → `identity-resolution` (o registro é mesmo do alvo?) → `evidence-assessment` (confiança por afirmação) → `investigation-report`.
+
+### Estado de verificação dos comandos
+
+Cada skill com comandos declara contra qual sistema e versão eles foram conferidos, em três níveis que não são equivalentes:
+
+- **executado:** o comando rodou;
+- **conferido:** as opções existem no `--help` daquela versão, mas o comando não foi executado contra alvo;
+- **não verificado:** depende de ferramenta ou sistema que não estava disponível.
+
+Em outra versão ou distribuição, confira o `--help` antes de confiar. Tabelas de CVE trazem fonte e data de consulta; envelhecem.
+
+## Estrutura do repositório
+
+```
+skills/<grupo>/<skill>/SKILL.md   fonte única de cada skill; recursos sob demanda na mesma pasta
+skills/manifest.json              grupo, precedência, contrato, revisão e hash de cada skill
+skills/evals/routing-cases.json   casos de roteamento (positivo e quase colisão por skill)
+.claude/skills, .agents/skills    links para a fonte (Claude Code e Codex)
+docs/engagement-contract.md       modelo de contrato de engajamento e registro de evidência
+docs/investigation-case.md        modelo de contrato de caso de investigação
+docs/report-template.md           modelo de relatório
+docs/skill-routing.md             qual skill abre cada situação
+docs/skill-maintenance.md         como alterar, validar e revisar o catálogo
+tools/                            validador, avaliação de roteamento e verify.sh
+tests/                            testes do validador e do avaliador
+```
+
+## Alterar ou criar uma skill
+
+```bash
+# edite skills/<grupo>/<skill>/SKILL.md, depois:
+python3 tools/skill_framework.py stamp <skill>   # grava hash e data de revisão
+python3 tools/skill_framework.py index           # se mudou nome, descrição ou grupo
+python3 tools/skill_framework.py sync            # se a skill é nova, renomeada ou removida
+bash tools/verify.sh
+```
+
+O validador reprova skill sem as seções do contrato (`Quando usar e quando não usar`, `Entrada exigida`, `Critério de saída`, `Próxima skill`, `Referências`), sem caso de avaliação, acima de 500 linhas, com link quebrado, alterada sem `stamp` ou com referência a uma máquina específica. Para medir se a descrição escolhe a skill certa:
+
+```bash
+python3 tools/routing_eval.py --runner claude --reps 3
+python3 tools/routing_eval.py --runner codex --reps 3
+```
+
+O ciclo completo está em [`docs/skill-maintenance.md`](docs/skill-maintenance.md).
+
+## Limites conhecidos
+
+- A avaliação de roteamento mede se o agente **escolhe** a skill certa, não se a técnica dá certo no alvo.
+- Parte dos comandos está só conferida por `--help`, e o que depende de Windows, macOS, iOS ou de ferramenta ausente no sistema de conferência segue não verificado.
+- O texto está em português.

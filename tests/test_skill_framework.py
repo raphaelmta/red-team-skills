@@ -1,0 +1,384 @@
+import datetime
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import skill_framework  # noqa: E402
+
+PROJECT = Path(__file__).resolve().parents[1]
+SCRIPT = PROJECT / "tools/skill_framework.py"
+INVESTIGATION = {
+    "investigation-intake", "evidence-assessment", "identity-resolution",
+    "company-records", "person-records", "breach-exposure",
+    "digital-footprint", "connection-mapping", "investigation-report",
+}
+V1_BODY = (
+    "## 1. Quando usar e quando não usar\nx\n## 2. Entrada exigida\nx\n"
+    "## 6. Critério de saída\nx\n## 7. Próxima skill\nx\n## Referências\n- Source\n"
+)
+
+
+class SkillFrameworkTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name) / "project"
+        self.source = self.root / "skills"
+        self.install = self.root / ".claude/skills"
+        self.manifest = self.source / "manifest.json"
+        self.one = self.source / "analysis/one/SKILL.md"
+        self.two = self.source / "operations/two/SKILL.md"
+        self.one.parent.mkdir(parents=True)
+        self.two.parent.mkdir(parents=True)
+        self.one.write_text(
+            "---\nname: one\ndescription: Use for the first task.\n---\n"
+            "# One\n\nSee `two`.\n\n## Referências\n- Source\n"
+        )
+        self.two.write_text(
+            "---\nname: two\ndescription: Use for the second task.\n---\n"
+            "# Two\n\n## Referências\n- Source\n"
+        )
+        self.entries = [
+            {"name": "one", "group": "analysis", "precedence": "one before two", "max_lines": 60,
+             "revision": "2026-11-25", "contract": "legacy"},
+            {"name": "two", "group": "operations", "precedence": "two after one", "max_lines": 60,
+             "revision": "2026-11-25", "contract": "legacy"},
+        ]
+        self.write_manifest()
+
+    def write_manifest(self, stamp=True):
+        if stamp:
+            for entry in self.entries:
+                folder = self.source / entry["group"] / entry["name"]
+                if folder.is_dir():
+                    entry["sha256"] = skill_framework.content_hash(folder)
+        self.manifest.write_text(json.dumps({"schema_version": 2, "skills": self.entries}))
+
+    def run_cli(self, *args, install=True):
+        command = [sys.executable, str(SCRIPT), "--root", str(self.root)]
+        if install:
+            command += ["--install-dir", str(self.install)]
+        return subprocess.run([*command, *args], text=True, capture_output=True)
+
+    def issues(self):
+        return self.run_cli("validate").stdout
+
+    # --- layout -----------------------------------------------------------
+
+    def test_validate_accepts_fixture(self):
+        result = self.run_cli("validate")
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_validate_rejects_source_outside_its_group_folder(self):
+        self.entries[0]["group"] = "operations"
+        self.write_manifest()
+        self.assertIn("one: source must be skills/operations/one/SKILL.md", self.issues())
+
+    def test_validate_rejects_skill_folder_not_in_manifest_and_legacy_file(self):
+        extra = self.source / "analysis/three/SKILL.md"
+        extra.parent.mkdir()
+        extra.write_text("---\nname: three\ndescription: Good\n---\n## Referências\n")
+        (self.source / "analysis/old-skill.md").write_text("x")
+        out = self.issues()
+        self.assertIn("source not in manifest: analysis/three/SKILL.md", out)
+        self.assertIn("legacy source file: analysis/old-skill.md", out)
+
+    def test_validate_rejects_duplicate_name_and_invalid_yaml(self):
+        self.entries[1]["name"] = "one"
+        self.write_manifest()
+        self.assertIn("duplicate name: one", self.issues())
+        self.entries[1]["name"] = "two"
+        self.one.write_text("---\nname: [\n---\n# Bad\n")
+        self.write_manifest()
+        self.assertIn("invalid YAML", self.issues())
+
+    def test_validate_rejects_file_reference_and_broken_local_link(self):
+        self.one.write_text(self.one.read_text() + "\nSee `two-skill.md`.\n[guide](missing.md)\n")
+        self.write_manifest()
+        out = self.issues()
+        self.assertIn("one: file reference two-skill.md: cite the skill slug instead", out)
+        self.assertIn("one: broken local link: missing.md", out)
+
+    def test_validate_checks_links_inside_resource_files(self):
+        resource = self.one.parent / "commands.md"
+        resource.write_text("[other](nowhere.md)\n")
+        self.one.write_text(self.one.read_text() + "\n[commands](commands.md)\n")
+        self.write_manifest()
+        self.assertIn("one/commands.md: broken local link: nowhere.md", self.issues())
+
+    def test_validate_rejects_machine_specific_references_in_skill_and_resources(self):
+        self.one.write_text(self.one.read_text() + "\nRode com `ssh kali-vm nmap` conforme `instrucoes.md`.\n")
+        (self.one.parent / "cmds.md").write_text("Veja /home/alguem/tools e ./vpn.sh status\n")
+        self.write_manifest()
+        out = self.issues()
+        self.assertIn("one: machine-specific reference: kali-vm (belongs in docs/environment.md)", out)
+        self.assertIn("one: machine-specific reference: instrucoes.md", out)
+        self.assertIn("one/cmds.md: machine-specific reference: /home/a", out)
+        self.assertIn("one/cmds.md: machine-specific reference: vpn.sh", out)
+
+    def test_validate_accepts_generic_environment_wording(self):
+        self.one.write_text(self.one.read_text() + "\nRode em VM descartável; veja `docs/environment.md`. Sistema: Kali Rolling.\n")
+        self.write_manifest()
+        self.assertEqual(self.run_cli("validate").returncode, 0)
+
+    # --- routing metadata -------------------------------------------------
+
+    def test_validate_rejects_slug_split_by_folded_yaml(self):
+        self.one.write_text(self.one.read_text().replace("first task.", "first task; next is crash- analysis."))
+        self.write_manifest()
+        self.assertIn("one: broken slug in description: crash- analysis", self.issues())
+
+    def test_validate_rejects_generic_and_repeated_precedence(self):
+        self.entries[0]["precedence"] = "Usar quando a descricao desta disciplina corresponder ao artefato e fase."
+        self.write_manifest()
+        self.assertIn("one: generic precedence", self.issues())
+        self.entries[0]["precedence"] = self.entries[1]["precedence"]
+        self.write_manifest()
+        self.assertIn("two: generic precedence", self.issues())
+
+    def test_validate_requires_every_skill_in_routing_doc(self):
+        (self.root / "docs").mkdir()
+        (self.root / "docs/skill-routing.md").write_text("| x | `one` | y |\n")
+        out = self.issues()
+        self.assertIn("two: missing from docs/skill-routing.md", out)
+        self.assertNotIn("one: missing from", out)
+
+    # --- evaluation cases -------------------------------------------------
+
+    def write_cases(self, cases):
+        evals = self.source / "evals"
+        evals.mkdir(exist_ok=True)
+        (evals / "routing-cases.json").write_text(json.dumps({"schema_version": 2, "cases": cases}))
+
+    def case(self, name, expect, kind="positive", **extra):
+        return {"name": name, "expect": expect, "kind": kind, "query": "A realistic task",
+                "success_signal": "A useful result", **extra}
+
+    def test_validate_rejects_eval_case_with_unknown_skill(self):
+        self.write_cases([self.case("candidate", "unknown")])
+        self.assertIn("unknown expected skill: unknown", self.issues())
+
+    def test_validate_requires_positive_and_near_miss_case_per_skill(self):
+        self.write_cases([self.case("a", "one")])
+        out = self.issues()
+        self.assertNotIn("one: needs a positive routing case", out)
+        self.assertIn("one: needs a near-miss routing case", out)
+        self.assertIn("two: needs a positive routing case", out)
+        self.assertIn("two: needs a near-miss routing case", out)
+        self.write_cases([self.case("a", "one"), self.case("b", "two"),
+                          self.case("c", "one", kind="near-miss", **{"not": "two"})])
+        self.assertEqual(self.run_cli("validate").returncode, 0)
+
+    def test_validate_rejects_near_miss_without_not(self):
+        self.write_cases([self.case("c", "one", kind="near-miss")])
+        self.assertIn("invalid evaluation case: c", self.issues())
+
+    # --- revision stamp ---------------------------------------------------
+
+    def test_validate_rejects_content_changed_without_stamp(self):
+        self.one.write_text(self.one.read_text() + "\nmore\n")
+        self.assertIn("one: content changed since revision 2026-11-25 (run: stamp one)", self.issues())
+
+    def test_resource_file_change_also_requires_stamp(self):
+        (self.one.parent / "extra.md").write_text("new resource\n")
+        self.assertIn("one: content changed since revision", self.issues())
+
+    def test_stamp_updates_hash_and_revision(self):
+        self.one.write_text(self.one.read_text() + "\nmore\n")
+        result = self.run_cli("stamp", "one")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        entries = {e["name"]: e for e in json.loads(self.manifest.read_text())["skills"]}
+        self.assertEqual(entries["one"]["revision"], datetime.date.today().isoformat())
+        self.assertEqual(entries["two"]["revision"], "2026-11-25")
+        self.assertEqual(self.run_cli("validate").returncode, 0)
+
+    def test_stamp_keep_revision_only_refreshes_hash(self):
+        self.one.write_text(self.one.read_text() + "\nmore\n")
+        self.assertEqual(self.run_cli("stamp", "--keep-revision").returncode, 0)
+        entries = {e["name"]: e for e in json.loads(self.manifest.read_text())["skills"]}
+        self.assertEqual(entries["one"]["revision"], "2026-11-25")
+
+    def test_stale_lists_skills_older_than_threshold(self):
+        self.entries[0]["revision"] = datetime.date.today().isoformat()
+        self.write_manifest()
+        result = self.run_cli("stale", "--days", "0")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("stale: two (revision 2026-11-25)", result.stdout)
+        self.assertNotIn("stale: one", result.stdout)
+
+    # --- section contract -------------------------------------------------
+
+    def test_contract_v1_requires_sections(self):
+        self.entries[0]["contract"] = "v1"
+        self.write_manifest()
+        out = self.issues()
+        for title in ("Quando usar e quando não usar", "Entrada exigida", "Critério de saída", "Próxima skill"):
+            self.assertIn(f"one: contract v1 missing section: {title}", out)
+        self.one.write_text("---\nname: one\ndescription: Use for the first task.\n---\n# One\n" + V1_BODY)
+        self.write_manifest()
+        self.assertEqual(self.run_cli("validate").returncode, 0)
+
+    def test_contract_v1_requires_verification_status_when_skill_has_commands(self):
+        self.entries[0]["contract"] = "v1"
+        head = "---\nname: one\ndescription: Use for the first task.\n---\n# One\n```\nnmap -sV\n```\n"
+        self.one.write_text(head + V1_BODY)
+        self.write_manifest()
+        self.assertIn("one: contract v1 missing verification status", self.issues())
+        self.one.write_text(head + "Comandos conferido em 2026-11-26.\n" + V1_BODY)
+        self.write_manifest()
+        self.assertEqual(self.run_cli("validate").returncode, 0)
+
+    def test_legacy_contract_skips_section_check(self):
+        self.one.write_text(self.one.read_text() + "\n[self](SKILL.md)\n")
+        self.write_manifest()
+        self.assertNotIn("contract v1", self.issues())
+
+    def test_target_flag_previews_contract_v1_for_every_skill(self):
+        out = self.run_cli("validate", "--target").stdout
+        self.assertIn("one: contract v1 missing section: Entrada exigida", out)
+        self.assertIn("two: contract v1 missing section: Entrada exigida", out)
+
+    # --- index ------------------------------------------------------------
+
+    def test_index_lists_every_skill_by_group_and_validate_flags_stale_index(self):
+        self.assertEqual(self.run_cli("index").returncode, 0)
+        index = (self.source / "README.md").read_text()
+        self.assertIn("## analysis", index)
+        self.assertIn("| [`one`](analysis/one/SKILL.md) | Use for the first task. |", index)
+        self.assertIn("| [`two`](operations/two/SKILL.md) | Use for the second task. |", index)
+        self.assertEqual(self.run_cli("validate").returncode, 0)
+        self.one.write_text(self.one.read_text().replace("first task", "changed task"))
+        self.write_manifest()
+        self.assertIn("stale index", self.issues())
+
+    # --- links ------------------------------------------------------------
+
+    def test_check_reports_missing_then_sync_links_and_is_idempotent(self):
+        missing = self.run_cli("check")
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("missing", missing.stdout)
+        self.assertEqual(self.run_cli("sync").returncode, 0)
+        link = self.install / "one"
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(os.readlink(link), "../../skills/analysis/one")
+        self.assertEqual((link / "SKILL.md").read_text(), self.one.read_text())
+        self.assertEqual(self.run_cli("check").returncode, 0)
+        second = self.run_cli("sync")
+        self.assertEqual(second.returncode, 0)
+        self.assertNotIn("linked", second.stdout)
+
+    def test_edit_through_one_agent_folder_is_seen_by_the_other(self):
+        agents = self.root / ".agents/skills"
+        self.manifest.write_text(json.dumps({
+            "schema_version": 2, "install_dirs": [".claude/skills", ".agents/skills"], "skills": self.entries}))
+        self.assertEqual(self.run_cli("sync", install=False).returncode, 0)
+        (agents / "one/SKILL.md").write_text(self.one.read_text() + "\nedited by the other agent\n")
+        self.assertIn("edited by the other agent", (self.install / "one/SKILL.md").read_text())
+        self.assertIn("edited by the other agent", self.one.read_text())
+
+    def test_sync_refuses_to_replace_copy_without_flag(self):
+        copy = self.install / "one"
+        copy.mkdir(parents=True)
+        (copy / "SKILL.md").write_text("old copy")
+        self.assertIn("copy, not link", self.run_cli("check").stdout)
+        refused = self.run_cli("sync")
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertEqual((copy / "SKILL.md").read_text(), "old copy")
+        self.assertEqual(self.run_cli("sync", "--replace-copies").returncode, 0)
+        self.assertTrue(copy.is_symlink())
+
+    def test_sync_fixes_wrong_link_and_prunes_orphan_link(self):
+        self.install.mkdir(parents=True)
+        (self.install / "one").symlink_to("../../skills/operations/two")
+        gone = self.source / "analysis/gone"
+        (self.install / "gone").symlink_to("../../skills/analysis/gone")
+        check = self.run_cli("check")
+        self.assertIn("wrong link", check.stdout)
+        self.assertIn("orphan", check.stdout)
+        self.assertEqual(self.run_cli("sync").returncode, 0)
+        self.assertEqual((self.install / "one").resolve(), self.one.parent.resolve())
+        self.assertFalse((self.install / "gone").is_symlink())
+        self.assertFalse(gone.exists())
+
+    def test_prune_ignores_unmanaged_directories_and_foreign_links(self):
+        outside = Path(self.tmp.name) / "elsewhere"
+        outside.mkdir()
+        (outside / "SKILL.md").write_text("keep me")
+        self.install.mkdir(parents=True)
+        (self.install / "alheia").mkdir()
+        (self.install / "externa").symlink_to(outside)
+        self.assertEqual(self.run_cli("sync").returncode, 0)
+        self.assertTrue((self.install / "alheia").is_dir())
+        self.assertTrue((self.install / "externa").is_symlink())
+        self.assertEqual((outside / "SKILL.md").read_text(), "keep me")
+        self.assertEqual(self.run_cli("check").returncode, 0)
+
+    def test_global_links_user_folders_of_both_agents_with_absolute_targets(self):
+        home = Path(self.tmp.name) / "home"
+        (home / ".claude/skills/synced").mkdir(parents=True)
+        command = [sys.executable, str(SCRIPT), "--root", str(self.root), "--global"]
+        env = {**os.environ, "HOME": str(home)}
+        missing = subprocess.run([*command, "check"], text=True, capture_output=True, env=env)
+        self.assertNotEqual(missing.returncode, 0)
+        result = subprocess.run([*command, "sync"], text=True, capture_output=True, env=env)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        for folder in (".claude/skills", ".agents/skills"):
+            link = home / folder / "one"
+            self.assertTrue(os.path.isabs(os.readlink(link)), folder)
+            self.assertEqual(link.resolve(), self.one.parent.resolve())
+        self.assertTrue((home / ".claude/skills/synced").is_dir())
+        self.assertFalse((self.root / ".claude").exists())
+        again = subprocess.run([*command, "check"], text=True, capture_output=True, env=env)
+        self.assertEqual(again.returncode, 0, again.stdout)
+
+    def test_check_without_install_dirs_fails_instead_of_touching_home(self):
+        result = self.run_cli("check", install=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("no install_dirs", result.stdout)
+
+    # --- real catalog ---------------------------------------------------
+
+    def test_catalog_descriptions_fit_discovery_budget(self):
+        catalog = json.loads((PROJECT / "skills/manifest.json").read_text())
+        descriptions = []
+        for entry in catalog["skills"]:
+            body = (PROJECT / "skills" / entry["group"] / entry["name"] / "SKILL.md").read_text()
+            descriptions.append(yaml.safe_load(body.split("---", 2)[1])["description"])
+        self.assertLessEqual(max(map(len, descriptions)), 350)
+        # Budget set at 8000 characters for 37 skills; it scales with the catalog (216 per skill).
+        self.assertLessEqual(sum(map(len, descriptions)) / len(descriptions), 216)
+
+    def test_investigation_group_is_complete(self):
+        catalog = json.loads((PROJECT / "skills/manifest.json").read_text())
+        names = {e["name"] for e in catalog["skills"] if e["group"] == "investigation"}
+        self.assertEqual(names, INVESTIGATION)
+
+    def test_investigation_skills_carry_case_gates(self):
+        catalog = json.loads((PROJECT / "skills/manifest.json").read_text())
+        entries = [e for e in catalog["skills"] if e["group"] == "investigation"]
+        self.assertTrue(entries)
+        for entry in entries:
+            body = (PROJECT / "skills" / entry["group"] / entry["name"] / "SKILL.md").read_text()
+            for needle in ("docs/investigation-case.md", "## 2. Entrada exigida",
+                           "## 6. Critério de saída", "## 7. Próxima skill"):
+                self.assertIn(needle, body, entry["name"])
+
+    def test_catalog_has_no_legacy_contract_and_no_size_exception(self):
+        for entry in json.loads((PROJECT / "skills/manifest.json").read_text())["skills"]:
+            self.assertEqual(entry["contract"], "v1", entry["name"])
+            self.assertLessEqual(entry["max_lines"], 500, entry["name"])
+
+    def test_real_catalog_validates_and_links_are_in_place(self):
+        result = subprocess.run([sys.executable, str(SCRIPT), "check"], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
