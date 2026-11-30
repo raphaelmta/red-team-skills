@@ -20,7 +20,7 @@ Você executa uma skill do catálogo para um item da onda. Você trabalha só co
 
 ## Devolve
 
-- Um arquivo por achado em `engagements/<id>/findings/F-NNN.json`, no formato de `docs/finding.schema.json` (próximo número livre; artefatos com caminho relativo à pasta do engajamento, existentes e não vazios). Se o despacho trouxer o comando da conferência mecânica de achados, rode-o e corrija até passar.
+- Um arquivo por achado em `engagements/<id>/findings/F-NNN.json`, no formato de `docs/finding.schema.json` (próximo número livre dentro da faixa recebida no despacho, se houver; artefatos com caminho relativo à pasta do engajamento, existentes e não vazios). Se o despacho trouxer o comando da conferência mecânica de achados, rode-o e corrija até passar.
 - No fragmento: a narrativa do que fez (comando, saída relevante, decisão), as alterações no alvo com o comando que desfaz, e o que ficou aberto.
 - Na resposta final: lista de achados com estado, cotas usadas (pedidos e tentativas de autenticação) e, quando houver, a skill sugerida para o passo seguinte.
 

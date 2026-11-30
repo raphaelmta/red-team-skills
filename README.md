@@ -1,6 +1,6 @@
 # red-team-skills
 
-Catálogo de 38 skills para **Claude Code** e **Codex** cobrindo pentest, análise de código e binários, mobile, inteligência de vulnerabilidades e investigação de pessoas e empresas em fontes abertas.
+Catálogo de 60 skills para **Claude Code** e **Codex** cobrindo pentest, análise de código e binários, mobile, inteligência de vulnerabilidades e investigação de pessoas e empresas em fontes abertas.
 
 Uma skill é um procedimento escrito para o agente: quando usar, o que exigir antes de começar, o que fazer, quando parar e para qual skill passar o trabalho. O agente lê a descrição de todas, escolhe a que casa com o pedido e só então carrega o conteúdo.
 
@@ -26,9 +26,9 @@ O aviso acima não é só texto. As skills param sozinhas quando falta autoriza�
 
 | Grupo | Skills | Para quê |
 |---|---|---|
-| `coordination` | `engagement-recon`, `progression`, `report-retest` | Abrir o engajamento, destravar quando não há próximo passo, relatar e retestar |
-| `operations` | `web-exploitation`, `php-exploitation`, `web-api-authorization`, `jwt-pentest`, `active-directory`, `privesc-linux`, `privesc-windows`, `post-exploitation`, `pivoting-tunneling`, `payload-delivery`, `malware-analysis` | Técnica contra alvo em escopo |
-| `analysis` | `code-understanding`, `hypothesis-audit`, `static-analysis-triage`, `exploitability-validation`, `fuzzing`, `crash-analysis`, `binary-exploitation`, `reverse-engineering`, `frida-instrumentation` | Código-fonte, binários e runtime |
+| `coordination` | `engagement-recon`, `engagement-orchestrator`, `progression`, `report-retest` | Abrir o engajamento, conduzi-lo em ondas de subagentes, destravar quando não há próximo passo, relatar e retestar |
+| `operations` | `web-exploitation`, `php-exploitation`, `web-api-authorization`, `jwt-pentest`, `active-directory`, `privesc-linux`, `privesc-windows`, `post-exploitation`, `pivoting-tunneling`, `payload-delivery`, `malware-analysis`, `graphql-pentest`, `grpc-pentest`, `websocket-pentest`, `request-smuggling`, `cache-poisoning`, `oauth-oidc`, `race-condition`, `subdomain-takeover`, `spring-exploitation`, `aspnet-exploitation`, `nextjs-exploitation`, `wordpress-exploitation`, `cloud-pentest`, `kubernetes-pentest`, `container-escape`, `ci-cd-pentest`, `llm-pentest`, `agent-pentest`, `wireless-pentest`, `iot-pentest` | Técnica contra alvo em escopo: classes web e de API, stacks específicas, nuvem e contêineres, pipelines, aplicações com LLM, rádio e dispositivos embarcados |
+| `analysis` | `code-understanding`, `hypothesis-audit`, `static-analysis-triage`, `exploitability-validation`, `fuzzing`, `crash-analysis`, `binary-exploitation`, `reverse-engineering`, `frida-instrumentation`, `smart-contract-audit` | Código-fonte, binários, runtime e contratos inteligentes EVM |
 | `intelligence` | `cve-watch`, `cve-patch-analysis`, `sca-supply-chain`, `oss-forensics` | CVEs, patches, dependências e repositórios |
 | `mobile` | `mobile-android`, `mobile-ios` | Apps em device de teste |
 | `investigation` | `investigation-intake`, `person-records`, `company-records`, `digital-footprint`, `breach-exposure`, `connection-mapping`, `identity-resolution`, `evidence-assessment`, `investigation-report` | Pessoas e empresas em fontes abertas |
@@ -40,7 +40,7 @@ O índice completo, com a descrição de cada skill, está em [`skills/README.md
 - Linux (conferido em Kali Rolling; funciona em outras distribuições).
 - [Claude Code](https://claude.com/claude-code) ou Codex CLI.
 - Python 3 com PyYAML, só para validar e instalar o catálogo.
-- As ferramentas que cada skill cita (nmap, ffuf, sqlmap, impacket, netexec, Ghidra, Frida etc.). O repositório não instala nenhuma; cada skill diz o que usa.
+- As ferramentas que cada skill cita (nmap, ffuf, sqlmap, impacket, netexec, Ghidra, Frida, curl, jq, dig, grpcurl, kubectl, docker, aws, az, gcloud, wpscan, forge e anvil do Foundry, a suíte aircrack-ng, hcxtools, hashcat, hostapd, openocd, flashrom, mosquitto, tshark etc.). O repositório não instala nenhuma; cada skill diz o que usa e em que estado de verificação o comando está.
 
 ## Instalação
 
