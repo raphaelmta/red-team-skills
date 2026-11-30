@@ -25,7 +25,7 @@ Testa se um cache compartilhado guarda uma resposta que depende de algo fora da 
 | Entrada | Se faltar |
 |---|---|
 | `engagements/<id>/contract.md` com o host em "Ativos e contas em escopo", "Técnicas permitidas" citando envenenamento ou teste de cache pelo nome, "Limite de taxa" e "Janela e fuso" | Pare: volte a `engagement-recon`. "Exploração" genérica não cobre esta técnica |
-| "Contato de deconfliction" e "Condições de parada" preenchidos | Registre a lacuna e fique só na identificação do cache (passos 2 a 4), sem pedido que armazene |
+| "Contato de deconfliction" e "Condições de parada" preenchidos | Registre a lacuna e fique nos passos 2 a 4, sem nenhum pedido com cabeçalho, parâmetro ou cookie fora do normal |
 | Evidência de cache (`Age`, `X-Cache`, `CF-Cache-Status`, `Via`, ou acerto que aparece ao repetir um pedido) | Sem cache a testar: `descartada` |
 | Uma rota própria cacheável, que o testador pode pedir à vontade (página inexistente que devolve resposta cacheável serve) | Escolha uma antes de qualquer teste; sem ela não há buster comparável |
 | Para cache deception: conta de teste designada em "Ativos e contas em escopo" e item em "Dados e credenciais" cobrindo o dado dela no cache | Não teste deception; registre a lacuna |
@@ -36,7 +36,8 @@ Testa se um cache compartilhado guarda uma resposta que depende de algo fora da 
 
 1. **Gate de contrato.** Confira os campos da entrada. Sem "Técnicas permitidas" nomeando a técnica, pare: nenhum pedido com cabeçalho, parâmetro ou cookie fora do normal sai. Lista de candidatos (passos 5 e 6) exige também "fuzzing" ou equivalente nas técnicas.
 2. **Identificar o cache.** Dois `GET` simples à rota própria, cada um com buster novo; registre `Cache-Control`, `Vary`, `Age`, o indicador de acerto e `Via`. Comandos em [chaves-e-busters.md](chaves-e-busters.md).
-3. **Provar que o buster entra na chave.** Três pedidos: buster A, A de novo (tem de dar acerto) e buster B (tem de dar erro de cache). A repetição sem acerto é `descartada` para a rota. B com acerto significa query fora da chave: pare, pois o teste armazenaria na página real. Só segue com o item nominal da entrada ou com outro buster provado na chave (um segmento de caminho próprio).
+3. **Provar que o buster entra na chave.** Três pedidos: buster A, A de novo (tem de dar acerto) e buster B (tem de dar erro de cache). A repetição sem acerto é `descartada` para a rota.
+Falha de rede ou ausência do indicador de acerto é `inconclusiva`, nunca `descartada`. B com acerto significa query fora da chave: pare, pois o teste armazenaria na página real. Só segue com o item nominal da entrada ou com outro buster provado na chave (um segmento de caminho próprio).
 4. **Ler a política e o prazo.** Do passo 2 tire o TTL observado (`max-age`, `Age`) e se o cache honra `Vary`. O TTL é o prazo do inverso; sem TTL observável e sem limpeza nominal, não envie pedido que armazene: `inconclusiva`.
 5. **Cabeçalho não chaveado.** Um candidato por vez (`X-Forwarded-Host` e similares), com marcador inerte, no ciclo controle (outro buster, sem cabeçalho), teste (buster novo, com cabeçalho) e pedido limpo (mesmo buster do teste). Teto: dez candidatos por rota.
 6. **Parâmetro oculto ou não chaveado.** Mesmo ciclo e mesmo teto, com o parâmetro no lugar do cabeçalho. Descoberta de parâmetro por lista é "fuzzing" nas técnicas e sai dentro do "Limite de taxa".
@@ -73,7 +74,7 @@ Pedido parcial ("o cabeçalho X é chaveado?", "há deception nesta rota?") exec
 | Todas as técnicas aplicáveis sem efeito nos candidatos testados | "Resistiu aos candidatos A, B, C nesta rota" | `descartada` por técnica; nunca "seguro" |
 
 **Estado de verificação (2026-11-30).** Executado contra um fixture local descartável (origem que reflete `X-Forwarded-Host`, cache que guarda pela URL completa): prova da chave, ciclo controle/teste/limpo, laço de candidatos, deception com conta de teste e inverso por `PURGE`.
-Ramos de falha dos scripts, parâmetro não chaveado, caches e limpeza de provedor: `não verificado`. Detalhe por comando em [chaves-e-busters.md](chaves-e-busters.md).
+Saídas 2 e 3 do script da chave, parâmetro não chaveado, caches e limpeza de provedor: `não verificado`. Detalhe por comando em [chaves-e-busters.md](chaves-e-busters.md).
 
 ## O que o revisor exige
 
@@ -123,5 +124,5 @@ Consultadas em 2026-11-30.
 
 - [RFC 9111 (HTTP Caching)](https://www.rfc-editor.org/rfc/rfc9111.html): chave de cache (seção 2), reuso e `Vary` (seções 4 e 4.1), `Age` (5.1), `no-store` e `private` (5.2.2).
 - [Cloudflare, respostas em cache (`CF-Cache-Status`)](https://developers.cloudflare.com/cache/concepts/cache-responses/) · [Cloudflare, limpeza de cache](https://developers.cloudflare.com/cache/how-to/purge-cache/).
-- Ajuda do `curl` desta máquina (`curl --help all`), para as opções citadas no recurso.
+- Ajuda do `curl` na versão usada na conferência (`curl --help all`), para as opções citadas no recurso.
 - `docs/engagement-contract.md` — modelo do contrato, do `log.md` e dos cinco estados.

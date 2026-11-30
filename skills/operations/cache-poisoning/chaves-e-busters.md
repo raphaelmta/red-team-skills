@@ -19,14 +19,20 @@ Autônomo: salve como `chave.sh`. Um buster novo por execução, três pedidos, 
 ```bash
 #!/usr/bin/env bash
 # Prova que o buster entra na chave de cache. Uma execução = 3 pedidos, sem laço.
+# Saídas: 0 buster na chave; 2 sem cache (descartada); 3 buster fora da chave (PARE); 4 curl falhou ou sem indicador (inconclusiva).
 set -u
 BASE=${1:?base, ex.: http://127.0.0.1:18080}
 IND=${2:?cabeçalho que indica acerto, ex.: X-Cache ou CF-Cache-Status}
 M="chave-$(date +%s)-$RANDOM"
-estado() { curl -sS -m 10 -D - -o /dev/null "$1" | tr -d '\r' | grep -i "^$IND:" | head -n 1; }
-a1=$(estado "$BASE/rota-propria?cb=$M-a"); echo "A primeira : $a1"
-a2=$(estado "$BASE/rota-propria?cb=$M-a"); echo "A repetida : $a2"
-b1=$(estado "$BASE/rota-propria?cb=$M-b"); echo "B primeira : $b1"
+estado() {
+  local cab
+  cab=$(curl -sS -m 10 -D - -o /dev/null "$1") || { echo "VEREDITO: curl falhou em $1; inconclusiva" >&2; exit 4; }
+  printf '%s\n' "$cab" | tr -d '\r' | grep -i "^$IND:" | head -n 1
+}
+a1=$(estado "$BASE/rota-propria?cb=$M-a") || exit 4; echo "A primeira : $a1"
+a2=$(estado "$BASE/rota-propria?cb=$M-a") || exit 4; echo "A repetida : $a2"
+b1=$(estado "$BASE/rota-propria?cb=$M-b") || exit 4; echo "B primeira : $b1"
+if [ -z "$a1" ] || [ -z "$a2" ] || [ -z "$b1" ]; then echo "VEREDITO: sem indicador de acerto em $IND; inconclusiva"; exit 4; fi
 case "$a2" in *[Hh][Ii][Tt]*) ;; *) echo "VEREDITO: sem cache nesta rota; descartada"; exit 2;; esac
 case "$b1" in *[Hh][Ii][Tt]*) echo "VEREDITO: buster fora da chave; PARE, não envie teste"; exit 3;; esac
 echo "VEREDITO: buster na chave; prossiga para o teste"
@@ -36,7 +42,7 @@ echo "VEREDITO: buster na chave; prossiga para o teste"
 bash chave.sh http://127.0.0.1:18080 X-Cache
 ```
 
-O ramo de saída 2 e o de saída 3 não foram exercitados no fixture (ele só devolveu o ramo de sucesso).
+Saídas: 0 (buster na chave), 2 (sem cache, `descartada`), 3 (buster fora da chave, pare) e 4 (falha de rede ou sem indicador de acerto, `inconclusiva`). No fixture foram exercitadas a 0 e a 4 (porta fechada e indicador inexistente); as saídas 2 e 3 não, porque o fixture só devolveu o ramo de sucesso.
 
 ## Teste de cabeçalho não chaveado (passos 5 e 8)
 
@@ -44,7 +50,7 @@ Gate: o do corpo (passos 1, 4 e 5). Autônomo: salve como `teste.sh`. Três pedi
 
 ```bash
 #!/usr/bin/env bash
-# Uma execução = dois buscadores novos = 3 pedidos. Não faz laço.
+# Uma execução = dois busters novos = 3 pedidos. Não faz laço.
 set -eu
 BASE=${1:?base, ex.: http://127.0.0.1:18080}
 CAB=${2:?cabeçalho candidato, ex.: X-Forwarded-Host}
@@ -89,18 +95,20 @@ No fixture o primeiro pedido devolveu o dado da conta de teste com `X-Cache: mis
 ## Inverso: remover a entrada do buster (passo 9)
 
 ```bash
-# Fixture: o cache local aceita PURGE do caminho exato (buster impresso pelo teste).
+# Gate: passo 9 do corpo (item nominal em "Persistência e modificações" para limpeza por provedor).
+# Rodou só contra o fixture local, que aceita PURGE do caminho exato (buster impresso pelo teste).
 curl -sS -m 10 -o /dev/null -w '%{http_code}\n' -X PURGE "http://127.0.0.1:18080/rota-propria?cb=<buster-do-teste>"
 curl -sS -m 10 -D - -o /dev/null "http://127.0.0.1:18080/rota-propria?cb=<buster-do-teste>"
 ```
 
-O segundo comando é a conferência: no fixture voltou `X-Cache: miss` e corpo limpo (esse pedido guarda uma entrada limpa no mesmo buster, que o TTL vence). Em cache real, `PURGE` sem credencial costuma ser recusado e o método é do provedor: a Cloudflare documenta limpeza por URL única (conferido em 2026-11-30, em Referências), que exige credencial do cliente e portanto o item do contrato nomeado no passo 9 do corpo. Sem isso, o inverso é esperar o TTL observado no passo 4 e fazer um pedido limpo ao mesmo buster para conferir. Registre cada buster e o comando no `log.md`.
+O segundo comando é a conferência: no fixture voltou `X-Cache: miss` e corpo limpo (esse pedido guarda uma entrada limpa no mesmo buster, que o TTL vence). Em cache real, o método de limpeza é do provedor: a Cloudflare documenta limpeza por URL única (conferido em 2026-11-30, em Referências), que exige credencial do cliente e portanto o item do contrato nomeado no passo 9 do corpo. Sem isso, o inverso é esperar o TTL observado no passo 4 e fazer um pedido limpo ao mesmo buster para conferir. Registre cada buster e o comando no `log.md`.
 
 ## Estado de verificação por comando (2026-11-30)
 
 | Comando | Estado |
 |---|---|
 | `chave.sh` (ramo de sucesso), `teste.sh`, laço de candidatos, os dois `curl` da deception, `PURGE` e a conferência, contra o fixture local em `127.0.0.1:18080` | executado |
-| Ramos de saída 2 e 3 de `chave.sh`; parâmetro não chaveado; qualquer pedido a cache de provedor; purge de provedor | não verificado |
+| Saídas 0 e 4 de `chave.sh` (porta fechada e indicador inexistente) | executado |
+| Saídas 2 e 3 de `chave.sh`; parâmetro não chaveado; qualquer pedido a cache de provedor; purge de provedor | não verificado |
 | Opções `-D`, `-m`, `-o`, `-X`, `-H`, `-w`, `-s`, `-S` do `curl` desta máquina (`curl --help all`) | conferido |
 | Valores de `CF-Cache-Status` e limpeza por URL da Cloudflare | conferido na documentação |
