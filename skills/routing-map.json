@@ -312,6 +312,27 @@
    "skill": "cloud-pentest",
    "tier": "forte",
    "phase": "pos-acesso"
+  },
+  {
+   "signal": "kube-api",
+   "observe": "A porta 6443 de um host em escopo aceita conexão TLS, ou o caminho /version responde com JSON que traz o campo gitVersion",
+   "skill": "kubernetes-pentest",
+   "tier": "forte",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "kubelet-exposto",
+   "observe": "A porta 10250 de um nó em escopo aceita conexão TLS e responde a um pedido HTTPS com código de status, ainda que 401 ou 403",
+   "skill": "kubernetes-pentest",
+   "tier": "forte",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "service-account-montada",
+   "observe": "Dentro de um pod ou contêiner já acessado, o diretório /var/run/secrets/kubernetes.io/serviceaccount existe e contém os arquivos token, ca.crt e namespace",
+   "skill": "kubernetes-pentest",
+   "tier": "forte",
+   "phase": "pos-acesso"
   }
  ]
 }

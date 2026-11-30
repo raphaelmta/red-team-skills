@@ -614,7 +614,18 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "17861950997e4cbca84d77871fcded9f1ad8db85ad456bddb167c5117245c636",
+      "sha256": "0433cd923a9edc46dea461703d416d223dfa843e57eb73b8460824f0332989d2",
+      "emits_findings": true,
+      "routed_by": "signal"
+    },
+    {
+      "name": "kubernetes-pentest",
+      "group": "operations",
+      "precedence": "Plano de controle e RBAC do cluster; fuga para o no em container-escape.",
+      "max_lines": 500,
+      "revision": "2026-11-30",
+      "contract": "v2",
+      "sha256": "150517197f1ebd71f0a0c3de763791287531abefeb409fffe7d2914e28ba36d8",
       "emits_findings": true,
       "routed_by": "signal"
     }

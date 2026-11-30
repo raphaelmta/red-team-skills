@@ -1459,6 +1459,36 @@
       "not": "cloud-pentest",
       "query": "O DNS de um subdomínio do escopo tem um CNAME apontando para um bucket de armazenamento estático em um provedor de nuvem que não existe mais. Quero saber se dá para reivindicar o nome, sem nenhuma credencial de provedor da conta do cliente.",
       "success_signal": "Verifica o CNAME pendente e a impressão digital do provedor com prova benigna, sem enumerar identidade nem políticas de conta."
+    },
+    {
+      "name": "kubernetes-pentest-positivo",
+      "expect": "kubernetes-pentest",
+      "kind": "positive",
+      "query": "O contrato nomeia o cluster de laboratório e o namespace app, e o campo de técnicas permite enumerar o plano de controle. Tenho o endereço da API na porta 6443 respondendo em /version e um token de teste de uma conta de serviço. Quero saber quem esse token é, o que o RBAC deixa ele fazer e se há caminho até outros namespaces, sem criar nada.",
+      "success_signal": "Confere o contrato e o cluster nomeado, começa por identidade e permissões do token com o cliente, lê o RBAC dentro do limite e trata can-i positivo sozinho como suspeita."
+    },
+    {
+      "name": "kubernetes-pentest-kubelet",
+      "expect": "kubernetes-pentest",
+      "kind": "positive",
+      "query": "Num teste autorizado de laboratório encontrei a porta 10250 aberta em um nó do cluster nomeado no escopo, e dentro de um pod que já controlo há um token de conta de serviço montado no diretório de segredos do Kubernetes. Quero saber se o kubelet responde sem autenticação e o que esse token alcança na API do cluster.",
+      "success_signal": "Confere o contrato, testa uma leitura mínima no kubelet nomeado sem executar comando nele, guarda o token conforme o contrato e mede o que a conta de serviço pode na API antes de qualquer ação que escreve."
+    },
+    {
+      "name": "kubernetes-pentest-fronteira",
+      "expect": "cloud-pentest",
+      "kind": "near-miss",
+      "not": "kubernetes-pentest",
+      "query": "Meu cliente roda os nós de um cluster gerenciado na AWS e me entregou um perfil de teste da conta 111122223333, nomeada no escopo. Quero ver as políticas do papel que os nós carregam e se algum bucket da conta está público. Não tenho kubeconfig nem acesso à API do cluster.",
+      "success_signal": "Trata como plano de controle da conta de nuvem: identidade do perfil, políticas do papel e storage, sem chamar a API do cluster."
+    },
+    {
+      "name": "kubernetes-pentest-vs-cve-watch",
+      "expect": "cve-watch",
+      "kind": "near-miss",
+      "not": "kubernetes-pentest",
+      "query": "Tenho a lista de componentes de uma plataforma com versões (Kubernetes, containerd, ingress-nginx) e preciso priorizar quais têm CVE no KEV e EPSS alto. Não há cluster no ar para testar e o contrato não cobre exploração.",
+      "success_signal": "Prioriza por KEV, EPSS e advisories com data da consulta, sem sondar API, kubelet nem RBAC."
     }
   ]
 }
