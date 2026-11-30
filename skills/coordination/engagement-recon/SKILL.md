@@ -27,6 +27,7 @@ a ser usada no meio do trabalho sempre que outra skill parar por lacuna de contr
 | A enumeração já foi feita e o trabalho travou | `progression` |
 | Produto e versão já são conhecidos e falta escolher a CVE | `cve-watch` |
 | O alvo é pessoa ou empresa, não infraestrutura | `investigation-intake` |
+| Subdomínio já nomeado com CNAME ou NS para provedor e resposta de recurso inexistente | `subdomain-takeover` |
 
 ## Entrada exigida
 
@@ -163,6 +164,7 @@ Skill dona: <slug e por quê>
 | Domínio Windows | `active-directory` | DC, domínio, ponto de partida, contas permitidas |
 | App móvel, binário ou código no escopo | `mobile-android`, `mobile-ios`, `reverse-engineering`, `code-understanding` | O artefato e o que o contrato permite |
 | Lacuna resolvida | A skill de origem | Campo atualizado |
+| Subdomínio nomeado do escopo com registro pendente para provedor | `subdomain-takeover` | Subdomínio, registro lido |
 | Contrato pronto, com o bloco estruturado, e pedido de conduzir o engajamento em ondas de subagentes | `engagement-orchestrator` | `contract.md` e `log.md` |
 | Superfície mapeada, sem hipótese | Volte ao passo 7; se a enumeração já foi suficiente, `progression` | Inventário |
 | Bloqueado por escopo | Nenhuma; aguarde o operador | A pergunta fechada que falta responder |

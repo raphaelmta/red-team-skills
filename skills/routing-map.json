@@ -221,6 +221,20 @@
    "skill": "cve-watch",
    "tier": "rapido",
    "phase": "analise"
+  },
+  {
+   "signal": "cname-para-terceiro",
+   "observe": "Um subdomínio do escopo resolve por CNAME para domínio de provedor (hospedagem, CDN, armazenamento) e o provedor responde que o recurso não existe ou não está configurado",
+   "skill": "subdomain-takeover",
+   "tier": "rapido",
+   "phase": "reconhecimento"
+  },
+  {
+   "signal": "ns-delegado-sem-zona",
+   "observe": "Um subdomínio delegado por NS a servidores de um provedor de DNS recebe REFUSED ou SERVFAIL desses servidores para a zona",
+   "skill": "subdomain-takeover",
+   "tier": "rapido",
+   "phase": "reconhecimento"
   }
  ]
 }
