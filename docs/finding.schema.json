@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Achado",
+  "description": "Um achado por arquivo em engagements/<id>/findings/<ID>.json. Campos conforme o registro de evidência por hipótese do contrato.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "skill",
+    "asset",
+    "hypothesis",
+    "source",
+    "state",
+    "severity",
+    "command",
+    "artifacts",
+    "observed",
+    "inferred",
+    "unknown",
+    "impact",
+    "changes",
+    "next"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^F-\\d{3,}$",
+      "description": "Identificador; igual ao nome do arquivo sem .json."
+    },
+    "skill": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Skill que produziu o achado."
+    },
+    "asset": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Ativo, dentro do escopo do contrato."
+    },
+    "hypothesis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Hipótese testada."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Fonte da hipótese (scan, código, CVE, observação)."
+    },
+    "state": {
+      "enum": [
+        "suspeita",
+        "em validação",
+        "confirmada",
+        "descartada",
+        "inconclusiva"
+      ],
+      "description": "Um dos cinco estados do contrato."
+    },
+    "severity": {
+      "enum": [
+        "info",
+        "baixa",
+        "media",
+        "alta",
+        "critica"
+      ],
+      "description": "Severidade atribuída."
+    },
+    "cvss_vector": {
+      "type": "string",
+      "description": "Vetor CVSS, opcional."
+    },
+    "command": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Ação, comando ou pedido, com dados sensíveis redigidos."
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Caminhos relativos à pasta do engajamento; devem existir e não ser vazios."
+    },
+    "observed": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Fato diretamente visto."
+    },
+    "inferred": {
+      "type": "string",
+      "description": "Explicação provável e sua base."
+    },
+    "unknown": {
+      "type": "string",
+      "description": "Limite da prova."
+    },
+    "impact": {
+      "type": "string",
+      "description": "Impacto demonstrado, sem extrapolar."
+    },
+    "changes": {
+      "type": "array",
+      "description": "Alterações feitas no alvo.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "what",
+          "where",
+          "undo",
+          "irreversible"
+        ],
+        "properties": {
+          "what": {
+            "type": "string"
+          },
+          "where": {
+            "type": "string"
+          },
+          "undo": {
+            "type": "string",
+            "description": "Como desfazer; pode ficar vazio só se irreversible for true."
+          },
+          "irreversible": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "next": {
+      "type": "string",
+      "description": "Próximo teste ou skill responsável."
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "severity",
+        "reasons",
+        "date"
+      ],
+      "description": "Parecer de revisão, opcional.",
+      "properties": {
+        "verdict": {
+          "enum": [
+            "suspeita",
+            "em validação",
+            "confirmada",
+            "descartada",
+            "inconclusiva"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "baixa",
+            "media",
+            "alta",
+            "critica"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "date": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
