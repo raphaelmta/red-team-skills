@@ -6,6 +6,8 @@ import re
 import sys
 from pathlib import Path
 
+from contract_scope import load_scope
+
 STATES = ("suspeita", "em validação", "confirmada", "descartada", "inconclusiva")
 SEVERITIES = ("info", "baixa", "media", "alta", "critica")
 REQUIRED = (
@@ -15,7 +17,7 @@ REQUIRED = (
 OPTIONAL = ("cvss_vector", "review")
 TEXT = ("skill", "asset", "hypothesis", "source", "command", "observed", "inferred", "unknown", "impact", "next")
 NON_EMPTY = ("skill", "asset", "hypothesis", "source", "command", "observed")
-ID_RE = re.compile(r"^F-\d{3,}$")
+ID_RE = re.compile(r"F-\d{3,}")
 
 
 def _check_artifacts(artifacts, engagement):
@@ -79,7 +81,7 @@ def _check_review(review):
     return errors
 
 
-def check_finding(path: Path, engagement: Path) -> list[str]:
+def check_finding(path: Path, engagement: Path, scope=None) -> list[str]:
     path = Path(path)
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -95,7 +97,7 @@ def check_finding(path: Path, engagement: Path) -> list[str]:
         if field not in REQUIRED and field not in OPTIONAL:
             errors.append(f"campo desconhecido: {field}")
     if "id" in data:
-        if not isinstance(data["id"], str) or not ID_RE.match(data["id"]):
+        if not isinstance(data["id"], str) or not ID_RE.fullmatch(data["id"]):
             errors.append("id: deve seguir F-NNN")
         elif data["id"] != path.stem:
             errors.append(f"id {data['id']} difere do nome do arquivo {path.name}")
@@ -105,6 +107,9 @@ def check_finding(path: Path, engagement: Path) -> list[str]:
                 errors.append(f"{field}: deve ser texto")
             elif field in NON_EMPTY and not data[field].strip():
                 errors.append(f"{field}: vazio")
+    if scope is not None and isinstance(data.get("asset"), str) and data["asset"].strip():
+        if not scope.contains(data["asset"]):
+            errors.append(f"asset: {data['asset']} fora do escopo do contrato")
     if "state" in data and data["state"] not in STATES:
         errors.append(f"state: estado desconhecido {data['state']!r}")
     if "severity" in data and data["severity"] not in SEVERITIES:
@@ -125,6 +130,11 @@ def main(argv=None) -> int:
     parser.add_argument("engagement", type=Path)
     parser.add_argument("--finding", help="confere só este ID (ex.: F-001)")
     args = parser.parse_args(argv)
+    try:
+        scope = load_scope(args.engagement / "contract.md")
+    except ValueError as exc:
+        print(exc)
+        return 1
     folder = args.engagement / "findings"
     if args.finding:
         files = [folder / f"{args.finding}.json"]
@@ -132,7 +142,7 @@ def main(argv=None) -> int:
         files = sorted(folder.glob("F-*.json")) if folder.is_dir() else []
     failed = 0
     for file in files:
-        errors = check_finding(file, args.engagement) if file.is_file() else [f"{file.name}: não existe"]
+        errors = check_finding(file, args.engagement, scope) if file.is_file() else [f"{file.name}: não existe"]
         if errors:
             failed += 1
             for error in errors:
@@ -140,7 +150,12 @@ def main(argv=None) -> int:
         else:
             print(f"OK {file.name}")
     print(f"{len(files)} findings conferidos, {failed} rejeitados" if files else "0 findings")
-    return 1 if failed else 0
+    if failed:
+        return 1
+    if scope is None:
+        print("escopo não conferido: contrato sem bloco estruturado")
+        return 2
+    return 0
 
 
 if __name__ == "__main__":

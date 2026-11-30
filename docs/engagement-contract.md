@@ -25,6 +25,24 @@ Este arquivo é o modelo e não se preenche. Cada engajamento tem uma pasta `eng
 
 **Regra de execução:** antes de uma ação, confirme alvo, técnica, janela e limite aplicáveis. Se a ação puder afetar contas, disponibilidade, dados ou configuração, use o menor experimento que responde à hipótese. Pare no limite acordado, no primeiro sinal de instabilidade ou quando a prova já for suficiente. Registre a decisão e o rollback.
 
+## Escopo e limites estruturados
+
+Forma numérica dos campos acima, lida por `tools/contract_scope.py` e pela conferência de achados. Copie para o `contract.md` do engajamento e preencha.
+
+```yaml
+scope:
+  assets: ["172.16.12.67", "10.0.0.0/24", "app.exemplo.test", "*.exemplo.test"]
+  exclusions: ["10.0.0.5"]
+limits:
+  requests_per_second: 20
+  max_parallel_agents: 3
+  auth_attempts: {per_account: 3, window_minutes: 30}
+```
+
+- O bloco é opcional.
+- Ele repete em forma numérica os campos "Ativos e contas em escopo", "Exclusões e terceiros", "Limite de taxa" e "Tentativas de autenticação". Em divergência entre o bloco e a tabela, vale o mais restrito.
+- Sem o bloco não há onda paralela: o trabalho segue em série, uma skill por vez.
+
 ## Registro de evidência por hipótese
 
 Use uma entrada por hipótese. Não transforme um sinal de scanner em vulnerabilidade confirmada sem validação.
@@ -89,4 +107,6 @@ Ação **irreversível** não tem comando de remoção: troca de senha de conta 
 
 ## Passagem entre skills
 
-Entregue o `log.md` atualizado (evidências, inventário de ativos, saldo de tentativas, alterações pendentes) e diga o artefato que a skill seguinte recebe. A skill seguinte não repete enumeração já concluída e não herda uma hipótese como fato. Se ela exigir uma entrada que a anterior não produz, a lacuna é registrada e resolvida antes de continuar, não contornada. Ao chegar ao relatório, cada achado confirmado deve apontar para as entradas e artefatos que sustentam seus passos e impacto.
+Entregue o `log.md` atualizado (evidências, inventário de ativos, saldo de tentativas, alterações pendentes) e diga o artefato que a skill seguinte recebe. A skill seguinte não repete enumeração já concluída e não herda uma hipótese como fato. Se ela exigir uma entrada que a anterior não produz, a lacuna é registrada e resolvida antes de continuar, não contornada. Em onda paralela, cada executor escreve só em `engagements/<id>/waves/<onda>/<agente>.md`; apenas o orquestrador escreve no `log.md`, ao fechar a onda. A cota de tentativas de autenticação é fechada por executor antes da onda (`max_parallel_agents` divide o saldo), e nenhum executor ultrapassa a sua.
+
+Ao chegar ao relatório, cada achado confirmado deve apontar para as entradas e artefatos que sustentam seus passos e impacto.

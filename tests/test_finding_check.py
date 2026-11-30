@@ -7,7 +7,23 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import contract_scope  # noqa: E402
 import finding_check  # noqa: E402
+
+CONTRACT = """# Contrato
+
+## Escopo e limites estruturados
+
+```yaml
+scope:
+  assets: ["*.exemplo.test"]
+  exclusions: []
+limits:
+  requests_per_second: 20
+  max_parallel_agents: 3
+  auth_attempts: {per_account: 3, window_minutes: 30}
+```
+"""
 
 PROJECT = Path(__file__).resolve().parents[1]
 SCRIPT = PROJECT / "tools/finding_check.py"
@@ -42,6 +58,8 @@ class FindingCheckTests(unittest.TestCase):
         (self.eng / "findings").mkdir(parents=True)
         (self.eng / "evidence").mkdir()
         (self.eng / "evidence/req.txt").write_text("GET / HTTP/1.1\n")
+        self.contract = self.eng / "contract.md"
+        self.contract.write_text(CONTRACT)
         self.path = self.eng / "findings/F-001.json"
         self.write(valid())
 
@@ -120,6 +138,37 @@ class FindingCheckTests(unittest.TestCase):
         result = self.run_cli()
         self.assertEqual(result.returncode, 0)
         self.assertIn("0 findings", result.stdout)
+
+    def test_cli_exit_2_without_scope_block(self):
+        self.contract.write_text("# Contrato\n")
+        result = self.run_cli()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("escopo não conferido: contrato sem bloco estruturado", result.stdout)
+        self.contract.unlink()
+        self.assertEqual(self.run_cli().returncode, 2)
+        self.path.unlink()
+        self.assertEqual(self.run_cli().returncode, 2)
+
+    def test_cli_invalid_block_exits_1_without_traceback(self):
+        self.contract.write_text("## Escopo e limites estruturados\n\n```yaml\nscope: [\n```\n")
+        result = self.run_cli()
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_rejects_asset_out_of_scope(self):
+        scope = contract_scope.load_scope(self.contract)
+        self.assertEqual(finding_check.check_finding(self.path, self.eng, scope), [])
+        errors = finding_check.check_finding(self.write(dict(valid(), asset="outro.org")), self.eng, scope)
+        self.assertTrue(any("fora do escopo" in e for e in errors))
+        self.write(dict(valid(), asset="outro.org"))
+        result = self.run_cli()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("fora do escopo", result.stdout)
+
+    def test_exit_1_wins_over_exit_2(self):
+        self.contract.unlink()
+        self.write(dict(valid(), state="confirmado"))
+        self.assertEqual(self.run_cli().returncode, 1)
 
 
 if __name__ == "__main__":

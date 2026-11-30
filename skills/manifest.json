@@ -100,9 +100,9 @@
       "group": "coordination",
       "precedence": "Inicio do engajamento; depois encaminhar para a disciplina da superficie observada.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "da92175df99e965d3f890ee992ab5dcf7aa2cd4efad291318cf25cdcf2a09edb"
+      "sha256": "1f0be0830484426c63ea66a926639fc108fdd690466f7908bbbd65f895e1f53f"
     },
     {
       "name": "evidence-assessment",
