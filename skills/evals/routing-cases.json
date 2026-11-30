@@ -1369,6 +1369,36 @@
       "not": "aspnet-exploitation",
       "query": "Já tenho shell como a conta do pool de aplicação do IIS num servidor Windows do lab e a pergunta é como chegar a SYSTEM: tokens, serviços e ACLs. Não pergunto como entrei nem pela aplicação ASP.NET.",
       "success_signal": "Trata a elevação local no Windows a partir do shell obtido, sem voltar a sondar ViewState, trace nem a aplicação."
+    },
+    {
+      "name": "nextjs-exploitation-positivo",
+      "expect": "nextjs-exploitation",
+      "kind": "positive",
+      "query": "Uma aplicação do lab serve /_next/static/ e responde com x-powered-by: Next.js; /admin devolve redirecionamento para o login sem sessão. O contrato permite testar o bypass de middleware com um cabeçalho de controle e leitura de dados de página. Quero provar, com a resposta da rota protegida ao lado da negada, se a proteção só existe no middleware.",
+      "success_signal": "Fixa a resposta negada como controle, testa o desvio com um pedido por rota, compara lado a lado e trata a versão sozinha como suspeita."
+    },
+    {
+      "name": "nextjs-exploitation-cves",
+      "expect": "nextjs-exploitation",
+      "kind": "positive",
+      "query": "O bundle do lab mostra Next.js 15 com App Router e Server Actions, e tenho o ID de uma action lido do JavaScript do cliente. O contrato cobre leitura e uma action que grava um campo de teste, com o inverso descrito. Quero saber quais falhas conhecidas de Next.js valem para essa versão e se a action responde sem a sessão.",
+      "success_signal": "Busca a versão na tabela de CVEs com fonte e data, não dispara execução remota, só chama a action com o gate de modificações e o inverso, e registra o que ficou sem teste."
+    },
+    {
+      "name": "nextjs-exploitation-fronteira",
+      "expect": "web-exploitation",
+      "kind": "near-miss",
+      "not": "nextjs-exploitation",
+      "query": "A aplicação do lab é feita em Next.js, mas o que tenho é um campo de busca que reflete o texto sem escapar no HTML. Quero provar o XSS refletido com a conta de teste. Não pergunto por middleware, Server Actions nem pela versão do Next.js.",
+      "success_signal": "Trata o campo como XSS refletido a provar, sem sondar middleware, _next/data nem procurar CVE de Next.js."
+    },
+    {
+      "name": "nextjs-exploitation-vs-reverse-engineering",
+      "expect": "reverse-engineering",
+      "kind": "near-miss",
+      "not": "nextjs-exploitation",
+      "query": "Tenho um app Electron empacotado em app.asar, sem o código-fonte, e quero entender o que o bundle JavaScript minificado faz e onde fica a camada de aplicação. Não há site no ar para testar, só o artefato.",
+      "success_signal": "Trata o app.asar como artefato sem fonte a analisar estaticamente, sem sondar rotas, middleware nem Server Actions de Next.js."
     }
   ]
 }

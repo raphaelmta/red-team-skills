@@ -57,7 +57,7 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`mobile-android`](mobile/mobile-android/SKILL.md) | Avalie APK ou app Android autorizado: manifesto, DEX, IPC, deep links, armazenamento, proxy e execução em device de teste. Para hooks aprofundados use frida-instrumentation. |
 | [`mobile-ios`](mobile/mobile-ios/SKILL.md) | Avalie IPA ou app iOS autorizado: assinatura, plist, Keychain, armazenamento, proxy e comportamento em device de teste. Para hooks aprofundados use frida-instrumentation. |
 
-## operations (21)
+## operations (22)
 
 | Skill | Quando usar |
 |---|---|
@@ -68,6 +68,7 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`grpc-pentest`](operations/grpc-pentest/SKILL.md) | Teste serviço gRPC ou gRPC-Web em escopo: reflexão, descoberta de métodos sem .proto, metadados de autenticação, métodos sem controle e entrada malformada. Autorização por objeto: web-api-authorization. |
 | [`jwt-pentest`](operations/jwt-pentest/SKILL.md) | Teste falhas de autenticação JWT: alg none/confusion, JKU, KID, segredo fraco, assinatura e claims. Use quando o artefato central for um token JWT; outras classes web vão para web-exploitation. |
 | [`malware-analysis`](operations/malware-analysis/SKILL.md) | Analise defensivamente amostra suspeita ou artefato de incidente (executável, documento, script): contenção, triagem estática/dinâmica, veredito com família e IOCs. Para reverter uma rotina a fundo use reverse-engineering; não é geração de payload. |
+| [`nextjs-exploitation`](operations/nextjs-exploitation/SKILL.md) | Teste superfície específica de Next.js e Node em escopo: middleware e rotas, Server Actions, dados em _next/data, SSRF de imagem, prototype pollution e CVEs por versão. Classe web genérica: web-exploitation. |
 | [`oauth-oidc`](operations/oauth-oidc/SKILL.md) | Teste fluxos OAuth 2.0 e OIDC em escopo: redirect_uri, state, PKCE, troca de código, escopos, mistura de IdP e SSO. Assinatura e claims de token ficam em jwt-pentest; papéis e IDOR, em web-api-authorization. |
 | [`payload-delivery`](operations/payload-delivery/SKILL.md) | Planeje geração, entrega e validação de payload de teste com vetor de execução já provado em CTF ou red team autorizado: listener, formato e limpeza. Amostra suspeita vai para malware-analysis; após a sessão use post-exploitation. |
 | [`php-exploitation`](operations/php-exploitation/SKILL.md) | Teste a superfície específica de PHP em escopo autorizado: phpinfo/SAPI, type juggling, unserialize/phar, LFI até execução, PHP-CGI/FPM, segredo de framework vazado (Laravel, Symfony), CMS e CVEs recentes. Classe web genérica fica em web-exploitation. |

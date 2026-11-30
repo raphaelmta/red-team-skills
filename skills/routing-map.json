@@ -263,6 +263,20 @@
    "skill": "aspnet-exploitation",
    "tier": "padrao",
    "phase": "exploracao"
+  },
+  {
+   "signal": "nextjs-build",
+   "observe": "A resposta HTML referencia scripts em /_next/static/, ou /_next/static/ responde com arquivos do build",
+   "skill": "nextjs-exploitation",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "nextjs-powered-by",
+   "observe": "O cabeçalho de resposta x-powered-by traz Next.js",
+   "skill": "nextjs-exploitation",
+   "tier": "padrao",
+   "phase": "exploracao"
   }
  ]
 }

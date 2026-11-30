@@ -27,6 +27,7 @@ onde está a camada de aplicação, o que ele faz ou o que mudou entre duas vers
 | Avaliar APK ou app Android: manifesto, componentes, assinatura, leitura do Java decompilado, armazenamento, proxy | `mobile-android` |
 | Avaliar IPA ou app iOS | `mobile-ios` |
 | Serviço gRPC acessível a testar, ou `.proto` já em mãos | `grpc-pentest` |
+| Site Next.js no ar a testar (middleware, `_next/data`, Server Actions) | `nextjs-exploitation` |
 | Falha de memória já identificada; a pergunta é mitigação, primitiva e gadget | `binary-exploitation` |
 | Lead que precisa virar achado com prova de alcançabilidade | `exploitability-validation` |
 
@@ -296,6 +297,7 @@ executando, ou quando não está claro qual artefato é o alvo.
 | APK ou IPA em que a pergunta virou avaliação do app | `mobile-android`, `mobile-ios` | Hash do pacote e o mapa de bibliotecas nativas e JNI |
 | Indícios de que o artefato é malicioso | `malware-analysis` | Registro de identidade e os indícios |
 | Nomes de serviço e método (ou `.proto`) recuperados do artefato e serviço em escopo a testar | `grpc-pentest` | Nomes recuperados e hash do artefato de onde saíram |
+| Bundle de Next.js lido e site em escopo a testar | `nextjs-exploitation` | Hash do bundle, rotas e IDs de action recuperados |
 | Perguntas respondidas, sem lead a seguir | `report-retest` | O registro da análise |
 
 ## Recursos
