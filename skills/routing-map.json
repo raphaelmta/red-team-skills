@@ -336,7 +336,7 @@
   },
   {
    "signal": "shell-em-conteiner",
-   "observe": "No shell já obtido, o arquivo /.dockerenv existe ou /proc/1/cgroup traz um caminho de runtime de contêiner (docker, containerd, crio, libpod ou kubepods)",
+   "observe": "No shell já obtido, existe /.dockerenv ou /run/.containerenv, ou /proc/1/cgroup traz um caminho de runtime de contêiner (docker, containerd, crio, libpod ou kubepods), ou a raiz do sistema de arquivos em /proc/self/mountinfo é do tipo overlay",
    "skill": "container-escape",
    "tier": "padrao",
    "phase": "pos-acesso"

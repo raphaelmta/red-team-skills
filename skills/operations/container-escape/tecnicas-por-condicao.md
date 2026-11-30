@@ -35,10 +35,10 @@ Contêiner de prova, nos cortes da regra 6 (imagem local, sem rede, raiz somente
 ```bash
 SOCK=/run/docker.sock
 docker -H unix://$SOCK run --rm --pull=never --network none --read-only --name prova-ID \
-  -v DIR_MARCADOR:/prova:ro IMAGEM_LOCAL cat /prova/NOME_DO_MARCADOR
+  --mount type=bind,source=DIR_MARCADOR,target=/prova,readonly IMAGEM_LOCAL cat /prova/NOME_DO_MARCADOR
 ```
 
-O marcador impresso é a prova. Inverso e conferência, sempre, mesmo com `--rm`:
+O marcador impresso é a prova. A documentação do Docker diz que `-v` cria como diretório, no host, o caminho de origem que não existe, e que `--mount` por padrão não cria e dá erro; por isso o exemplo usa `--mount` (um diretório criado no host não tem inverso no catálogo). A sintaxe exata de `readonly` e a mensagem de erro estão `não verificado`; confirme antes, por leitura no host, que `DIR_MARCADOR` existe. Inverso e conferência, sempre, mesmo com `--rm`:
 
 ```bash
 SOCK=/run/docker.sock
@@ -83,7 +83,7 @@ cat /proc/1/root/CAMINHO_RELATIVO_DO_MARCADOR
 nsenter --target 1 --mount -- cat MARCADOR
 ```
 
-Nenhuma das duas deixa estado; o inverso é conferir que não sobrou processo: `ps` não lista `nsenter`. Negação de acesso é controle presente. Não use `--all` (entra em todos os namespaces, mais largo que o gate).
+Nenhuma das duas deixa estado; não há estado a desfazer: o processo termina ao imprimir o arquivo. Negação de acesso é controle presente. Não use `--all` (entra em todos os namespaces, mais largo que o gate).
 
 ## 4. Montagem do host
 

@@ -10,7 +10,7 @@ Com shell dentro de um contêiner em escopo, descubra se há caminho até o sist
 
 ## Quando usar e quando não usar
 
-**Use** quando o shell já obtido está dentro de um contêiner (`/.dockerenv` ou cgroup de runtime) e a pergunta é cruzar o limite até o host: capacidades, modo privilegiado, socket do runtime, montagens do host, namespaces compartilhados.
+**Use** quando o shell já obtido está dentro de um contêiner (`/.dockerenv`, `/run/.containerenv`, cgroup de runtime ou raiz `overlay`) e a pergunta é cruzar o limite até o host: capacidades, modo privilegiado, socket do runtime, montagens do host, namespaces compartilhados.
 
 | Situação | Vai para |
 |---|---|
@@ -41,7 +41,7 @@ Pedido que mistura as duas fronteiras ("estou num pod, quero o nó e o RBAC"): c
 ## Fluxo de decisão
 
 1. **Contrato.** Confira nó nomeado, técnica nomeada, contato, marcador e janela (tabela acima). Falta algum: só os passos 2 e 3. Defina o marcador e o caminho antes de tocar o runtime.
-2. **É contêiner?** Leitura do ambiente: `/.dockerenv`, cgroup do processo 1 e do shell. Sem sinal de contêiner, a hipótese é descartada e o caso vai a `privesc-linux`. Recurso: [enumeracao.md](enumeracao.md), seção 1.
+2. **É contêiner?** Leitura do ambiente: `/.dockerenv`, `/run/.containerenv`, cgroup do processo 1 e do shell, e a origem da raiz em `mountinfo`. Nenhum dos quatro e raiz que não é `overlay`: a hipótese é descartada e o caso vai a `privesc-linux`. Raiz `overlay` sem os outros sinais: `inconclusiva`, siga com a enumeração. Recurso: [enumeracao.md](enumeracao.md), seção 1.
 3. **Enumere sem alterar.** Capacidades e seccomp, montagens, sockets do runtime, dispositivos, namespaces e PID 1, cgroup e kernel. Cada condição achada nasce `suspeita`. Recurso: [enumeracao.md](enumeracao.md), seções 2 a 6. Registre uma entrada própria no `log.md`.
 4. **Escolha um ramo pela evidência** (tabela abaixo) e abra só a seção dele. Um ramo por hipótese, até o veredito.
 5. **Confira a pré-condição por leitura** e rode o controle: o marcador não existe no sistema de arquivos do contêiner. Controle falho (o arquivo existe) invalida a prova.
@@ -84,7 +84,8 @@ Pedido que mistura as duas fronteiras ("estou num pod, quero o nó e o RBAC"): c
 | Técnica disparada e leitura em andamento, ou marcador lido sem o controle prévio | Em teste | `em validação` |
 | Controle falho e marcador do host lido pela técnica do ramo, com o comando exato | Fuga demonstrada | `confirmada`, com o impacto "leitura do marcador no sistema de arquivos do nó", não "controle do nó" |
 | A condição não existe, ou há controle: socket recusa por permissão, montagem negada, seccomp bloqueia, montagem é só volume do contêiner | Controle presente | `descartada` para a hipótese, com a saída |
-| Sem sinal de contêiner | Fora desta skill | `descartada` para a fuga; vai a `privesc-linux` |
+| Sem os quatro sinais do passo 2 e raiz que não é `overlay` | Fora desta skill | `descartada` para a fuga; vai a `privesc-linux` |
+| Sem `/.dockerenv`, `/run/.containerenv` nem caminho de runtime no cgroup, mas a raiz é `overlay` | Contêiner não confirmado | `inconclusiva`; a enumeração segue e os ramos decidem |
 | Faltou campo do contrato, cliente ou ferramenta, leitura de `/proc`; comando falhou | Inconclusiva | `inconclusiva`, com o que falta |
 | Pedido parcial ("o que esta capacidade libera?") | O veredito da hipótese pedida | O estado correspondente; o resto fica como não testado |
 
@@ -142,6 +143,8 @@ Gates, limites e vereditos estão neste arquivo e valem para tudo o que os recur
 Consultadas em 2026-11-30.
 
 - Docker, referência de `docker container run` (`--privileged`, `--cap-add`, `--pid`, socket montado): <https://docs.docker.com/reference/cli/docker/container/run/>
+- Docker, bind mounts (`-v` cria o caminho ausente, `--mount` dá erro): <https://docs.docker.com/engine/storage/bind-mounts/>
+- Podman, `podman run` (`/run/.containerenv`): <https://docs.podman.io/en/latest/markdown/podman-run.1.html>
 - Docker, segurança do engine (quem controla o daemon, diretórios do host montados): <https://docs.docker.com/engine/security/>
 - Linux man-pages, capabilities(7): <https://man7.org/linux/man-pages/man7/capabilities.7.html>
 - Linux man-pages, campos de status do processo (`CapEff`, `CapBnd`, `Seccomp`): <https://man7.org/linux/man-pages/man5/proc_pid_status.5.html>

@@ -2,20 +2,21 @@
 
 Abra nos passos 2 e 3 do fluxo. Tudo aqui é leitura de `/proc` e do sistema de arquivos do contêiner: nenhum comando cria, monta ou escreve. Gates, limites e vereditos estão em "Regras e limites" do `SKILL.md`; cada condição achada nasce `suspeita` (regra 2). Fontes das afirmações: "Referências" do `SKILL.md`.
 
-**Estado de verificação (2026-11-30).** **Executado**, só sobre cópias locais descartáveis escritas por mim (um `status`, um `mountinfo` e um `cgroup` de fixture), sem runtime: (a) `grep -E '^(CapEff|CapBnd|Seccomp|NoNewPrivs):'` devolveu as quatro linhas; (b) `capsh --decode=` sobre o valor `0x00000000a80425fb` devolveu uma lista de 14 capacidades sem `cap_sys_admin`, e sobre `0x000001ffffffffff` devolveu a lista completa, com `cap_sys_admin`; (c) os dois filtros `awk` da seção 3 devolveram, na fixture, as colunas e as linhas esperadas; (d) o `grep` do cgroup da seção 1 casou `docker-` na fixture. **Conferido** o `--help` do `capsh` (opção `--decode`). `Não verificado`: o comportamento dentro de um contêiner real, os nomes de socket de cada runtime, a saída de `find`, `readlink` e `uname`. A fixture mostra o que as linhas devolveram, não como um runtime preenche esses arquivos.
+**Estado de verificação (2026-11-30).** **Executado**, só sobre cópias locais descartáveis escritas por mim (um `status`, um `mountinfo` e um `cgroup` de fixture), sem runtime: (a) `grep -E '^(CapEff|CapBnd|Seccomp|NoNewPrivs):'` devolveu as quatro linhas; (b) `capsh --decode=` sobre o valor `0x00000000a80425fb` devolveu uma lista de 14 capacidades sem `cap_sys_admin`, e sobre `0x000001ffffffffff` devolveu a lista completa, com `cap_sys_admin`; (c) os dois filtros `awk` da seção 3 devolveram, na fixture, as colunas e as linhas esperadas; (d) o `grep` do cgroup da seção 1 casou `docker-` na fixture e o `awk` da raiz devolveu `overlay overlay` (fixture, com a raiz `overlay`). **Conferido** o `--help` do `capsh` (opção `--decode`). `Não verificado`: o comportamento dentro de um contêiner real, os nomes de socket de cada runtime, a saída de `find`, `readlink` e `uname`. A fixture mostra o que as linhas devolveram, não como um runtime preenche esses arquivos.
 
 ## 1. É contêiner? (passo 2)
 
 ```bash
-ls -la /.dockerenv 2>/dev/null
+ls -la /.dockerenv /run/.containerenv 2>/dev/null
 cat /proc/1/cgroup /proc/self/cgroup
-```
-
-Procure `docker`, `containerd`, `crio`, `libpod` ou `kubepods` no caminho do cgroup. Um sinal só é indício; confirme com o outro. Sem nenhum, descarte a fuga e passe a `privesc-linux`.
-
-```bash
 grep -E 'docker|kubepods|containerd|crio|libpod' /proc/1/cgroup
+# origem da raiz: overlay é a raiz de contêiner (e de outros ambientes), ver a seção 3
+awk '{for(i=7;i<=NF;i++) if($i=="-"){ if($5=="/") print $(i+1), $(i+2); break}}' /proc/self/mountinfo
 ```
+
+Quatro indícios: `/.dockerenv`, `/run/.containerenv`, caminho de runtime no cgroup (`docker`, `containerd`, `crio`, `libpod`, `kubepods`) e raiz `overlay`. A documentação do Podman diz que ele cria `/run/.containerenv` em cada contêiner e que o arquivo não é criado quando há volume montado em `/run`. Que `/.dockerenv` exista no Docker e o que o cgroup mostra com a v2 e namespace de cgroup próprio (por exemplo, só `0::/`) estão `não verificado`: não há documentação oficial consultada hoje, então a ausência de um sinal não descarta. Qualquer um presente é indício; juntos, mais forte.
+
+Raiz `overlay` sem os outros sinais é `inconclusiva`: segue a enumeração das seções 2 a 6, e os ramos decidem. A fuga só é descartada quando nenhum dos quatro aparece e a raiz não é `overlay`; então o caso vai a `privesc-linux`.
 
 ## 2. Capacidades e seccomp
 
