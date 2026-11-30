@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 import yaml
 
 HEADING = "## Escopo e limites estruturados"
+PLACEHOLDER = "PREENCHER"
 BLOCK_RE = re.compile(r"```yaml[ \t]*\n(.*?)\n```", re.S)
 
 
@@ -84,6 +85,10 @@ def load_scope(contract: Path):
     match = BLOCK_RE.search(section)
     if not match:
         return None
+    if PLACEHOLDER in match.group(1):
+        raise ValueError(
+            "bloco estruturado: preencha o bloco do modelo (troque cada PREENCHER por valor do contrato) antes de usá-lo"
+        )
     try:
         data = yaml.safe_load(match.group(1))
     except yaml.YAMLError as exc:

@@ -82,7 +82,7 @@ Segredo que ficou em mãos da equipe (hash de `krbtgt`, certificado emitido, cre
 Achado de `findings/*.json` pode trazer o bloco `review` (`verdict`, `severity`, `reasons`, `date`), escrito por revisor independente. Achado só do `log.md`, de skill usada isolada, não tem esse bloco.
 
 - A coluna `Revisão independente` da tabela de achados vale `sim` quando há bloco `review` e `não` quando não há.
-- `review.verdict` diferente de `confirmada`: o item não entra como achado; vai para a lista de hipóteses não confirmadas (Anexo A), com os `reasons` do revisor.
+- `review.verdict` diferente de `confirmada`: o item não entra como achado; vai por estado, com os `reasons` do revisor: `descartada` e `inconclusiva` ao Anexo A; `suspeita` e `em validação` não entram no relatório e voltam à skill técnica.
 - Com `review.severity`, ela é a severidade do relatório; sem o bloco, vale a do achado, pela regra do contrato.
 - O arquivo e o `log.md` do mesmo ID devem concordar no estado; se divergirem, declare a divergência e não promova o achado.
 

@@ -63,11 +63,11 @@ Para a segunda sessão do passo 7, passe o cookie de uma sessão por execução 
 
 ## Série de rodadas (passo 9)
 
-`ESPERADO` é o ganho de uma operação válida (no laboratório, 10 por resgate). A função reverte, lê, envia, lê e conta; o corte de 5 a 10 rodadas e o de tamanho 2 a 10 estão na função e no script. Reverte de novo ao fim.
+`ESPERADO` é o ganho de uma operação válida (no laboratório, 10 por resgate). A função reverte, lê, envia, lê, conta e espera a pausa entre rodadas (ajuste-a ao "Limite de taxa": cada rodada soma rajada, reverso e leituras); o corte de 5 a 10 rodadas e o de tamanho 2 a 10 estão na função e no script. Reverte de novo ao fim.
 
 ```bash
-rodadas() {   # uso: rodadas N ESPERADO [RODADAS]
-  local n=$1 esp=$2 r=${3:-5} acertos=0 a d g st i
+rodadas() {   # uso: rodadas N ESPERADO [RODADAS] [PAUSA_EM_SEGUNDOS]
+  local n=$1 esp=$2 r=${3:-5} pausa=${4:-2} acertos=0 a d g st i
   { [ "$n" -ge 2 ] && [ "$n" -le 10 ] && [ "$r" -ge 5 ] && [ "$r" -le 10 ]; } || { echo "N de 2 a 10 e rodadas de 5 a 10"; return 1; }
   for i in $(seq "$r"); do
     REVERTER; a=$(LER)
@@ -75,10 +75,11 @@ rodadas() {   # uso: rodadas N ESPERADO [RODADAS]
     d=$(LER); g=$((d-a)); st=$(awk '$1 ~ /^[0-9]+$/ {printf "%s ",$3}' "rodada_$i.txt")
     [ "$g" -gt "$esp" ] && acertos=$((acertos+1))
     echo "rodada $i antes=$a depois=$d ganho=$g esperado=$esp respostas=$st"
+    [ "$i" -lt "$r" ] && sleep "$pausa"
   done
   REVERTER; echo "reverso: estado=$(LER)"; echo "taxa_de_acerto=$acertos/$r"
 }
-rodadas 2 10 5      # começa em 2; só depois 5 e 10 se não houve ganho
+rodadas 2 10 5 2    # começa em 2; só depois 5 e 10 se não houve ganho; pausa de 2 s entre rodadas
 ```
 
 Guarde as linhas impressas e os `rodada_<i>.txt` no `log.md` do engajamento. Ganho acima do esperado numa rodada é o estado que prova a janela; as respostas sozinhas não provam.

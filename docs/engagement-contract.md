@@ -31,6 +31,18 @@ Forma numérica dos campos acima, lida por `tools/contract_scope.py` e pela conf
 
 ```yaml
 scope:
+  assets: ["PREENCHER"]
+  exclusions: []
+limits:
+  requests_per_second: PREENCHER
+  max_parallel_agents: PREENCHER
+  auth_attempts: {per_account: PREENCHER, window_minutes: PREENCHER}
+```
+
+Exemplo de bloco preenchido (só ilustração; não é lido por `tools/contract_scope.py`):
+
+```text
+scope:
   assets: ["172.16.12.67", "10.0.0.0/24", "app.exemplo.test", "*.exemplo.test"]
   exclusions: ["10.0.0.5"]
 limits:
@@ -39,7 +51,8 @@ limits:
   auth_attempts: {per_account: 3, window_minutes: 30}
 ```
 
-- O bloco é opcional.
+- Enquanto houver `PREENCHER` no bloco yaml, a leitura recusa o bloco com erro e o engajamento volta a `engagement-recon`; o modelo não vale como escopo.
+- Apagar o bloco inteiro também é permitido: o bloco é opcional.
 - Ele repete em forma numérica os campos "Ativos e contas em escopo", "Exclusões e terceiros", "Limite de taxa" e "Tentativas de autenticação". Em divergência entre o bloco e a tabela, vale o mais restrito.
 - Sem o bloco não há onda paralela: o trabalho segue em série, uma skill por vez.
 

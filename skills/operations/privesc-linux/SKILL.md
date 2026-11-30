@@ -93,7 +93,7 @@ Se `post-exploitation` vai precisar de root, entregue o vetor reproduzível, nã
 Prova mínima é a saída de `id` com `uid=0` ou `euid=0` produzida pelo vetor nomeado, ou a leitura de um arquivo só de root, com comando, saída e horário guardados. Listagem de ferramenta (linPEAS, `find -perm`) mostra candidato, não elevação.
 
 - O artefato mostra o vetor reproduzível (regra de sudo, binário e argumento, capability, arquivo gravável e quem o executa), não só o resultado final.
-- Falsos positivos típicos: SUID padrão da distribuição, regra de `sudo` com `NOPASSWD` limitada a argumentos fixos, arquivo gravável que root nunca executa, cron que não roda mais, versão de kernel com correção retroportada, `id` lido de uma sessão que já era root.
+- Falsos positivos típicos: SUID padrão da distribuição, regra de `sudo` cujo binário e argumentos fixos não permitem escape, arquivo gravável que root nunca executa, cron que não roda mais, versão de kernel com correção retroportada, `id` lido de uma sessão que já era root.
 - Shell SUID deixada no disco, conta com uid 0 ou linha em `sudoers` não são prova aceita em ambiente de cliente; sem a remoção registrada, o artefato é rejeitado.
 - Pré-condição conferida sem disparo é `inconclusiva` com o gate que faltou; exploit de kernel sem permissão explícita invalida a prova.
 - Pode reexecutar em leitura: `sudo -n -l`, listagem de SUID e capabilities, `stat` e `ls -l` do arquivo apontado, leitura de crontab e unit files. Não reexecuta o vetor, exploit, `su` nem login.

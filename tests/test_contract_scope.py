@@ -68,6 +68,18 @@ class ContractScopeTests(unittest.TestCase):
     def test_wildcard_does_not_match_apex(self):
         self.assertFalse(self.load(BLOCK).contains("exemplo.test"))
 
+    def test_untouched_template_is_not_a_usable_scope(self):
+        template = Path(__file__).resolve().parents[1] / "docs" / "engagement-contract.md"
+        with self.assertRaises(ValueError) as ctx:
+            contract_scope.load_scope(template)
+        self.assertIn("preencha o bloco", str(ctx.exception))
+
+    def test_placeholder_block_raises_clear_error(self):
+        text = BLOCK.replace('"172.16.12.67"', '"PREENCHER"')
+        self.path.write_text(text)
+        with self.assertRaisesRegex(ValueError, "preencha o bloco"):
+            contract_scope.load_scope(self.path)
+
     def test_split_budget(self):
         self.assertEqual(contract_scope.split_budget(10, 3), [4, 3, 3])
         self.assertEqual(contract_scope.split_budget(3, 5), [1, 1, 1])

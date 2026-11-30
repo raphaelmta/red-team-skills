@@ -26,6 +26,7 @@ Testa se o proxy ou balanceador da frente e a origem discordam sobre onde um ped
 | Entrada | Se faltar |
 |---|---|
 | `engagements/<id>/contract.md` com o host em "Ativos e contas em escopo", "Técnicas permitidas" citando desincronização ou request smuggling pelo nome, "Limite de taxa" e "Janela e fuso" | Pare: volte a `engagement-recon`. "Exploração" genérica não cobre esta técnica |
+| Conexão do front com a origem sabidamente não compartilhada, ou o risco de conexão compartilhada aceito pelo nome como item de "Técnicas permitidas" | Sem um dos dois nenhuma sonda sai: `suspeita` |
 | Evidência de proxy na frente (cabeçalhos `Via`, `X-Cache`, `Server` de CDN ou balanceador, ou resposta que muda com a rota) | Sem front distinto da origem não há dessincronização a testar: registre `descartada` |
 | Uma rota própria que responda de forma estável a `GET` e a `POST` (uma página inexistente que devolve 404 serve) | Escolha uma antes de qualquer sonda; sem ela o tempo não é comparável |
 | Contato de deconfliction e "Condições de parada" preenchidos | Registre a lacuna e fique só na detecção por tempo |
@@ -33,7 +34,7 @@ Testa se o proxy ou balanceador da frente e a origem discordam sobre onde um ped
 
 ## Fluxo de decisão
 
-1. **Gate de contrato.** Confira os campos da entrada e a nota sobre conexão compartilhada em "Regras e limites". Sem "Técnicas permitidas" nomeando a técnica, pare: nenhum byte de sonda sai. Cada sonda abaixo é um pedido que deixa a origem esperando mais corpo; isso já pode atingir quem compartilha a conexão do front com a origem.
+1. **Gate de contrato.** Confira os campos da entrada, inclusive a conexão compartilhada. Sem "Técnicas permitidas" nomeando a técnica, e sem conexão não compartilhada ou risco aceito pelo nome nesse mesmo campo, pare: nenhum byte de sonda sai. Cada sonda abaixo é um pedido que deixa a origem esperando mais corpo; isso já pode atingir quem compartilha a conexão do front com a origem.
 2. **Identificar o front.** Dois `GET` simples à rota própria; registre `Via`, `X-Cache`, `Server`, a versão HTTP negociada e se a conexão fica aberta. Comandos em [deteccao-por-tempo.md](deteccao-por-tempo.md).
 3. **Controle de tempo.** Três amostras de um `POST` normal em conexões novas, uma por vez. A mediana é a linha de base; sonda só vale contra ela. Controle lento ou instável: `inconclusiva`, pare.
 4. **Sonda CL.TE.** Uma por conexão nova, com o prazo de leitura do recurso, e fechando a conexão ao fim. Atraso claramente acima da linha de base é sinal.
@@ -52,7 +53,7 @@ Pedido parcial ("o front aceita `Transfer-Encoding` ofuscado?", "há H2 downgrad
 
 ## Regras e limites
 
-- **A sonda de tempo também deixa a origem esperando.** Se não se sabe que a conexão do front com a origem é não compartilhada, a sonda só sai quando "Técnicas permitidas" ou "Condições de parada" aceita esse risco pelo nome; senão o estado fica `suspeita` sem sonda.
+- **A sonda de tempo também deixa a origem esperando.** Se não se sabe que a conexão do front com a origem é não compartilhada, a sonda só sai quando um item de "Técnicas permitidas" aceita esse risco pelo nome; senão o estado fica `suspeita` sem sonda.
 - **Detecção antes de prova.** Nenhuma prova sai sem sonda de tempo reproduzida e controle estável, exceto `CL.0`, que não tem sonda de tempo e entra direto no passo 10 com o mesmo gate.
 - **Uma sonda por conexão nova, uma conexão por vez.** Sem paralelo, sem reaproveitar conexão depois de uma sonda, e sempre dentro do "Limite de taxa" e da "Janela e fuso". O teto é três amostras de controle, uma sonda por variante e uma repetição (passos 3 a 5).
 - **O prefixo deixado na origem é do testador ou não se envia.** O menor prefixo que completa o segundo pedido do próprio testador, nunca um que dependa de outro cliente. Se não se sabe se a conexão do front com a origem é compartilhada, trate-a como compartilhada: a prova do passo 10 exige então o item nominal.

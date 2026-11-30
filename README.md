@@ -40,7 +40,7 @@ O índice completo, com a descrição de cada skill, está em [`skills/README.md
 - Linux (conferido em Kali Rolling; funciona em outras distribuições).
 - [Claude Code](https://claude.com/claude-code) ou Codex CLI.
 - Python 3 com PyYAML, só para validar e instalar o catálogo.
-- As ferramentas que cada skill cita (nmap, ffuf, sqlmap, impacket, netexec, Ghidra, Frida, curl, jq, dig, grpcurl, kubectl, docker, aws, az, gcloud, wpscan, forge e anvil do Foundry, a suíte aircrack-ng, hcxtools, hashcat, hostapd, openocd, flashrom, mosquitto, tshark etc.). O repositório não instala nenhuma; cada skill diz o que usa e em que estado de verificação o comando está.
+- As ferramentas que cada skill cita (nmap, ffuf, sqlmap, impacket, netexec, Ghidra, Frida, curl, jq, dig, grpcurl, kubectl, docker, aws, az, gcloud, wpscan, forge e anvil do Foundry, a suíte aircrack-ng, hcxtools, hashcat, hostapd, wpa_supplicant, iw, openocd, flashrom, minicom, mosquitto, coap-client, tshark, cast do Foundry, wscat, websocat, openssl, nsenter, capsh, nc, git etc.). O repositório não instala nenhuma; cada skill diz o que usa e em que estado de verificação o comando está.
 
 ## Instalação
 

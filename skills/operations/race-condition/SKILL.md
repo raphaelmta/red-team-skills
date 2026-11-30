@@ -53,6 +53,7 @@ Pedido parcial ("esse cupom aceita dois resgates?") executa 1, 2, 4, 5 e 6 e inf
 - **Conta e item de teste, sempre.** O teste move saldo, cupom ou voto de teste. Corrida em pagamento, resgate ou estoque reais causa perda e não se faz; o que não cabe em item de teste fica `inconclusiva`.
 - **Menor experimento.** A rajada começa em 2 pedidos e só sobe a 5 e a 10 se a anterior não mostrou a janela. O teto é 10 pedidos por rajada. Como a rajada chega junta, o tamanho nunca passa do "Limite de taxa" em pedidos por segundo; se o limite for menor que 2, não há rajada.
 - **Rodadas.** De 5 a 10 por configuração, com reverso entre elas. Menos de 5 não dá taxa. Rodada com falha de reverso interrompe a série.
+- **Ritmo entre rodadas.** Fora a própria rajada, que é a exceção nomeada, o total de pedidos por segundo (rajada, reverso e leituras de cada rodada) respeita o "Limite de taxa": ponha entre as rodadas uma pausa que mantenha a média nesse limite.
 - **Sem repetição à força.** Resposta 429, 5xx, lentidão crescente ou sinal de instabilidade encerra a série; é condição de parada, não motivo para insistir.
 - **Estado sempre lido.** Conclusão sai do estado lido antes e depois, nunca da contagem de respostas de sucesso. Leia duas vezes, com intervalo curto, para descartar atraso de gravação.
 - **Item nominal e fora de terceiros.** A rajada vai só ao endpoint e ao item nominais. O que dispara e-mail, cobrança, fila externa ou webhook fica fora, mesmo que a janela exista.

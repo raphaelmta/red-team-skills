@@ -43,7 +43,7 @@ a ser usada no meio do trabalho sempre que outra skill parar por lacuna de contr
 ## Fluxo de decisão
 
 1. Crie `engagements/<id>/` na raiz do projeto em uso (em CTF, `<id>` é o nome da máquina). Copie `docs/engagement-contract.md` para `contract.md` e abra `log.md` com as quatro partes da seção "O que o log.md contém". O modelo em `docs/` não se preenche. Se a pasta já existe, continue nela.
-2. Preencha **todos** os campos de "Regras de abordagem" do `contract.md`, um por um (seção "Campos do contrato"). O que o operador não souber fica escrito como lacuna, com a consequência. Preencha também o bloco "Escopo e limites estruturados" (ativos, exclusões, taxa, agentes paralelos, tentativas por conta); sem ele não há onda paralela.
+2. Preencha **todos** os campos de "Regras de abordagem" do `contract.md`, um por um (seção "Campos do contrato"). O que o operador não souber fica escrito como lacuna, com a consequência. Preencha também o bloco "Escopo e limites estruturados" (ativos, exclusões, taxa, agentes, tentativas), trocando cada `PREENCHER`; com `PREENCHER` sobrando a leitura recusa o bloco.
 3. Confirme com o operador os campos que liberam ação de risco. Em lacuna no meio do engajamento, atualize só o campo em questão, date a mudança no `contract.md` e devolva à skill de origem.
 4. Confirme o caminho de rede até o alvo (seção "Caminho de rede") e registre interface, IP de origem e rota.
 5. Reconhecimento em camadas, do passivo ao ativo, dentro de "Limite de taxa" (seção "Reconhecimento"). Recurso: [reconhecimento.md](reconhecimento.md).

@@ -67,7 +67,7 @@ Comandos e modelos de mensagem de cada passo: [despacho-e-ondas.md](despacho-e-o
 
 **Modo sequencial.** Sem bloco estruturado: um executor por vez, cota de tentativas inteira do saldo, taxa do campo "Limite de taxa" do contrato. A conferência mecânica que termina em "escopo não conferido" (saída 2) é aceita só neste modo, e o escopo de cada achado é conferido à mão contra a tabela do contrato.
 
-**Sem subagentes.** Se a sessão não tem ferramenta de subagente, execute os passos em sequência na própria sessão, cada papel com as regras do seu agente, e marque todos os achados com "revisão independente: não" no `log.md` e na entrega a `report-retest`.
+**Sem subagentes.** Se a sessão não tem ferramenta de subagente, execute os passos em sequência na própria sessão, cada papel com as regras do seu agente, e a própria sessão escreve o bloco `review` de cada achado, e todos levam a marca "revisão independente: não" no `log.md` e na entrega a `report-retest`.
 
 **Parada.** Condição de parada do contrato (lockout, instabilidade, acesso a terceiro, horário) encerra as ondas em curso: nenhuma onda nova, itens abertos ficam `inconclusiva` com o motivo, alterações pendentes ficam listadas com o comando de remoção.
 
@@ -95,7 +95,7 @@ Um sinal do batedor é `suspeita` até um executor testá-lo; o plano não muda 
 
 - **Engajamento completo:** todo par do plano está `tentado`, `bloqueado (motivo)` ou "não testado, motivo"; todo achado aprovado tem bloco `review`; o `log.md` tem fragmentos, vereditos e saldo em dia; nenhuma alteração no alvo sem comando de remoção ou pendência com motivo.
 - **Pedido parcial:** os passos pedidos estão feitos e o resto está listado como "fora do pedido".
-- **Em qualquer caso:** nenhum executor passou da própria cota e nenhum achado foi a `report-retest` como confirmado sem veredito `confirmada` do revisor (ou com a marca "revisão independente: não").
+- **Em qualquer caso:** nenhum executor passou da própria cota e todo achado entregue a `report-retest` como confirmado tem `review.verdict` `confirmada`; no modo "Sem subagentes" o bloco é da própria sessão e a marca "revisão independente: não" acompanha o achado.
 - Pare antes disso numa condição de parada do contrato.
 
 ## Próxima skill
