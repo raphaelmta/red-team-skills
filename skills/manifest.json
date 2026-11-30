@@ -40,7 +40,9 @@
       "revision": "2026-11-27",
       "contract": "v2",
       "sha256": "a1f1b769548fbada424044c73e362191f26cb3b96c934b1dc2015b67b870c1c3",
-      "description_max": 260
+      "description_max": 260,
+      "emits_findings": false,
+      "routed_by": "artifact"
     },
     {
       "name": "code-understanding",
@@ -62,7 +64,9 @@
       "revision": "2026-11-27",
       "contract": "v2",
       "sha256": "8e79b241b8f930ce6d63f1fd37df5db769844d2cb5bfd2e5b4a6f17c382558a3",
-      "description_max": 260
+      "description_max": 260,
+      "emits_findings": false,
+      "routed_by": "artifact"
     },
     {
       "name": "connection-mapping",
@@ -72,7 +76,9 @@
       "revision": "2026-11-27",
       "contract": "v2",
       "sha256": "e83e4c245193e3b3b57d989c48865b56f4ebdbc6a033b09d685557c573c803fc",
-      "description_max": 260
+      "description_max": 260,
+      "emits_findings": false,
+      "routed_by": "artifact"
     },
     {
       "name": "crash-analysis",
@@ -91,10 +97,12 @@
       "group": "intelligence",
       "precedence": "CVE e patch especificos; se a pergunta for inventario de dependencias, usar sca-supply-chain.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "967a13d8e51c8a3625a2f20b22fbbd15c9764ed63a0cf9b0345bdd2499b2c60c",
-      "description_max": 260
+      "sha256": "2d1b9a8be9fe641e52e4203451f38591397fb7370136fe8b31e49e3fc4dba7ac",
+      "description_max": 260,
+      "emits_findings": true,
+      "routed_by": "artifact"
     },
     {
       "name": "cve-watch",
@@ -104,7 +112,9 @@
       "revision": "2026-11-27",
       "contract": "v2",
       "sha256": "7236310c76e61ed3fe1838b4ee2ef715cdeacd3f5279f45f768c6e4fab5c2ca7",
-      "description_max": 260
+      "description_max": 260,
+      "emits_findings": false,
+      "routed_by": "artifact"
     },
     {
       "name": "digital-footprint",
@@ -114,7 +124,9 @@
       "revision": "2026-11-27",
       "contract": "v2",
       "sha256": "52753c3c52350d06632e8a886a58e059025ed2daabb70a64f93dce1f46da8844",
-      "description_max": 260
+      "description_max": 260,
+      "emits_findings": false,
+      "routed_by": "artifact"
     },
     {
       "name": "engagement-recon",
@@ -124,7 +136,9 @@
       "revision": "2026-11-30",
       "contract": "v2",
       "sha256": "e7d6fb68d86cc294beb361ac082b4fa71ee45324383bb6ee39e9ce0994c4924e",
-      "description_max": 260
+      "description_max": 260,
+      "emits_findings": false,
+      "routed_by": "artifact"
     },
     {
       "name": "engagement-orchestrator",
@@ -145,7 +159,9 @@
       "revision": "2026-11-27",
       "contract": "v2",
       "sha256": "df05bc186f4c709680d90149618b9d63ac24a3621be62d6786ed65800bed04a8",
-      "description_max": 260
+      "description_max": 260,
+      "emits_findings": false,
+      "routed_by": "artifact"
     },
     {
       "name": "exploitability-validation",
@@ -203,7 +219,9 @@
       "revision": "2026-11-27",
       "contract": "v2",
       "sha256": "5fbe6806a40cad1445572a4c42b7b99f42fff846b98c6b872e588b1e47af4c3e",
-      "description_max": 260
+      "description_max": 260,
+      "emits_findings": false,
+      "routed_by": "artifact"
     },
     {
       "name": "investigation-intake",
@@ -213,7 +231,9 @@
       "revision": "2026-11-27",
       "contract": "v2",
       "sha256": "1b215ee91a2bcec062935156e2d55a032f94818e3065963736019d88b60ee2b3",
-      "description_max": 260
+      "description_max": 260,
+      "emits_findings": false,
+      "routed_by": "artifact"
     },
     {
       "name": "investigation-report",
@@ -223,7 +243,9 @@
       "revision": "2026-11-27",
       "contract": "v2",
       "sha256": "b67e8c02c28ce7bd2c9f71a22ecf861d32ff99be426e310eb937e1c1d934f8f7",
-      "description_max": 260
+      "description_max": 260,
+      "emits_findings": false,
+      "routed_by": "artifact"
     },
     {
       "name": "jwt-pentest",
@@ -281,7 +303,9 @@
       "revision": "2026-11-27",
       "contract": "v2",
       "sha256": "84ef09ce040d7732c3f76bf37ef386e517c295da302d09d08dbf6912012cd2ae",
-      "description_max": 260
+      "description_max": 260,
+      "emits_findings": false,
+      "routed_by": "artifact"
     },
     {
       "name": "payload-delivery",
@@ -303,7 +327,9 @@
       "revision": "2026-11-27",
       "contract": "v2",
       "sha256": "b3ea963ff18c58ffda30e6d64bc3a6f525644be7b44643d8442a0a76116b7d1b",
-      "description_max": 260
+      "description_max": 260,
+      "emits_findings": false,
+      "routed_by": "artifact"
     },
     {
       "name": "php-exploitation",
@@ -373,7 +399,9 @@
       "revision": "2026-11-30",
       "contract": "v2",
       "sha256": "1042ed1a8cf76cce3e376c2964bed94d4a7829ae80bc8b588ec92d0f80276c87",
-      "description_max": 260
+      "description_max": 260,
+      "emits_findings": false,
+      "routed_by": "artifact"
     },
     {
       "name": "report-retest",
@@ -383,7 +411,9 @@
       "revision": "2026-11-30",
       "contract": "v2",
       "sha256": "ba12bdba723f62b58b5802a01baae9e84836206cbf2e545646e14f6a5b1bbc57",
-      "description_max": 260
+      "description_max": 260,
+      "emits_findings": false,
+      "routed_by": "artifact"
     },
     {
       "name": "reverse-engineering",
@@ -402,10 +432,12 @@
       "group": "intelligence",
       "precedence": "Dependencias de um projeto; CVE unica no codigo-fonte vai para cve-patch-analysis.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "343d84557620c6c290ee12d2f7f808ef49bacce28f45d0c780f3a42dbfb0ad96",
-      "description_max": 260
+      "sha256": "9d489ec5ae7178d70c0f3410b85ab6b68a17ff6d0f5afab5941fb00cb9773e07",
+      "description_max": 260,
+      "emits_findings": true,
+      "routed_by": "artifact"
     },
     {
       "name": "static-analysis-triage",

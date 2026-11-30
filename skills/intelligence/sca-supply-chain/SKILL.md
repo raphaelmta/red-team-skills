@@ -143,6 +143,16 @@ do meio para baixo é consultiva.
 Pacote que sumiu da lista após a correção não prova remoção; advisory ausente por consulta indisponível é
 "não observado", não resolvido.
 
+## O que o revisor exige
+
+Esta skill prova presença e versão resolvida de um componente com advisory aplicável, e a alcançabilidade como triagem; nunca exploração.
+
+- **Prova mínima:** coordenada completa (ecossistema, nome, versão do lockfile ou resolvida) com o arquivo e a linha de origem; ID do advisory com a faixa afetada contendo essa versão, colado da consulta respondida; contagem de pacotes checados contra os sem coordenada; o rótulo de alcançabilidade com o arquivo e o símbolo que o sustentam.
+- **Prova mínima de `Block`:** advisory de malware na versão presente, ou o hook malicioso lido no arquivo do pacote, citado; nome parecido sozinho não basta.
+- **Falsos positivos típicos:** faixa do manifest avaliada em vez da versão resolvida; advisory de outro ecossistema ou de versão fora da faixa; pacote de distribuição já corrigido por backport; casamento por CPE ou nome parecido; manifest de `tests/` ou `fixtures/`; "zero vulnerabilidades" sem a contagem de checados, ou consulta que falhou lida como limpo.
+- **Fora do veredito:** `importado` ou `chamada provável` não provam alcance da falha com entrada do atacante; achado que afirme exploração fica `inconclusiva`.
+- **Reexecução de leitura:** reabrir o lockfile e o arquivo citados, repetir a consulta por coordenada (`osv-scanner`, `grype` ou a API do advisory) sobre o inventário existente e conferir a faixa. Não instalar nem executar nada do projeto.
+
 ## Procedimento
 
 ### Inventário
