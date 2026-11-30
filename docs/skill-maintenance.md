@@ -7,6 +7,7 @@
 | `skills/<grupo>/<slug>/SKILL.md` | Fonte única da skill. Recursos lidos sob demanda ficam na mesma pasta. | Você, Claude Code ou Codex |
 | `skills/manifest.json` | Grupo, precedência, limite de linhas, contrato, revisão e hash de cada skill; lista `install_dirs` | À mão para metadados; `stamp` grava hash e revisão |
 | `skills/README.md` | Índice por grupo | Gerado por `index`; não edite |
+| `skills/routing-map.json` | Mapa de sinais: sinal observado, fato a observar, skill, faixa de modelo e fase. O orquestrador consulta por `tools/routing_map.py` em vez de ler descrições; nomes de modelo só em `tiers` | À mão |
 | `skills/evals/routing-cases.json` | Casos de roteamento (positivo e quase colisão por skill) | À mão |
 | `.claude/skills/<slug>`, `.agents/skills/<slug>` | Symlinks para a pasta fonte. Claude Code lê o primeiro, Codex o segundo | Gerado por `sync`; não edite |
 
@@ -66,11 +67,11 @@ Tudo roda da raiz do projeto, com Python 3 e as dependências de `tools/requirem
 | `... validate --target` | Mostra o que falta para todas cumprirem contrato v2 |
 | `python3 tools/routing_eval.py --runner claude\|codex [--reps 3] [--only caso]` | Pergunta a cada CLI qual skill usaria em cada caso e grava o resultado em `routing-results/` |
 
-O que o `validate` reprova: skill fora de `skills/<grupo>/<slug>/SKILL.md`; frontmatter inválido ou `name` diferente do slug; descrição com slug partido por quebra de linha (`crash- analysis`); precedência genérica ou repetida; skill ausente de `docs/skill-routing.md`; skill sem caso positivo ou sem caso de quase colisão; referência a outra skill por nome de arquivo em vez de slug; link local quebrado (inclusive dentro de recursos); arquivo acima de `max_lines`; contrato sem as seções obrigatórias ou sem estado de verificação quando há comandos; as regras de tamanho, duplicação e passagem do contrato v2 (abaixo); nome listado em `.origin-terms`; conteúdo alterado sem `stamp`; índice desatualizado.
+O que o `validate` reprova: skill fora de `skills/<grupo>/<slug>/SKILL.md`; frontmatter inválido ou `name` diferente do slug; descrição com slug partido por quebra de linha (`crash- analysis`); precedência genérica ou repetida; skill ausente de `docs/skill-routing.md`; skill sem caso positivo ou sem caso de quase colisão; referência a outra skill por nome de arquivo em vez de slug; link local quebrado (inclusive dentro de recursos); arquivo acima de `max_lines`; contrato sem as seções obrigatórias ou sem estado de verificação quando há comandos; as regras de tamanho, duplicação e passagem do contrato v2 (abaixo); mapa de sinais com skill, faixa ou fase desconhecida ou par repetido; nome listado em `.origin-terms`; conteúdo alterado sem `stamp`; índice desatualizado.
 
 ## Ciclo de mudança
 
-1. Edite a fonte. Skill nova: crie `skills/<grupo>/<slug>/SKILL.md`, a entrada no manifesto (slug, grupo, precedência própria, `max_lines: 500`, `contract: "v2"`), a linha em `docs/skill-routing.md` e ao menos um caso positivo e um de quase colisão.
+1. Edite a fonte. Skill nova: crie `skills/<grupo>/<slug>/SKILL.md`, a entrada no manifesto (slug, grupo, precedência própria, `max_lines: 500`, `contract: "v2"`), a linha em `docs/skill-routing.md` e ao menos um caso positivo e um de quase colisão. Skill com `routed_by: signal` ganha ao menos dois sinais em `skills/routing-map.json` (`observe` diz o fato observável, não a conclusão); sem entrada no mapa o `validate` reprova. Conferência: `python3 tools/routing_map.py signals`.
 2. Mudou regra do validador ou do sync: escreva antes o teste que falha em `tests/`, depois implemente.
 3. `stamp <slug>`, `index` se mudou `name`, `description` ou grupo, e `sync` se a skill é nova, foi renomeada ou removida.
 4. Mudou `description`, precedência ou fronteira entre skills: rode `routing_eval.py` nos dois runners e compare com a última rodada em `routing-results/`. Caso que passa a falhar é regressão; corrija a descrição ou o caso, uma coisa por vez, e rode de novo com `--only`. Os casos são dados de avaliação, não autorização para executar técnicas.

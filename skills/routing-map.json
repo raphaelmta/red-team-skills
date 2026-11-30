@@ -1,0 +1,128 @@
+{
+ "schema_version": 1,
+ "tiers": {
+  "rapido": "haiku",
+  "padrao": "sonnet",
+  "forte": "opus"
+ },
+ "phases": [
+  "reconhecimento",
+  "exploracao",
+  "pos-acesso",
+  "analise"
+ ],
+ "entries": [
+  {
+   "signal": "sqli-erro-sql",
+   "observe": "Resposta com erro de banco de dados após aspas ou caractere especial no parâmetro",
+   "skill": "web-exploitation",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "parametro-reflete-na-resposta",
+   "observe": "Valor enviado em parâmetro aparece sem alteração no HTML ou no JSON da resposta",
+   "skill": "web-exploitation",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "parametro-com-url-ou-caminho",
+   "observe": "Parâmetro recebe URL, nome de arquivo ou caminho e o servidor devolve conteúdo dele",
+   "skill": "web-exploitation",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "upload-de-arquivo",
+   "observe": "Formulário ou endpoint aceita envio de arquivo e devolve o endereço dele",
+   "skill": "web-exploitation",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "cabecalho-x-powered-by-php",
+   "observe": "Cabeçalho X-Powered-By com PHP ou cookie PHPSESSID na resposta",
+   "skill": "php-exploitation",
+   "tier": "padrao",
+   "phase": "reconhecimento"
+  },
+  {
+   "signal": "extensao-php-na-url",
+   "observe": "Caminhos terminam em .php ou o servidor responde a /index.php",
+   "skill": "php-exploitation",
+   "tier": "padrao",
+   "phase": "reconhecimento"
+  },
+  {
+   "signal": "phpinfo-acessivel",
+   "observe": "Página phpinfo ou saída de diagnóstico do PHP responde sem autenticação",
+   "skill": "php-exploitation",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "identificador-na-url",
+   "observe": "Identificador numérico ou UUID de objeto em caminho ou parâmetro da API",
+   "skill": "web-api-authorization",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "varios-papeis-ou-tenants",
+   "observe": "Há duas ou mais contas de teste com papéis ou organizações diferentes",
+   "skill": "web-api-authorization",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "endpoint-sem-checagem-aparente",
+   "observe": "Resposta 200 para o mesmo objeto com sessão de outra conta ou sem sessão",
+   "skill": "web-api-authorization",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "jwt-na-resposta",
+   "observe": "Token com três segmentos base64url em cabeçalho, cookie ou corpo",
+   "skill": "jwt-pentest",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "cabecalho-authorization-bearer",
+   "observe": "Requisições autenticadas enviam Authorization: Bearer com valor iniciado em eyJ",
+   "skill": "jwt-pentest",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "porta-kerberos-ldap-aberta",
+   "observe": "Portas 88, 389 ou 445 respondem em host que anuncia domínio Windows",
+   "skill": "active-directory",
+   "tier": "forte",
+   "phase": "reconhecimento"
+  },
+  {
+   "signal": "credencial-de-dominio",
+   "observe": "Há conta de domínio válida dentro do escopo, com limite de tentativas definido",
+   "skill": "active-directory",
+   "tier": "forte",
+   "phase": "pos-acesso"
+  },
+  {
+   "signal": "produto-com-versao",
+   "observe": "Banner, cabeçalho ou página que informa produto e número de versão",
+   "skill": "cve-watch",
+   "tier": "rapido",
+   "phase": "reconhecimento"
+  },
+  {
+   "signal": "componente-desatualizado",
+   "observe": "Arquivo estático, rodapé ou resposta de erro que revela componente com versão antiga",
+   "skill": "cve-watch",
+   "tier": "rapido",
+   "phase": "analise"
+  }
+ ]
+}

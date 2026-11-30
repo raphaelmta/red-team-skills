@@ -347,7 +347,65 @@ class SkillFrameworkTests(unittest.TestCase):
         for value in ("signal", "artifact"):
             self.entries[0]["routed_by"] = value
             self.write_manifest()
-            self.assertNotIn("routed_by", self.issues())
+            self.assertNotIn("invalid routed_by", self.issues())
+
+    def test_non_bool_emits_findings_fails(self):
+        self.entries[0]["emits_findings"] = "yes"
+        self.write_manifest()
+        self.assertIn("one: invalid emits_findings: yes", self.issues())
+
+    def test_invalid_description_max_fails(self):
+        for value in (0, -5, "260", True):
+            self.entries[0]["description_max"] = value
+            self.write_manifest()
+            self.assertIn(f"one: invalid description_max: {value}", self.issues())
+
+    # --- routing map ----------------------------------------------------------
+
+    def write_map(self, entries, **extra):
+        data = {"schema_version": 1, "tiers": {"padrao": "sonnet"}, "phases": ["exploracao"], "entries": entries}
+        data.update(extra)
+        (self.source / "routing-map.json").write_text(json.dumps(data))
+
+    def map_entry(self, **fields):
+        entry = {"signal": "sinal-a", "observe": "Fato observado", "skill": "one", "tier": "padrao",
+                 "phase": "exploracao"}
+        entry.update(fields)
+        return entry
+
+    def test_map_with_unknown_skill_fails(self):
+        self.write_map([self.map_entry(skill="ghost")])
+        self.assertIn("routing-map: unknown skill: ghost", self.issues())
+
+    def test_map_with_unknown_tier_fails(self):
+        self.write_map([self.map_entry(tier="gigante")])
+        self.assertIn("routing-map: unknown tier: gigante", self.issues())
+
+    def test_map_with_unknown_phase_fails(self):
+        self.write_map([self.map_entry(phase="limbo")])
+        self.assertIn("routing-map: unknown phase: limbo", self.issues())
+
+    def test_map_with_repeated_pair_fails(self):
+        self.write_map([self.map_entry(), self.map_entry()])
+        self.assertIn("routing-map: duplicate entry: sinal-a/one", self.issues())
+
+    def test_signal_routed_skill_without_entry_fails(self):
+        self.entries[0]["routed_by"] = "signal"
+        self.write_manifest()
+        self.write_map([self.map_entry(skill="two")])
+        self.assertIn("one: routed_by signal without routing-map entry", self.issues())
+        self.write_map([self.map_entry(skill="one")])
+        self.assertNotIn("routing-map", self.issues())
+
+    def test_validate_passes_without_map_file(self):
+        self.assertNotIn("routing-map", self.issues())
+        self.entries[0]["routed_by"] = "signal"
+        self.write_manifest()
+        self.assertIn("one: routed_by signal without routing-map entry", self.issues())
+
+    def test_valid_map_passes(self):
+        self.write_map([self.map_entry()])
+        self.assertEqual(self.run_cli("validate").returncode, 0, self.issues())
 
     def test_target_lists_skill_without_new_fields(self):
         out = self.run_cli("validate", "--target").stdout

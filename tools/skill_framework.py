@@ -18,11 +18,14 @@ from urllib.parse import unquote
 
 import yaml
 
+import routing_map
+
 
 INDEX = "skills/README.md"
 GLOBAL_INSTALL_DIRS = (".claude/skills", ".agents/skills")
 ROUTING_DOC = "docs/skill-routing.md"
 EVALS = "skills/evals/routing-cases.json"
+ROUTING_MAP = "skills/routing-map.json"
 NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 LEGACY_REFERENCE = re.compile(r"`(?:[a-z0-9/-]*/)?([a-z0-9-]+-skill\.md)`")
@@ -338,6 +341,19 @@ def validate(
     for path in sorted((root / "skills").rglob("*-skill.md")):
         issues.append(f"legacy source file: {path.relative_to(root / 'skills').as_posix()}")
     issues += validate_evals(root, names)
+    map_path = root / ROUTING_MAP
+    if map_path.exists():
+        try:
+            routing_map_data = json.loads(map_path.read_text())
+        except ValueError as exc:
+            issues.append(f"routing-map: invalid JSON: {exc}")
+        else:
+            signal_routed = {e["name"] for e in valid_entries if e.get("routed_by") == "signal"}
+            issues += routing_map.validate_map(routing_map_data, names, signal_routed)
+    elif any(e.get("routed_by") == "signal" for e in valid_entries):
+        for e in valid_entries:
+            if e.get("routed_by") == "signal":
+                issues.append(f"{e['name']}: routed_by signal without routing-map entry")
     index_path = root / INDEX
     if check_index and not issues and index_path.exists() and index_path.read_text() != build_index(root, entries):
         issues.append(f"stale index: {INDEX} (run: skill_framework.py index)")
