@@ -333,7 +333,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "7cf36ea33d0594f88360af483501f3a47363ce6d85fd13d8006fa44a873dd666",
+      "sha256": "f3e317fce675ca1b9584ac49f982f10cbb2847904f05f023c7590a2e8a41385f",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "artifact"
@@ -345,7 +345,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "474b9b808dba609e2a4922fca1f9a0913f162bbdc30d9241fbac71d546b8b7b6",
+      "sha256": "8ee258557a23d0c6dd94e2f4511c5def7ebd2742ea8b2853bab2eb2204be69d8",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "artifact"
@@ -488,7 +488,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "e78ef2a35197163d3d67178d298ea1a7bfef3fdf414ad496509992ea12e8b13b",
+      "sha256": "dd131c9b1efe98c25a39f77232524a4214dd4918c936aa87e5fb5e9c8316499a",
       "description_max": 260,
       "routed_by": "artifact",
       "emits_findings": true
@@ -694,6 +694,17 @@
       "sha256": "078408cbba9c3b58bcaf4e73826ec62cc3db06fe77cc877c947090c03c7921b2",
       "emits_findings": true,
       "routed_by": "artifact"
+    },
+    {
+      "name": "iot-pentest",
+      "group": "operations",
+      "precedence": "Dispositivo fisico e seus protocolos; firmware extraido em reverse-engineering.",
+      "max_lines": 500,
+      "revision": "2026-11-30",
+      "contract": "v2",
+      "sha256": "64950f4f1c44456aca6eb8f747873605bfee25248bc0703f7d6dfdbeed38f568",
+      "emits_findings": true,
+      "routed_by": "signal"
     }
   ]
 }

@@ -23,6 +23,7 @@ links, armazenamento local, tráfego por proxy e execução em device ou emulado
 | RE de `lib/*.so`, código ofuscado ou empacotado | `reverse-engineering` |
 | A falha está no backend: autorização, IDOR, injeção ou token JWT | `web-api-authorization`, `web-exploitation`, `jwt-pentest` |
 | O artefato é IPA ou app iOS | `mobile-ios` |
+| O app só comanda um aparelho físico em escopo e a pergunta é o aparelho (UART, flash, MQTT, CoAP) | `iot-pentest` |
 | O APK é amostra suspeita a classificar | `malware-analysis` |
 | Biblioteca ou SDK embutido com versão conhecida e pergunta de CVE | `cve-watch` |
 | Só há um telefone ou e-mail de pessoa, sem app nem aparelho a analisar | `investigation-intake` |
@@ -200,6 +201,7 @@ listados como `desconhecido` (fora do pedido) e a restauração confirmada.
 - Backend em escopo revelado pelo tráfego ou pelo APK: `web-api-authorization` (autorização, IDOR; leva
   endpoints e o token da conta de teste), `jwt-pentest` (o token JWT), `web-exploitation` (injeção).
 - Lógica ou chave em `lib/*.so`, ofuscação: `reverse-engineering`, com o `.so` e seu hash.
+- Aparelho físico, broker MQTT ou servidor CoAP em escopo revelado pelo app: `iot-pentest`, com o endereço, os tópicos ou recursos e a conta de teste vistos.
 - SDK ou biblioteca com versão identificada: `cve-watch`, com produto e versão.
 - Credencial achada que apontaria para outro host ou serviço: `progression` registra e prioriza; a
   tentativa é de `post-exploitation`.

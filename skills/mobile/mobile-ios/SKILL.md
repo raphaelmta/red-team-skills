@@ -22,6 +22,7 @@ Keychain, armazenamento local, tráfego por proxy e comportamento em device de t
 | RE do Mach-O: decompilação, símbolos, mitigações, Swift | `reverse-engineering` |
 | A falha está no backend: autorização, IDOR, injeção ou token JWT | `web-api-authorization`, `web-exploitation`, `jwt-pentest` |
 | O artefato é APK ou app Android | `mobile-android` |
+| O app só comanda um aparelho físico em escopo e a pergunta é o aparelho (UART, flash, MQTT, CoAP) | `iot-pentest` |
 | O IPA é amostra suspeita a classificar | `malware-analysis` |
 | Framework ou SDK embutido com versão conhecida e pergunta de CVE | `cve-watch` |
 | Só há um telefone ou e-mail de pessoa, sem app nem aparelho a analisar | `investigation-intake` |
@@ -191,6 +192,7 @@ vetores como `desconhecido` (fora do pedido) e a restauração confirmada.
 - Backend em escopo revelado pelo tráfego ou pelo bundle: `web-api-authorization` (autorização, IDOR; leva
   endpoints e o token da conta de teste), `jwt-pentest` (o token JWT), `web-exploitation` (injeção).
 - Mach-O decifrado a analisar, Swift, mitigações: `reverse-engineering`, com o binário e seu hash.
+- Aparelho físico, broker MQTT ou servidor CoAP em escopo revelado pelo app: `iot-pentest`, com o endereço, os tópicos ou recursos e a conta de teste vistos.
 - Framework com versão identificada: `cve-watch`, com produto e versão.
 - Credencial achada que apontaria para outro host ou serviço: `progression` registra e prioriza; a
   tentativa é de `post-exploitation`.

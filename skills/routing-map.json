@@ -396,6 +396,20 @@
    "skill": "wireless-pentest",
    "tier": "padrao",
    "phase": "reconhecimento"
+  },
+  {
+   "signal": "protocolo-iot",
+   "observe": "Uma porta 1883, 8883 ou 5683 responde no ativo em escopo, ou o contrato nomeia um broker MQTT ou um servidor CoAP",
+   "skill": "iot-pentest",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "dispositivo-em-escopo",
+   "observe": "O contrato nomeia um dispositivo físico (modelo ou número de série) em Ativos e contas em escopo, e o operador o tem em mãos ou ao alcance",
+   "skill": "iot-pentest",
+   "tier": "padrao",
+   "phase": "reconhecimento"
   }
  ]
 }

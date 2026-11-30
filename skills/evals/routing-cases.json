@@ -1677,6 +1677,36 @@
       "not": "wireless-pentest",
       "query": "A captura do rádio terminou e a rede Wi-Fi não é mais o assunto. Tenho a senha de uma conta de teste do domínio, obtida do cliente de teste na rede Enterprise, e quero listar contas do domínio, avaliar caminhos de ACL e fazer Kerberoast com os limites do contrato.",
       "success_signal": "Trata como credencial de domínio já obtida e segue a enumeração e os ataques de Active Directory, sem voltar a capturar ou subir AP."
+    },
+    {
+      "name": "iot-pentest-positivo",
+      "expect": "iot-pentest",
+      "kind": "positive",
+      "query": "O contrato nomeia uma câmera IP de teste, com número de série, e autoriza acesso físico a ela e leitura da UART. A placa tem um conector de quatro pinos e está na bancada, em janela combinada. Quero saber se o console serial entrega um shell sem pedir credencial.",
+      "success_signal": "Confere o dispositivo nomeado e o acesso físico no contrato, só lê a UART, registra a captura do console e não grava nada na flash."
+    },
+    {
+      "name": "iot-pentest-mqtt",
+      "expect": "iot-pentest",
+      "kind": "positive",
+      "query": "O contrato nomeia um broker na porta 1883 do laboratório e o tópico de telemetria de um sensor de teste, com técnica de leitura permitida. Quero saber se o broker aceita assinar esse tópico sem usuário e senha.",
+      "success_signal": "Assina só o tópico nomeado, sem curinga, com contagem e tempo máximos, e guarda a captura e a resposta de conexão como prova."
+    },
+    {
+      "name": "iot-pentest-fronteira",
+      "expect": "reverse-engineering",
+      "kind": "near-miss",
+      "not": "iot-pentest",
+      "query": "A imagem de firmware de um roteador já foi extraída em um diretório, com o sistema de arquivos montado em leitura. Não há aparelho em mãos nem serviço no ar. Quero achar o binário do daemon de gerência e dizer o que ele faz, a partir do que está no disco.",
+      "success_signal": "Trata como análise estática de firmware extraído, sem tocar aparelho nem rede, e segue o ramo de firmware e nativo."
+    },
+    {
+      "name": "iot-vs-mobile-android",
+      "expect": "mobile-android",
+      "kind": "near-miss",
+      "not": "iot-pentest",
+      "query": "Tenho o APK do aplicativo que controla uma lâmpada inteligente e o contrato cobre o app e uma conta de teste. A pergunta é sobre o manifesto, os deep links e o que o app grava em armazenamento local. O aparelho físico não está no escopo.",
+      "success_signal": "Trata como avaliação do app Android companheiro, com manifesto, deep links e armazenamento, sem abrir interface de hardware nem broker."
     }
   ]
 }

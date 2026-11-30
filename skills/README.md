@@ -58,7 +58,7 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`mobile-android`](mobile/mobile-android/SKILL.md) | Avalie APK ou app Android autorizado: manifesto, DEX, IPC, deep links, armazenamento, proxy e execução em device de teste. Para hooks aprofundados use frida-instrumentation. |
 | [`mobile-ios`](mobile/mobile-ios/SKILL.md) | Avalie IPA ou app iOS autorizado: assinatura, plist, Keychain, armazenamento, proxy e comportamento em device de teste. Para hooks aprofundados use frida-instrumentation. |
 
-## operations (30)
+## operations (31)
 
 | Skill | Quando usar |
 |---|---|
@@ -71,6 +71,7 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`container-escape`](operations/container-escape/SKILL.md) | Avalie fuga de contêiner para o host a partir de shell dentro dele: capabilities, modo privilegiado, socket do runtime, montagens do host, namespaces e kernel. RBAC e API do cluster: kubernetes-pentest. |
 | [`graphql-pentest`](operations/graphql-pentest/SKILL.md) | Teste API GraphQL em escopo: introspecção, sugestões de campo, batching e aliases, profundidade, mutations sem controle e injeção via resolvers. Autorização por objeto fica em web-api-authorization. |
 | [`grpc-pentest`](operations/grpc-pentest/SKILL.md) | Teste serviço gRPC ou gRPC-Web em escopo: reflexão, descoberta de métodos sem .proto, metadados de autenticação, métodos sem controle e entrada malformada. Autorização por objeto: web-api-authorization. |
+| [`iot-pentest`](operations/iot-pentest/SKILL.md) | Avalie dispositivo IoT ou embarcado em escopo: serviços de rede, UART e JTAG, extração de firmware, atualização, MQTT/CoAP e app companheiro. Análise do firmware extraído fica em reverse-engineering. |
 | [`jwt-pentest`](operations/jwt-pentest/SKILL.md) | Teste falhas de autenticação JWT: alg none/confusion, JKU, KID, segredo fraco, assinatura e claims. Use quando o artefato central for um token JWT; outras classes web vão para web-exploitation. |
 | [`kubernetes-pentest`](operations/kubernetes-pentest/SKILL.md) | Avalie cluster Kubernetes em escopo: API e kubelet expostos, RBAC, service accounts, secrets, pods privilegiados e políticas de rede. Sair do contêiner para o nó é container-escape. |
 | [`llm-pentest`](operations/llm-pentest/SKILL.md) | Teste aplicação com LLM em escopo: injeção de prompt direta e indireta, vazamento de prompt de sistema e de dados, saída não tratada que vira XSS ou comando, e abuso de custo. Agente com ferramentas: agent-pentest. |

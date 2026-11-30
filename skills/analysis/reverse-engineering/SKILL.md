@@ -26,6 +26,7 @@ onde está a camada de aplicação, o que ele faz ou o que mudou entre duas vers
 | Observar um processo em execução com hooks | `frida-instrumentation` |
 | Avaliar APK ou app Android: manifesto, componentes, assinatura, leitura do Java decompilado, armazenamento, proxy | `mobile-android` |
 | Avaliar IPA ou app iOS | `mobile-ios` |
+| Aparelho físico em escopo (UART, JTAG, flash, MQTT, CoAP) e o firmware ainda não foi extraído | `iot-pentest` |
 | Serviço gRPC acessível a testar, ou `.proto` já em mãos | `grpc-pentest` |
 | Site Next.js no ar a testar (middleware, `_next/data`, Server Actions) | `nextjs-exploitation` |
 | Falha de memória já identificada; a pergunta é mitigação, primitiva e gadget | `binary-exploitation` |
@@ -177,7 +178,7 @@ Esta skill entrega leads estruturais (`suspeita`), nunca vulnerabilidade provada
 
 ### Registro de identidade
 
-Rode tudo com `export LC_ALL=C`: com locale traduzido, `readelf` e `objdump` traduzem rótulos e os `grep` deixam de casar. O modelo do registro e os comandos de identificação estão em [nativo-formato-e-build.md](nativo-formato-e-build.md).
+Modelo do registro e comandos de identificação, com o `LC_ALL=C` obrigatório: [nativo-formato-e-build.md](nativo-formato-e-build.md).
 
 ### Roteamento
 
@@ -195,12 +196,8 @@ Rode tudo com `export LC_ALL=C`: com locale traduzido, `readelf` e `objdump` tra
 | `.jsc` ou cache de `vm.Script` | Cache de código V8 (não é fonte) | JavaScript |
 | ZIP com `AndroidManifest.xml` e `classes*.dex` | APK | Android (parte nativa); o resto em `mobile-android` |
 | Imagem sem cabeçalho executável, entropia alta, vários sistemas de arquivos; assinatura `VZ` (imagem TE de UEFI, não é PE) | Firmware | Firmware |
-| `\0asm` | WebAssembly | `wasm2wat mod.wasm -o mod.wat`; o texto gerado não é o fonte |
-| `.pcap`, `.pcapng` | Captura gravada | `tshark -r arq -Y '<filtro>' -T fields -e <campo>` |
+| `\0asm`, `.pcap`, `.pcapng` | WebAssembly ou captura gravada | Comandos em [nativo-formato-e-build.md](nativo-formato-e-build.md), "Outros formatos reconhecidos" |
 | Unity IL2CPP (`global-metadata.dat`), modelos (GGUF, safetensors), Godot PCK, imagem ESP32, bytecode EVM | Fora do escopo | Identifique, registre o hash e pare |
-
-Os marcadores de Bun e Deno mudam entre versões do empacotador: sem marcador, procure as strings do
-runtime antes de classificar como nativo puro (`não verificado` contra versões atuais).
 
 ### Ramos por formato
 
@@ -298,6 +295,7 @@ executando, ou quando não está claro qual artefato é o alvo.
 | Indícios de que o artefato é malicioso | `malware-analysis` | Registro de identidade e os indícios |
 | Nomes de serviço e método (ou `.proto`) recuperados do artefato e serviço em escopo a testar | `grpc-pentest` | Nomes recuperados e hash do artefato de onde saíram |
 | Bundle de Next.js lido e site em escopo a testar | `nextjs-exploitation` | Hash do bundle, rotas e IDs de action recuperados |
+| Firmware analisado e a pergunta voltou ao aparelho físico ou ao broker | `iot-pentest` | Hash da imagem e o que a leitura estática mostrou |
 | Perguntas respondidas, sem lead a seguir | `report-retest` | O registro da análise |
 
 ## Recursos

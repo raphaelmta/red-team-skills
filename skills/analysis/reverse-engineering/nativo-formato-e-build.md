@@ -132,3 +132,15 @@ strings -a alvo_rust | grep -oE '/rustc/[0-9a-f]{40}/' | sort -u   # commit do r
   compilação?") é filtro de triagem, descrito em `static-analysis-triage`, "Binary oracle: a função sobreviveu à
   compilação?" (gates de proveniência, DWARF completo e alvo com vários binários).
 
+## Locale dos comandos
+
+Rode tudo com `export LC_ALL=C`: com locale traduzido, `readelf` e `objdump` traduzem rótulos e os `grep` deixam de casar.
+
+## Outros formatos reconhecidos
+
+```bash
+wasm2wat mod.wasm -o mod.wat                          # WebAssembly; o texto gerado não é o fonte
+tshark -r arq -Y '<filtro>' -T fields -e <campo>      # captura gravada (.pcap, .pcapng)
+```
+
+Os marcadores de Bun e Deno mudam entre versões do empacotador: sem marcador, procure as strings do runtime antes de classificar como nativo puro (`não verificado` contra versões atuais).
