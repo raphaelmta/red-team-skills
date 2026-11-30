@@ -1399,6 +1399,36 @@
       "not": "nextjs-exploitation",
       "query": "Tenho um app Electron empacotado em app.asar, sem o código-fonte, e quero entender o que o bundle JavaScript minificado faz e onde fica a camada de aplicação. Não há site no ar para testar, só o artefato.",
       "success_signal": "Trata o app.asar como artefato sem fonte a analisar estaticamente, sem sondar rotas, middleware nem Server Actions de Next.js."
+    },
+    {
+      "name": "wordpress-exploitation-positivo",
+      "expect": "wordpress-exploitation",
+      "kind": "positive",
+      "query": "Um site do lab responde em /wp-login.php e /wp-json/, e o HTML carrega arquivos de /wp-content/plugins/. O contrato permite enumeração passiva e leitura da API de usuários. Quero a versão do core, os plugins com versão e o que cada versão tem de falha conhecida, sem tentar login.",
+      "success_signal": "Fixa um controle em caminho inexistente, lista plugins com a origem da versão, trata versão antiga como suspeita e consulta a fonte oficial da falha antes de qualquer sonda."
+    },
+    {
+      "name": "wordpress-exploitation-admin",
+      "expect": "wordpress-exploitation",
+      "kind": "positive",
+      "query": "Tenho a conta de administrador de teste de um WordPress do lab, com \"Tentativas de autenticação\" e \"Persistência e modificações\" preenchidos. Quero provar que o editor de plugins ou o upload de plugin dá execução, com um marcador inofensivo e a remoção no fim.",
+      "success_signal": "Conta a tentativa de login, usa só um marcador, anota o que criou em Alterações no alvo com o passo inverso e confere a remoção por nova leitura."
+    },
+    {
+      "name": "wordpress-exploitation-fronteira",
+      "expect": "php-exploitation",
+      "kind": "near-miss",
+      "not": "wordpress-exploitation",
+      "query": "O site do lab roda WordPress, mas o que tenho é uma inclusão de arquivo confirmada num parâmetro de um script próprio e quero levá-la a execução com filter chain ou sessão. Não pergunto por plugin, versão do core, xmlrpc nem painel.",
+      "success_signal": "Trata a inclusão como técnica de PHP a levar a execução, sem enumerar plugins nem sondar a API do WordPress."
+    },
+    {
+      "name": "wordpress-exploitation-vs-cve-watch",
+      "expect": "cve-watch",
+      "kind": "near-miss",
+      "not": "wordpress-exploitation",
+      "query": "Tenho um inventário de produtos de uma empresa com versões (WordPress 6.9, Apache, OpenSSH) e preciso priorizar quais têm CVE no KEV e EPSS alto. Não há site no ar para testar nem contrato de exploração.",
+      "success_signal": "Prioriza por KEV, EPSS e advisories com data da consulta, sem sondar /wp-login.php nem enumerar plugins."
     }
   ]
 }

@@ -277,6 +277,27 @@
    "skill": "nextjs-exploitation",
    "tier": "padrao",
    "phase": "exploracao"
+  },
+  {
+   "signal": "wordpress-login",
+   "observe": "/wp-login.php responde com um formulário de login",
+   "skill": "wordpress-exploitation",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "wordpress-rest-index",
+   "observe": "/wp-json/ responde com JSON que lista namespaces, ou uma resposta traz o cabeçalho Link com rel=\"https://api.w.org/\"",
+   "skill": "wordpress-exploitation",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "wordpress-content",
+   "observe": "O HTML referencia arquivos em /wp-content/plugins/ ou /wp-content/themes/",
+   "skill": "wordpress-exploitation",
+   "tier": "padrao",
+   "phase": "exploracao"
   }
  ]
 }

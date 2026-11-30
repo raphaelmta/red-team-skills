@@ -111,7 +111,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "a88d3650a293cd9a22bc1e63c3e123e86e17b2ca0ce0275c39caea50c02c46f6",
+      "sha256": "8b2048edd1a42d9d40f93d562b99262fb96bf21af2c85f3d729372e0613a7d28",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -404,7 +404,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "75743d45eb4a1e298943dc9c856471e735d57107786807c5676c97167571d8e5",
+      "sha256": "df1b58e80b1cece2d744e36e0cbd995ccf911e93b80627e57f76ce1cbea921fb",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"
@@ -593,6 +593,17 @@
       "revision": "2026-11-30",
       "contract": "v2",
       "sha256": "335557c3021739f2dc84dd9f60884f6bd4c8e5618c3ca33b7fdfcceced0483b6",
+      "emits_findings": true,
+      "routed_by": "signal"
+    },
+    {
+      "name": "wordpress-exploitation",
+      "group": "operations",
+      "precedence": "WordPress como produto; PHP generico e outros CMS em php-exploitation.",
+      "max_lines": 500,
+      "revision": "2026-11-30",
+      "contract": "v2",
+      "sha256": "36b6fab15f4ad860dae615fa38a8bd60e8280011864731663d97e177bf168aff",
       "emits_findings": true,
       "routed_by": "signal"
     }
