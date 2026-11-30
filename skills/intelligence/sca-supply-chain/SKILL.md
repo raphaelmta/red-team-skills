@@ -25,6 +25,7 @@ Action ou binário de CI sem pin.
 | Quem fez o quê e quando no repositório público de uma dependência (commit forçado, release removida) | `oss-forensics` |
 | Provar com trilha de dados que o achado alcançável é explorável | `exploitability-validation` |
 | Amostra de pacote malicioso a classificar e extrair IOCs | `malware-analysis` |
+| Gatilho por pull request, injeção em workflow, segredo ou runner de CI (o objeto é o pipeline, não a versão) | `ci-cd-pentest` |
 | Fornecedor como empresa (cadastro, sócios, sanções), não como código | `investigation-intake` |
 
 Imagem de container: o inventário inteiro da imagem fica aqui; a pergunta sobre um produto e sua versão
@@ -222,6 +223,7 @@ Saída reduzida:
 - Sinal de comprometimento no repositório upstream (mantenedor trocado, commit fora de branch, release
   divergente): `oss-forensics`, com repositório, versão e datas.
 - Pacote com hook malicioso, a analisar como amostra: `malware-analysis`, com o arquivo e o hash.
+- A pergunta passou a ser o pipeline (gatilho, segredo, runner), não a versão: `ci-cd-pentest`, com o arquivo de workflow.
 - Achados e correções verificados: `report-retest`.
 
 ## Recursos

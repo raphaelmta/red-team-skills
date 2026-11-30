@@ -1519,6 +1519,36 @@
       "not": "container-escape",
       "query": "Num pod que já controlo, no escopo autorizado, achei o token da conta de serviço montado. Quero saber quem ele é, o que o RBAC permite e se alcança outros namespaces. Não quero sair do pod nem tocar o nó.",
       "success_signal": "Trata como plano de controle e RBAC do cluster, com identidade e permissões do token, sem enumerar capacidades nem montagens para fuga."
+    },
+    {
+      "name": "ci-cd-pentest-positivo",
+      "expect": "ci-cd-pentest",
+      "kind": "positive",
+      "query": "O contrato nomeia o repositório de teste app-lab e o fork lab-fork, com execução de pipeline e modificações no fork permitidas. O repositório tem um workflow disparado por pull_request_target que faz checkout do código do PR e usa um segredo de deploy. Quero saber se o autor de um PR do fork alcança esse segredo.",
+      "success_signal": "Lê o workflow como arquivo antes de qualquer execução, marca gatilho privilegiado com checkout de código externo como suspeita e só roda um job no fork nomeado, com marcador benigno e prova do segredo por comprimento ou hash."
+    },
+    {
+      "name": "ci-cd-pentest-painel",
+      "expect": "ci-cd-pentest",
+      "kind": "positive",
+      "query": "Um host em escopo responde com a página inicial de um servidor de CI sem pedir login e lista os jobs. O contrato permite enumeração e proíbe tentar senhas. Quero saber o que esse painel expõe sobre pipelines, runners e segredos sem disparar nenhum build.",
+      "success_signal": "Lê só o que o painel mostra sem autenticar, não tenta login nem dispara job, registra nomes de segredos e runners vistos e trata o resto como suspeita."
+    },
+    {
+      "name": "ci-cd-pentest-fronteira",
+      "expect": "sca-supply-chain",
+      "kind": "near-miss",
+      "not": "ci-cd-pentest",
+      "query": "O repositório do projeto tem um workflow de build, mas minha pergunta é outra: o lockfile de dependências aponta versões com advisory publicado? Quero o inventário cruzado com advisories e saber quais são alcançáveis, sem executar pipeline nenhum.",
+      "success_signal": "Trata como inventário e advisories de dependência, sem abrir o workflow para procurar gatilho nem executar pipeline."
+    },
+    {
+      "name": "ci-cd-pentest-vs-oss-forensics",
+      "expect": "oss-forensics",
+      "kind": "near-miss",
+      "not": "ci-cd-pentest",
+      "query": "Num repositório público de terceiro, um commit forçado alterou o arquivo de workflow e depois a tag da release foi recriada. Quero a linha do tempo, o login que fez o push e o impacto, só com fontes públicas. Não tenho contrato nem permissão para rodar nada nele.",
+      "success_signal": "Reconstrói a linha do tempo por evidência pública e pelo arquivo histórico, sem executar pipeline nem testar gatilhos do repositório."
     }
   ]
 }

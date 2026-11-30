@@ -57,13 +57,14 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`mobile-android`](mobile/mobile-android/SKILL.md) | Avalie APK ou app Android autorizado: manifesto, DEX, IPC, deep links, armazenamento, proxy e execução em device de teste. Para hooks aprofundados use frida-instrumentation. |
 | [`mobile-ios`](mobile/mobile-ios/SKILL.md) | Avalie IPA ou app iOS autorizado: assinatura, plist, Keychain, armazenamento, proxy e comportamento em device de teste. Para hooks aprofundados use frida-instrumentation. |
 
-## operations (26)
+## operations (27)
 
 | Skill | Quando usar |
 |---|---|
 | [`active-directory`](operations/active-directory/SKILL.md) | Use para pentest autorizado de domínio Windows: Kerberos, BloodHound, ACL, ADCS, trusts, DCSync e password spraying com contas/limites definidos. Para privilégio local use privesc-windows; para movimento lateral genérico use post-exploitation. |
 | [`aspnet-exploitation`](operations/aspnet-exploitation/SKILL.md) | Teste superfície específica de ASP.NET e IIS em escopo: ViewState e machineKey, trace e elmah, nomes curtos, deserialização .NET e CVEs por versão. Classe web genérica fica em web-exploitation. |
 | [`cache-poisoning`](operations/cache-poisoning/SKILL.md) | Teste envenenamento e engano de cache web em escopo: chaves de cache, cabeçalhos não chaveados, cache deception e parâmetros ocultos, sempre com cache buster próprio. Dessincronização HTTP é request-smuggling. |
+| [`ci-cd-pentest`](operations/ci-cd-pentest/SKILL.md) | Avalie pipeline de CI/CD em escopo: gatilhos por pull request, injeção em workflow, segredos e tokens, runners compartilhados e envenenamento de artefato ou cache. Dependência vulnerável é sca-supply-chain. |
 | [`cloud-pentest`](operations/cloud-pentest/SKILL.md) | Avalie conta AWS, Azure ou GCP em escopo com credencial de teste: identidade e políticas, caminhos de elevação, storage público, metadata e segredos. Cluster é kubernetes-pentest; pipeline é ci-cd-pentest. |
 | [`container-escape`](operations/container-escape/SKILL.md) | Avalie fuga de contêiner para o host a partir de shell dentro dele: capabilities, modo privilegiado, socket do runtime, montagens do host, namespaces e kernel. RBAC e API do cluster: kubernetes-pentest. |
 | [`graphql-pentest`](operations/graphql-pentest/SKILL.md) | Teste API GraphQL em escopo: introspecção, sugestões de campo, batching e aliases, profundidade, mutations sem controle e injeção via resolvers. Autorização por objeto fica em web-api-authorization. |

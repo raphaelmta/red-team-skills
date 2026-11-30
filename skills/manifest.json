@@ -366,9 +366,9 @@
       "group": "intelligence",
       "precedence": "Atividade suspeita em repositorio publico com linha do tempo e atribuicao; dependencia vulneravel em sca-supply-chain e patch de CVE em cve-patch-analysis.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "84ef09ce040d7732c3f76bf37ef386e517c295da302d09d08dbf6912012cd2ae",
+      "sha256": "7997df41eb948dfdabbf3d5c8de96f24fcc0695972bd18d53b62bf31c1d41dc1",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -500,7 +500,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "9d489ec5ae7178d70c0f3410b85ab6b68a17ff6d0f5afab5941fb00cb9773e07",
+      "sha256": "db1d8989d2d10742594f787d83a2ca9d0460c1f97d21fbd5d34bebe414e7974f",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "artifact"
@@ -614,7 +614,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "0433cd923a9edc46dea461703d416d223dfa843e57eb73b8460824f0332989d2",
+      "sha256": "f810e29e616afa2476d674586bf7259a414166cca6d336f1b3e292140815fa96",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -625,7 +625,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "b52d919fd451120467a09051be19dcc970113afc98ad916653ccf14c4e795cbc",
+      "sha256": "8f3d78fc6096e4cff300c7634f4c3200328db4b3f32e7b2e586da5b43f2fcb33",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -639,6 +639,17 @@
       "sha256": "f6c5f49bdfd0f5adcb55690d78f688551f84aa882d52da447e196fa1475e17ef",
       "emits_findings": true,
       "routed_by": "artifact"
+    },
+    {
+      "name": "ci-cd-pentest",
+      "group": "operations",
+      "precedence": "Pipeline e seus segredos; dependencias em sca-supply-chain; historico suspeito em oss-forensics.",
+      "max_lines": 500,
+      "revision": "2026-11-30",
+      "contract": "v2",
+      "sha256": "67a5c0d4bbbe5a0bb02a0221f85b7529bb6e4977f3e967651bf0a84c285708cd",
+      "emits_findings": true,
+      "routed_by": "signal"
     }
   ]
 }

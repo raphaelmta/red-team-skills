@@ -23,6 +23,7 @@ mantenedor novo, issue ou PR apagado, afirmação de relatório de terceiro a co
 | Quais dependências do projeto estão afetadas e o que atualizar | `sca-supply-chain` |
 | Ler o commit que corrigiu uma CVE ou reproduzir a versão vulnerável | `cve-patch-analysis` |
 | Classificar o script ou binário malicioso recuperado | `malware-analysis` |
+| Gatilho, segredo ou runner do pipeline de repositório em escopo de teste, com contrato | `ci-cd-pentest` |
 | Entender o que o código recuperado faz, sem executar | `code-understanding` |
 | O alvo é uma pessoa ou empresa (quem é o dono da conta, onde trabalha) | `investigation-intake` |
 | Repositório privado ou dado que exige login de terceiro | Fora desta skill: só fontes públicas |
@@ -200,6 +201,7 @@ nem atribuição: fora do pedido".
   hash, sem executar.
 - O incidente introduziu ou escondeu uma vulnerabilidade: `cve-patch-analysis`, com repositório e SHA.
 - Código recuperado a entender: `code-understanding`.
+- O repositório está em escopo de teste e a pergunta é o pipeline dele (gatilho, segredo, runner): `ci-cd-pentest`, com o contrato.
 - Pedido de identificar a pessoa por trás de um login: pare; só com caso aberto em `investigation-intake`.
 - Relatório forense que entra num relatório de engajamento: `report-retest`.
 

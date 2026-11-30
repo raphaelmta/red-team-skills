@@ -340,6 +340,20 @@
    "skill": "container-escape",
    "tier": "padrao",
    "phase": "pos-acesso"
+  },
+  {
+   "signal": "arquivos-de-pipeline",
+   "observe": "No checkout do repositório em escopo existe um arquivo de workflow (diretório .github/workflows com extensão yml ou yaml), um .gitlab-ci.yml ou um Jenkinsfile",
+   "skill": "ci-cd-pentest",
+   "tier": "forte",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "servidor-de-ci",
+   "observe": "Um host em escopo responde, na raiz ou em /login, com a página de um servidor de CI (título da página ou cabeçalho de resposta que cita Jenkins ou GitLab), ainda que peça login",
+   "skill": "ci-cd-pentest",
+   "tier": "forte",
+   "phase": "exploracao"
   }
  ]
 }
