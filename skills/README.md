@@ -58,7 +58,7 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`mobile-android`](mobile/mobile-android/SKILL.md) | Avalie APK ou app Android autorizado: manifesto, DEX, IPC, deep links, armazenamento, proxy e execução em device de teste. Para hooks aprofundados use frida-instrumentation. |
 | [`mobile-ios`](mobile/mobile-ios/SKILL.md) | Avalie IPA ou app iOS autorizado: assinatura, plist, Keychain, armazenamento, proxy e comportamento em device de teste. Para hooks aprofundados use frida-instrumentation. |
 
-## operations (29)
+## operations (30)
 
 | Skill | Quando usar |
 |---|---|
@@ -90,4 +90,5 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`web-api-authorization`](operations/web-api-authorization/SKILL.md) | Teste autorização horizontal/vertical, IDOR/BOLA, papéis, tenants, sessão e lógica de negócio em web/API com contas e objetos de teste. Para injeção use web-exploitation; para assinatura JWT use jwt-pentest. |
 | [`web-exploitation`](operations/web-exploitation/SKILL.md) | Teste classes web como SQLi, XSS, LFI, SSRF, command injection, SSTI, deserialization e upload em escopo autorizado. Passo específico de PHP vai para php-exploitation; autorização para web-api-authorization; JWT para jwt-pentest. |
 | [`websocket-pentest`](operations/websocket-pentest/SKILL.md) | Teste WebSocket em escopo: handshake e Origin (CSWSH), autenticação por mensagem, autorização por canal e injeção em mensagens. Classe de injeção já identificada segue em web-exploitation. |
+| [`wireless-pentest`](operations/wireless-pentest/SKILL.md) | Avalie rede Wi-Fi em escopo com adaptador em modo monitor: inventário, captura de handshake e PMKID, WPA2/WPA3, Enterprise com AP de teste e segmentação. Deauth só com item nominal no contrato. |
 | [`wordpress-exploitation`](operations/wordpress-exploitation/SKILL.md) | Teste WordPress em escopo: versão do core, plugins e temas com CVE, xmlrpc, REST de usuários, upload e editor após acesso de administrador de teste. Técnica de PHP sem ângulo WordPress: php-exploitation. |

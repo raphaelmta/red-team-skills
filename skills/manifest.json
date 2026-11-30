@@ -15,7 +15,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "d55baba12350cbb73f2e05b2bf2309ef6c8a467b07109da5626b233075b3d0ec",
+      "sha256": "464c3ece9c8054a07044ca681d3fdcd081a4a183d92be8c32721e7d2a492beec",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"
@@ -135,7 +135,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "065d3f60c2f14b061c786fde4a85991687a4d2e3679b77791dfd46c9e4fd8db9",
+      "sha256": "76e99923330fc5417366a48047313e9a18af5883c48d6650c32c16170daae219",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -681,6 +681,17 @@
       "revision": "2026-11-30",
       "contract": "v2",
       "sha256": "c579fc6f04d89ff14fd8dce1c0290e4898463f9df44695efc6f0d85586da96d5",
+      "emits_findings": true,
+      "routed_by": "artifact"
+    },
+    {
+      "name": "wireless-pentest",
+      "group": "operations",
+      "precedence": "Camada de radio Wi-Fi; depois do acesso a rede segue engagement-recon.",
+      "max_lines": 500,
+      "revision": "2026-11-30",
+      "contract": "v2",
+      "sha256": "078408cbba9c3b58bcaf4e73826ec62cc3db06fe77cc877c947090c03c7921b2",
       "emits_findings": true,
       "routed_by": "artifact"
     }

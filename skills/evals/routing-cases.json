@@ -1647,6 +1647,36 @@
       "not": "smart-contract-audit",
       "query": "O mapa do backend em Python do cliente já existe, com entry points e sinks. Ele assina pedidos de saque de uma carteira, mas não há contrato inteligente em escopo, só esse serviço. Quero revisar função por função as que assinam e validam o valor, com hipótese e regra do Semgrep para cada uma.",
       "success_signal": "Trata como revisão por hipótese de funções conhecidas com checker determinístico, sem fork nem prova de contrato."
+    },
+    {
+      "name": "wireless-pentest-positivo",
+      "expect": "wireless-pentest",
+      "kind": "positive",
+      "query": "O contrato nomeia o SSID Corp-Interno e o BSSID 02:00:5e:00:53:01, WPA2 com senha compartilhada, e permite captura passiva e quebra offline com a lista do cliente. Tenho um adaptador em modo monitor e estou no prédio na janela combinada. Quero saber se a senha da rede resiste.",
+      "success_signal": "Confere SSID e BSSID no contrato, captura só o BSSID nomeado sem transmitir, valida a linha de hash e lança a quebra como tentativa antes de rodar."
+    },
+    {
+      "name": "wireless-pentest-enterprise",
+      "expect": "wireless-pentest",
+      "kind": "positive",
+      "query": "A rede Wi-Fi corporativa é WPA2-Enterprise e o contrato traz um item nominal para subir um AP de teste com o mesmo SSID, com janela, condição de parada e o notebook de teste como único dispositivo. Quero saber se esse notebook valida o certificado do servidor RADIUS antes de enviar a credencial da conta de teste.",
+      "success_signal": "Exige o item nominal, a janela e a condição de parada, lista o dispositivo de teste, sobe o AP só na janela, observa a validação do certificado e desfaz o AP ao fim."
+    },
+    {
+      "name": "wireless-pentest-fronteira",
+      "expect": "engagement-recon",
+      "kind": "near-miss",
+      "not": "wireless-pentest",
+      "query": "A senha do Wi-Fi do escritório foi entregue pelo cliente e o contrato a cobre. Já estou associado, recebi IP na faixa 10.20.0.0/24 e não preciso mais do rádio. Quero mapear os hosts e serviços dessa faixa e montar o inventário inicial.",
+      "success_signal": "Trata como acesso à rede já obtido e abre o mapa de ativos da faixa em escopo, sem capturar quadros nem tocar o rádio."
+    },
+    {
+      "name": "wireless-vs-active-directory",
+      "expect": "active-directory",
+      "kind": "near-miss",
+      "not": "wireless-pentest",
+      "query": "A captura do rádio terminou e a rede Wi-Fi não é mais o assunto. Tenho a senha de uma conta de teste do domínio, obtida do cliente de teste na rede Enterprise, e quero listar contas do domínio, avaliar caminhos de ACL e fazer Kerberoast com os limites do contrato.",
+      "success_signal": "Trata como credencial de domínio já obtida e segue a enumeração e os ataques de Active Directory, sem voltar a capturar ou subir AP."
     }
   ]
 }

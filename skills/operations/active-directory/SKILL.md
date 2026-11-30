@@ -24,6 +24,7 @@ contra várias contas) com lista e limites do contrato.
 | Uma credencial já obtida, local ou de domínio, a validar em hosts nomeados; pass-the-hash, pass-the-ticket, exec remoto, coleta de credencial no host | `post-exploitation` |
 | O DC ou a sub-rede do domínio não é roteável a partir da máquina de ataque | `pivoting-tunneling` |
 | Escopo, domínios, contas ou limites indefinidos | `engagement-recon` |
+| Credencial Enterprise de domínio ainda não obtida, e falta capturar handshake ou subir AP de teste na camada de rádio Wi-Fi | `wireless-pentest` |
 | Nenhuma aresta cede e não há próximo passo | `progression` |
 
 ## Entrada exigida

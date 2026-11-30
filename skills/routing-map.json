@@ -389,6 +389,13 @@
    "skill": "smart-contract-audit",
    "tier": "forte",
    "phase": "analise"
+  },
+  {
+   "signal": "ssid-em-escopo",
+   "observe": "O contrato nomeia um SSID e o BSSID de uma rede Wi-Fi em escopo, e há adaptador sem fio que aceita modo monitor ao alcance do operador",
+   "skill": "wireless-pentest",
+   "tier": "padrao",
+   "phase": "reconhecimento"
   }
  ]
 }
