@@ -344,9 +344,9 @@
       "group": "coordination",
       "precedence": "Evidencias prontas ou reteste; nao substitui validacao tecnica de hipotese aberta.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "fead649f2e2146c767fb7e61f6ab8afcaff5c679e5f308d24e4ea3e0b531800f",
+      "sha256": "ba12bdba723f62b58b5802a01baae9e84836206cbf2e545646e14f6a5b1bbc57",
       "description_max": 260
     },
     {

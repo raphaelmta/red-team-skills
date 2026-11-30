@@ -40,9 +40,9 @@ Descreva as fases efetivamente executadas: planejamento, reconhecimento, modelag
 
 <Em linguagem não técnica: objetivo, caminho de ataque demonstrado, impacto observado, limites e ações mais urgentes. Não extrapole uma prova de laboratório para o ambiente de produção.>
 
-| ID | Achado confirmado | Ativo | Impacto demonstrado | CVSS 4.0 / severidade |
-|---|---|---|---|---|
-| <V01> | <título> | <ativo> | <efeito observado> | <score, vetor e faixa> |
+| ID | Achado confirmado | Ativo | Impacto demonstrado | CVSS 4.0 / severidade | Revisão independente |
+|---|---|---|---|---|---|
+| <V01> | <título> | <ativo> | <efeito observado> | <score, vetor e faixa> | <sim se houve revisão independente; não caso contrário> |
 
 ### 5.1. Principais forças e fragilidades
 

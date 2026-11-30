@@ -29,7 +29,7 @@ não produz evidência nova nem desfaz alteração de outra skill.
 | Entrada | Se faltar |
 |---|---|
 | `engagements/<id>/contract.md` com escopo, janela, limites e o campo "Relatório e reteste" (destino, prazo, regra de severidade) | Pare e peça; se o operador confirmar que o dado não existe, o relatório o declara como limitação |
-| `engagements/<id>/log.md` com registro por hipótese (estado, comandos ou pedidos, saídas, artefatos), inventário, tentativas e tabela de alterações | Volte à skill técnica: afirmação sem evidência não entra |
+| `engagements/<id>/log.md` com registro por hipótese (estado, comandos ou pedidos, saídas, artefatos), inventário, tentativas e tabela de alterações; no fluxo orquestrado, também `engagements/<id>/findings/*.json` (formato de `docs/finding.schema.json`) | Volte à skill técnica: afirmação sem evidência não entra |
 | Tabela de alterações fechada: cada linha removida e conferida, ou pendência com motivo | Devolva à skill que criou o item; esta skill não executa remoção |
 | `docs/report-template.md` | Pare e peça ao operador |
 | No reteste: janela de reteste do contrato em vigor, caminho de rede até o alvo, o achado original com a condição de prova, e conta, ativo e versão comparáveis | Fora da janela ou sem rota: não toque o alvo. Sem ambiente comparável: classifique `inconclusivo` e explique a diferença |
@@ -40,7 +40,7 @@ não produz evidência nova nem desfaz alteração de outra skill.
 2. Confira a entrada. Hipótese em `suspeita` ou `em validação` não entra: volta à origem ou fica fora, declarada.
 3. Confira a tabela de alterações do `log.md`, linha a linha. Item aberto sem pendência justificada devolve o trabalho à skill criadora antes de continuar.
 4. Separe as hipóteses por estado e destine cada uma à seção do modelo (tabela "Do log.md ao modelo").
-5. Para cada achado `confirmada`: redija a subseção, calcule a severidade pela regra do contrato e escreva o critério de reteste (seção "Cada achado").
+5. Para cada achado `confirmada`: redija a subseção, calcule a severidade pela regra do contrato e escreva o critério de reteste (seção "Cada achado"). Em achado de `findings/*.json`, aplique antes a seção "Achado revisado".
 6. Escreva a narrativa e o sumário a partir **deste** log, na ordem dos horários registrados (seção "Narrativa e sumário").
 7. Redija segredos, dados pessoais e tokens em todo o texto e nos artefatos anexados.
 8. Preencha escopo, metodologia, limitações e conclusão; liste as pendências de alteração na conclusão.
@@ -76,6 +76,15 @@ Segredo que ficou em mãos da equipe (hash de `krbtgt`, certificado emitido, cre
 | `inconclusiva` | Anexo de cobertura, com a lacuna e o próximo teste necessário; nunca na tabela de vulnerabilidades |
 | `suspeita`, `em validação` | Não entra. Volta à skill de origem, ou é rebaixada a `inconclusiva` pela skill de origem com a lacuna escrita |
 | Entrada sem artefato, ou com erro de ferramenta como única evidência | Trate como `inconclusiva` e avise a skill de origem |
+
+### Achado revisado
+
+Achado de `findings/*.json` pode trazer o bloco `review` (`verdict`, `severity`, `reasons`, `date`), escrito por revisor independente. Achado só do `log.md`, de skill usada isolada, não tem esse bloco.
+
+- A coluna `Revisão independente` da tabela de achados vale `sim` quando há bloco `review` e `não` quando não há.
+- `review.verdict` diferente de `confirmada`: o item não entra como achado; vai para a lista de hipóteses não confirmadas (Anexo A), com os `reasons` do revisor.
+- Com `review.severity`, ela é a severidade do relatório; sem o bloco, vale a do achado, pela regra do contrato.
+- O arquivo e o `log.md` do mesmo ID devem concordar no estado; se divergirem, declare a divergência e não promova o achado.
 
 ### Vereditos do reteste
 
