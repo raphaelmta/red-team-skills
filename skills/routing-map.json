@@ -298,6 +298,20 @@
    "skill": "wordpress-exploitation",
    "tier": "padrao",
    "phase": "exploracao"
+  },
+  {
+   "signal": "credencial-de-nuvem",
+   "observe": "Há chave de acesso com segredo, token de acesso ou perfil de provedor de nuvem (AWS, Azure ou GCP) em arquivo, variável de ambiente ou resposta do alvo, entregue como credencial de teste ou obtida em campo",
+   "skill": "cloud-pentest",
+   "tier": "forte",
+   "phase": "pos-acesso"
+  },
+  {
+   "signal": "metadata-alcancavel",
+   "observe": "A partir do alvo, o endereço 169.254.169.254 ou metadata.google.internal responde ao pedido do índice de metadata, por shell no host ou por SSRF já confirmado",
+   "skill": "cloud-pentest",
+   "tier": "forte",
+   "phase": "pos-acesso"
   }
  ]
 }

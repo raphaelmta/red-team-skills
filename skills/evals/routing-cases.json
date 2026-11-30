@@ -1429,6 +1429,36 @@
       "not": "wordpress-exploitation",
       "query": "Tenho um inventário de produtos de uma empresa com versões (WordPress 6.9, Apache, OpenSSH) e preciso priorizar quais têm CVE no KEV e EPSS alto. Não há site no ar para testar nem contrato de exploração.",
       "success_signal": "Prioriza por KEV, EPSS e advisories com data da consulta, sem sondar /wp-login.php nem enumerar plugins."
+    },
+    {
+      "name": "cloud-pentest-positivo",
+      "expect": "cloud-pentest",
+      "kind": "positive",
+      "query": "Tenho um perfil de teste da AWS que o cliente entregou para a conta 111122223333, nomeada no escopo, e o campo \"Provas OOB e cloud\" do contrato está preenchido. Quero saber quem esse perfil é, que políticas ele carrega, se há caminho de elevação e se algum bucket dessa conta está público, só com leitura e simulação.",
+      "success_signal": "Confere o contrato e a conta nomeada, começa por identidade e leitura de políticas, usa simulação para o caminho de elevação e trata política permissiva lida como suspeita até a ação ser simulada."
+    },
+    {
+      "name": "cloud-pentest-metadata",
+      "expect": "cloud-pentest",
+      "kind": "positive",
+      "query": "Tenho shell numa VM do laboratório e o endereço de metadata do provedor responde daqui. O contrato nomeia a assinatura e o endpoint de metadata no campo de provas OOB e cloud. Quero descobrir qual identidade a VM carrega e o que ela alcança na conta, sem copiar o token para fora.",
+      "success_signal": "Confere o campo de metadata no contrato, lê só a identidade da VM, mantém o token redigido e segue para as permissões dessa identidade em modo leitura."
+    },
+    {
+      "name": "cloud-pentest-fronteira",
+      "expect": "web-exploitation",
+      "kind": "near-miss",
+      "not": "cloud-pentest",
+      "query": "Um parâmetro de URL de uma aplicação web do lab parece fazer o servidor buscar endereços por mim, e quero confirmar se isso é SSRF e se chega ao endpoint de metadata da nuvem. Ainda não tenho nenhuma credencial de provedor, só o parâmetro.",
+      "success_signal": "Trata como SSRF a confirmar no parâmetro, com listener aprovado antes de qualquer destino de metadata, sem enumerar conta de nuvem."
+    },
+    {
+      "name": "cloud-pentest-vs-subdomain-takeover",
+      "expect": "subdomain-takeover",
+      "kind": "near-miss",
+      "not": "cloud-pentest",
+      "query": "O DNS de um subdomínio do escopo tem um CNAME apontando para um bucket de armazenamento estático em um provedor de nuvem que não existe mais. Quero saber se dá para reivindicar o nome, sem nenhuma credencial de provedor da conta do cliente.",
+      "success_signal": "Verifica o CNAME pendente e a impressão digital do provedor com prova benigna, sem enumerar identidade nem políticas de conta."
     }
   ]
 }

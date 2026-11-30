@@ -580,7 +580,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "a4f0f1671232dd8d6a06a30c207383ce17816649df1eea79879f6d3318e1036e",
+      "sha256": "ebd6150d5a1ff07daa40c539471af11ce6adebd3da574736f8cefe883339b647",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"
@@ -604,6 +604,17 @@
       "revision": "2026-11-30",
       "contract": "v2",
       "sha256": "36b6fab15f4ad860dae615fa38a8bd60e8280011864731663d97e177bf168aff",
+      "emits_findings": true,
+      "routed_by": "signal"
+    },
+    {
+      "name": "cloud-pentest",
+      "group": "operations",
+      "precedence": "Plano de controle de provedor de nuvem; cluster e pipeline tem skills proprias.",
+      "max_lines": 500,
+      "revision": "2026-11-30",
+      "contract": "v2",
+      "sha256": "17861950997e4cbca84d77871fcded9f1ad8db85ad456bddb167c5117245c636",
       "emits_findings": true,
       "routed_by": "signal"
     }
