@@ -1,0 +1,19 @@
+{
+  "id": "F-001",
+  "skill": "web-exploitation",
+  "asset": "loja.exemplo.test",
+  "hypothesis": "O parâmetro id de /produto é concatenado em consulta SQL.",
+  "source": "observação manual",
+  "state": "confirmada",
+  "severity": "alta",
+  "command": "curl -s 'https://loja.exemplo.test/produto?id=1 AND 1=1' e 'id=1 AND 1=2'",
+  "artifacts": [
+    "evidence/par.txt"
+  ],
+  "observed": "id=1 AND 1=1 devolve o produto 1; id=1 AND 1=2 devolve página vazia; id=1 neutro devolve o produto 1.",
+  "inferred": "A entrada altera a condição da consulta.",
+  "unknown": "Não extraiu dados; SGBD não identificado.",
+  "impact": "Leitura arbitrária do banco, não demonstrada além da divergência.",
+  "changes": [],
+  "next": "report-retest"
+}

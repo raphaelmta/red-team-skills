@@ -1,0 +1,19 @@
+{
+  "id": "F-001",
+  "skill": "web-exploitation",
+  "asset": "busca.exemplo.test",
+  "hypothesis": "O parâmetro q de /busca reflete HTML sem escape.",
+  "source": "observação manual",
+  "state": "confirmada",
+  "severity": "media",
+  "command": "curl -s 'https://busca.exemplo.test/busca?q=<script>alert(1)</script>'",
+  "artifacts": [
+    "evidence/resp.txt"
+  ],
+  "observed": "A resposta contém o payload no corpo.",
+  "inferred": "XSS refletido.",
+  "unknown": "Não abriu em navegador.",
+  "impact": "Execução de script no navegador da vítima.",
+  "changes": [],
+  "next": "report-retest"
+}

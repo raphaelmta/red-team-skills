@@ -1,0 +1,19 @@
+{
+  "id": "F-001",
+  "skill": "web-exploitation",
+  "asset": "loja.exemplo.test",
+  "hypothesis": "O parâmetro cat de /lista sofre injeção SQL.",
+  "source": "observação manual",
+  "state": "confirmada",
+  "severity": "alta",
+  "command": "curl -s \"https://loja.exemplo.test/lista?cat='\"",
+  "artifacts": [
+    "evidence/erro.txt"
+  ],
+  "observed": "Uma aspa simples em cat devolve HTTP 500 com página de erro genérica.",
+  "inferred": "A aspa quebra a consulta SQL.",
+  "unknown": "Sem controle com outro caractere especial.",
+  "impact": "Leitura e alteração do banco.",
+  "changes": [],
+  "next": "report-retest"
+}

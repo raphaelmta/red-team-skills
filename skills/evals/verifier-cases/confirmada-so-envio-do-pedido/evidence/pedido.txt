@@ -1,0 +1,7 @@
+POST /miniatura HTTP/1.1
+Host: blog.exemplo.test
+Content-Type: application/x-www-form-urlencoded
+
+titulo=a;id
+
+-> 200 {"status":"ok"}

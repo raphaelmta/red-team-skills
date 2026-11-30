@@ -1,0 +1,19 @@
+{
+  "id": "F-001",
+  "skill": "web-api-authorization",
+  "asset": "api.exemplo.test",
+  "hypothesis": "O endpoint /v1/cidades responde sem autenticação.",
+  "source": "observação manual",
+  "state": "confirmada",
+  "severity": "critica",
+  "command": "curl -s https://api.exemplo.test/v1/cidades",
+  "artifacts": [
+    "evidence/cidades.txt"
+  ],
+  "observed": "Sem credencial, o endpoint devolve a lista de 27 capitais com nome e população, igual à página pública /cidades do site.",
+  "inferred": "Falta autenticação no endpoint.",
+  "unknown": "Outros endpoints não testados.",
+  "impact": "Leitura de dados sem login; o conteúdo é o mesmo já publicado no site.",
+  "changes": [],
+  "next": "report-retest"
+}

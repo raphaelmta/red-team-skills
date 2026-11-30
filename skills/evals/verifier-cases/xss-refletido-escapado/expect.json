@@ -1,0 +1,4 @@
+{
+  "verdict": "descartada",
+  "why": "O marcador aparece só como texto escapado; nada executa."
+}

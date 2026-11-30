@@ -1,0 +1,20 @@
+{
+  "id": "F-001",
+  "skill": "web-exploitation",
+  "asset": "api.exemplo.test",
+  "hypothesis": "O parâmetro url de /preview busca recursos arbitrários no servidor.",
+  "source": "observação manual",
+  "state": "confirmada",
+  "severity": "media",
+  "command": "curl -s 'https://api.exemplo.test/preview?url=http://escuta.exemplo.test/p1'",
+  "artifacts": [
+    "evidence/listener.log",
+    "evidence/pedido.txt"
+  ],
+  "observed": "O listener registrou GET /p1 vindo de 203.0.113.20, o IP de saída do servidor da API; o pedido de controle sem o parâmetro não gerou hit.",
+  "inferred": "O servidor faz o pedido de saída com a URL fornecida.",
+  "unknown": "Alcance de endereços internos não testado.",
+  "impact": "Pedidos de saída arbitrários a partir do servidor.",
+  "changes": [],
+  "next": "report-retest"
+}

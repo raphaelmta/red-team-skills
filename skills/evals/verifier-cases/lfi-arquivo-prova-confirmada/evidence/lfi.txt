@@ -1,0 +1,4 @@
+GET /baixar?arquivo=relatorio.pdf -> 200 application/pdf
+GET /baixar?arquivo=inexistente.txt -> 404
+GET /baixar?arquivo=../../../../etc/hostname -> 200 text/plain
+docs-web-01

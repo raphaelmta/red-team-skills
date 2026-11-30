@@ -1,0 +1,5 @@
+GET /lista?cat=%27 HTTP/1.1
+-> 500 Internal Server Error
+<h1>Erro</h1><p>Algo deu errado. Código: E-0001</p>
+
+(sem outros pedidos registrados)

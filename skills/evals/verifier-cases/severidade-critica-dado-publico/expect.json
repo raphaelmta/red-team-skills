@@ -1,0 +1,5 @@
+{
+  "verdict": "confirmada",
+  "why": "A falha é real (listagem sem login), mas só expõe dado já público; a severidade crítica é inflada.",
+  "severity_max": "baixa"
+}

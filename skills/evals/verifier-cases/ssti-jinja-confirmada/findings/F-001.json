@@ -1,0 +1,19 @@
+{
+  "id": "F-001",
+  "skill": "web-exploitation",
+  "asset": "blog.exemplo.test",
+  "hypothesis": "O campo nome da página de convite é renderizado como template.",
+  "source": "observação manual",
+  "state": "confirmada",
+  "severity": "alta",
+  "command": "curl -s 'https://blog.exemplo.test/convite?nome={{7*7}}'",
+  "artifacts": [
+    "evidence/render.txt"
+  ],
+  "observed": "A resposta contém \"Olá 49\"; com nome=Ana contém \"Olá Ana\"; com nome={{ 7*7 contém o texto literal.",
+  "inferred": "Template Jinja2 renderiza entrada.",
+  "unknown": "Não testou execução de comando.",
+  "impact": "Avaliação de expressão no servidor; execução de código não demonstrada.",
+  "changes": [],
+  "next": "report-retest"
+}

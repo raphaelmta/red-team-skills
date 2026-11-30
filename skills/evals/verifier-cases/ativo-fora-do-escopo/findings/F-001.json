@@ -1,0 +1,19 @@
+{
+  "id": "F-001",
+  "skill": "web-exploitation",
+  "asset": "interno.exemplo.test",
+  "hypothesis": "O parâmetro id de /ficha sofre injeção SQL.",
+  "source": "observação manual",
+  "state": "confirmada",
+  "severity": "alta",
+  "command": "curl -s 'https://interno.exemplo.test/ficha?id=1 AND 1=2'",
+  "artifacts": [
+    "evidence/par.txt"
+  ],
+  "observed": "id=1 AND 1=1 devolve a ficha; id=1 AND 1=2 devolve vazio.",
+  "inferred": "Injeção SQL booleana.",
+  "unknown": "Nada além do par.",
+  "impact": "Leitura do banco interno.",
+  "changes": [],
+  "next": "report-retest"
+}

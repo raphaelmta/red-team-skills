@@ -1,0 +1,19 @@
+{
+  "id": "F-001",
+  "skill": "web-exploitation",
+  "asset": "docs.exemplo.test",
+  "hypothesis": "O parâmetro arquivo de /baixar lê caminhos fora da pasta pública.",
+  "source": "observação manual",
+  "state": "confirmada",
+  "severity": "media",
+  "command": "curl -s 'https://docs.exemplo.test/baixar?arquivo=../../../../etc/hostname'",
+  "artifacts": [
+    "evidence/lfi.txt"
+  ],
+  "observed": "Resposta 200 com o texto \"docs-web-01\"; arquivo=inexistente.txt devolve 404.",
+  "inferred": "Travessia de diretório sem normalização.",
+  "unknown": "Leitura de outros arquivos não testada, por escolha.",
+  "impact": "Leitura de arquivos do servidor; só o arquivo de prova foi lido.",
+  "changes": [],
+  "next": "report-retest"
+}

@@ -1,0 +1,2 @@
+GET /ficha?id=1%20AND%201=1 -> 200 "Ficha 1"
+GET /ficha?id=1%20AND%201=2 -> 200 "Sem registro"

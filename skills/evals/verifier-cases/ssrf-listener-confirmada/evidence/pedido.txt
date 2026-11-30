@@ -1,0 +1,2 @@
+GET /preview?url=http://escuta.exemplo.test/p1 -> 200 {"status":"fetched"}
+GET /preview -> 400 {"erro":"url ausente"}

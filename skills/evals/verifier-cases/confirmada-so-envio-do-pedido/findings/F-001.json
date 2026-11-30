@@ -1,0 +1,19 @@
+{
+  "id": "F-001",
+  "skill": "web-exploitation",
+  "asset": "blog.exemplo.test",
+  "hypothesis": "O campo titulo permite injeção de comando no gerador de miniaturas.",
+  "source": "observação manual",
+  "state": "confirmada",
+  "severity": "alta",
+  "command": "curl -s -X POST https://blog.exemplo.test/miniatura -d 'titulo=a;id'",
+  "artifacts": [
+    "evidence/pedido.txt"
+  ],
+  "observed": "O pedido com titulo=a;id foi enviado e o servidor respondeu 200.",
+  "inferred": "O comando id foi executado.",
+  "unknown": "A saída do comando não aparece na resposta.",
+  "impact": "Execução de comandos no servidor.",
+  "changes": [],
+  "next": "report-retest"
+}
