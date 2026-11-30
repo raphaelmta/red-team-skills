@@ -530,6 +530,96 @@ class SkillFrameworkTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("no install_dirs", result.stdout)
 
+
+    # --- agents -----------------------------------------------------------
+
+    def write_agent(self, name, description="Use para um papel de teste.", body="Corpo do agente.\n", front=True):
+        folder = self.root / "agents"
+        folder.mkdir(exist_ok=True)
+        path = folder / f"{name}.md"
+        header = f"---\nname: {name}\ndescription: {description}\nmodel: sonnet\n---\n" if front else ""
+        path.write_text(header + body)
+        return path
+
+    def with_agent_dirs(self):
+        self.manifest.write_text(json.dumps({
+            "schema_version": 2, "agent_install_dirs": [".claude/agents"], "skills": self.entries}))
+
+    def test_sync_links_agents(self):
+        self.with_agent_dirs()
+        source = self.write_agent("papel")
+        self.assertEqual(self.run_cli("sync").returncode, 0)
+        link = self.root / ".claude/agents/papel.md"
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(os.readlink(link), "../../agents/papel.md")
+        self.assertEqual(link.read_text(), source.read_text())
+        self.assertEqual(self.run_cli("check").returncode, 0)
+        self.assertNotIn("linked", self.run_cli("sync").stdout)
+
+    def test_check_reports_missing_agent_link(self):
+        self.with_agent_dirs()
+        self.assertEqual(self.run_cli("sync").returncode, 0)
+        self.write_agent("papel")
+        check = self.run_cli("check")
+        self.assertNotEqual(check.returncode, 0)
+        self.assertIn("missing", check.stdout)
+        self.assertIn("papel.md", check.stdout)
+
+    def test_sync_removes_orphan_agent_link(self):
+        self.with_agent_dirs()
+        self.write_agent("papel")
+        install = self.root / ".claude/agents"
+        install.mkdir(parents=True)
+        (install / "antigo.md").symlink_to("../../agents/antigo.md")
+        (install / "proprio.md").write_text("agente do usuário")
+        self.assertIn("orphan", self.run_cli("check").stdout)
+        self.assertEqual(self.run_cli("sync").returncode, 0)
+        self.assertFalse((install / "antigo.md").is_symlink())
+        self.assertTrue((install / "papel.md").is_symlink())
+        self.assertEqual((install / "proprio.md").read_text(), "agente do usuário")
+
+    def test_global_links_agents_in_user_folder(self):
+        self.write_agent("papel")
+        home = Path(self.tmp.name) / "home"
+        home.mkdir()
+        command = [sys.executable, str(SCRIPT), "--root", str(self.root), "--global"]
+        env = {**os.environ, "HOME": str(home)}
+        result = subprocess.run([*command, "sync"], text=True, capture_output=True, env=env)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        link = home / ".claude/agents/papel.md"
+        self.assertTrue(os.path.isabs(os.readlink(link)))
+        self.assertEqual(link.resolve(), (self.root / "agents/papel.md").resolve())
+        self.assertFalse((self.root / ".claude").exists())
+
+    def test_agent_name_must_match_filename(self):
+        path = self.write_agent("papel")
+        path.write_text(path.read_text().replace("name: papel", "name: outro"))
+        self.assertIn("agents/papel.md: name does not match file name", self.issues())
+        self.write_agent("sem-frontmatter", front=False)
+        self.assertIn("agents/sem-frontmatter.md: missing frontmatter", self.issues())
+
+    def test_agent_machine_specific_text_fails(self):
+        self.write_agent("papel", body="Rode pelo mcp__kali__run.\n")
+        self.assertIn("agents/papel.md: machine-specific reference: mcp__", self.issues())
+        (self.root / ".origin-terms").write_text("# local\nproibido\n")
+        self.write_agent("papel", body="Como o Proibido faz.\n")
+        self.assertIn("agents/papel.md: origin term: Proibido", self.issues())
+
+    def test_agent_description_limit(self):
+        self.write_agent("papel", description="x" * 220)
+        self.assertEqual(self.run_cli("validate").returncode, 0, self.issues())
+        self.write_agent("papel", description="x" * 221)
+        self.assertIn("agents/papel.md: description has 221 characters, limit 220", self.issues())
+        self.write_agent("papel", description="''")
+        self.assertIn("agents/papel.md: empty description", self.issues())
+
+    def test_validate_passes_without_agents_dir(self):
+        self.with_agent_dirs()
+        self.assertFalse((self.root / "agents").exists())
+        self.assertEqual(self.run_cli("validate").returncode, 0, self.issues())
+        self.assertEqual(self.run_cli("sync").returncode, 0)
+        self.assertEqual(self.run_cli("check").returncode, 0)
+
     # --- real catalog ---------------------------------------------------
 
     def test_catalog_descriptions_fit_discovery_budget(self):

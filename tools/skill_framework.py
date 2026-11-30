@@ -4,6 +4,8 @@
 Source of truth: skills/manifest.json and skills/<group>/<name>/SKILL.md.
 Install directories (.claude/skills, .agents/skills) hold one symlink per
 skill pointing at the source folder, so every agent reads the same files.
+Subagent definitions live in agents/<name>.md and are linked the same way
+into agent_install_dirs (.claude/agents).
 """
 
 import argparse
@@ -23,6 +25,8 @@ import routing_map
 
 INDEX = "skills/README.md"
 GLOBAL_INSTALL_DIRS = (".claude/skills", ".agents/skills")
+GLOBAL_AGENT_DIRS = (".claude/agents",)
+AGENTS = "agents"
 ROUTING_DOC = "docs/skill-routing.md"
 EVALS = "skills/evals/routing-cases.json"
 ROUTING_MAP = "skills/routing-map.json"
@@ -138,6 +142,35 @@ def validate_v2(name: str, folder: Path, body: str, names: set[str], passages: s
             issues.append(f"{label}: contract v2: {len(text.encode())} bytes, limit {V2_MAX_RESOURCE_BYTES}")
         if any(line.strip() in long_lines for _, line in prose_lines(text)):
             issues.append(f"{label}: contract v2: repeats a paragraph of SKILL.md")
+    return issues
+
+
+def validate_agents(root: Path, forbidden: re.Pattern | None) -> list[str]:
+    """Rules for agents/<name>.md: frontmatter, name, short description, portable text."""
+    issues = []
+    for path in sorted((root / AGENTS).glob("*.md")):
+        label = f"{AGENTS}/{path.name}"
+        text = path.read_text()
+        parts = text.split("---", 2)
+        try:
+            frontmatter = yaml.safe_load(parts[1]) if len(parts) == 3 and not parts[0].strip() else None
+        except yaml.YAMLError:
+            frontmatter = None
+        if not isinstance(frontmatter, dict):
+            issues.append(f"{label}: missing frontmatter")
+        else:
+            if frontmatter.get("name") != path.stem:
+                issues.append(f"{label}: name does not match file name")
+            description = frontmatter.get("description")
+            if not isinstance(description, str) or not description.strip():
+                issues.append(f"{label}: empty description")
+            elif len(description) > DESCRIPTION_MAX:
+                issues.append(f"{label}: description has {len(description)} characters, limit {DESCRIPTION_MAX}")
+        if forbidden:
+            for match in sorted({found.group(0) for found in forbidden.finditer(text)}):
+                issues.append(f"{label}: origin term: {match}")
+        for match in sorted(set(MACHINE_SPECIFIC.findall(text))):
+            issues.append(f"{label}: machine-specific reference: {match} (belongs in docs/environment.md)")
     return issues
 
 
@@ -341,6 +374,7 @@ def validate(
     for path in sorted((root / "skills").rglob("*-skill.md")):
         issues.append(f"legacy source file: {path.relative_to(root / 'skills').as_posix()}")
     issues += validate_evals(root, names)
+    issues += validate_agents(root, forbidden)
     map_path = root / ROUTING_MAP
     if map_path.exists():
         try:
@@ -427,6 +461,50 @@ def link_skills(root: Path, entries: list[dict], install_dir: Path, fix: bool, r
     return issues
 
 
+def link_agents(root: Path, install_dir: Path, fix: bool) -> list[str]:
+    """Make install_dir/<name>.md a symlink to agents/<name>.md for each agent file.
+
+    Only symlinks pointing into root/agents are pruned; other files are left alone.
+    """
+    issues = []
+    source_root = (root / AGENTS).resolve()
+    sources = sorted(source_root.glob("*.md")) if source_root.is_dir() else []
+    if fix and sources:
+        install_dir.mkdir(parents=True, exist_ok=True)
+    base = install_dir.resolve()
+    for source in sources:
+        link = install_dir / source.name
+        wanted = os.path.relpath(source, base) if base.is_relative_to(root.resolve()) else str(source)
+        if link.is_symlink():
+            if link.resolve() == source:
+                continue
+            if not fix:
+                issues.append(f"wrong link: {link}")
+                continue
+            link.unlink()
+        elif link.exists():
+            issues.append(f"file, not link: {link}")
+            continue
+        elif not fix:
+            issues.append(f"missing: {link}")
+            continue
+        link.symlink_to(wanted)
+        print(f"linked: {link}")
+    if install_dir.is_dir():
+        names = {source.name for source in sources}
+        for link in sorted(install_dir.iterdir()):
+            if link.name in names or not link.is_symlink():
+                continue
+            if not link.resolve().is_relative_to(source_root):
+                continue
+            if fix:
+                link.unlink()
+                print(f"pruned: {link}")
+            else:
+                issues.append(f"orphan: {link}")
+    return issues
+
+
 def write_manifest(manifest: Path, catalog: dict) -> None:
     manifest.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
 
@@ -440,7 +518,7 @@ def main() -> int:
     parser.add_argument("--install-dir", type=Path, action="append",
                         help="override the manifest's install_dirs (repeatable)")
     parser.add_argument("--global", dest="user_scope", action="store_true",
-                        help="check/sync: use the user folders ~/.claude/skills and ~/.agents/skills")
+                        help="check/sync: use the user folders ~/.claude/skills, ~/.agents/skills and ~/.claude/agents")
     parser.add_argument("--replace-copies", action="store_true",
                         help="sync: replace a copied skill folder with a link")
     parser.add_argument("--keep-revision", action="store_true", help="stamp: refresh the hash only")
@@ -495,6 +573,12 @@ def main() -> int:
             return 1
         for install_dir in install_dirs:
             issues += link_skills(args.root, entries, install_dir, args.action == "sync", args.replace_copies)
+        agent_dirs = [Path.home() / item for item in GLOBAL_AGENT_DIRS] if args.user_scope else [
+            Path(os.path.expanduser(item)) if item.startswith("~") else args.root / item
+            for item in catalog.get("agent_install_dirs", [])
+        ]
+        for agent_dir in agent_dirs:
+            issues += link_agents(args.root, agent_dir, args.action == "sync")
         for issue in issues:
             print(issue)
         if issues:

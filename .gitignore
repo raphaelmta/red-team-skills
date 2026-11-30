@@ -5,10 +5,12 @@
 !/skills/
 !/docs/
 !/tools/
+!/agents/
 !/tests/
 !/.claude/
 /.claude/*
 !/.claude/skills/
+!/.claude/agents/
 !/.agents/
 __pycache__/
 

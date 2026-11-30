@@ -10,6 +10,8 @@
 | `skills/routing-map.json` | Mapa de sinais: sinal observado, fato a observar, skill, faixa de modelo e fase. O orquestrador consulta por `tools/routing_map.py` em vez de ler descrições; nomes de modelo só em `tiers` | À mão |
 | `skills/evals/routing-cases.json` | Casos de roteamento (positivo e quase colisão por skill) | À mão |
 | `.claude/skills/<slug>`, `.agents/skills/<slug>` | Symlinks para a pasta fonte. Claude Code lê o primeiro, Codex o segundo | Gerado por `sync`; não edite |
+| `agents/<nome>.md` | Subagentes por papel do fluxo orquestrado (`recon-scout`, `skill-executor`, `finding-verifier`, `coverage-auditor`) | À mão |
+| `.claude/agents/<nome>.md` | Symlinks para `agents/`, nas pastas de `agent_install_dirs` do manifesto | Gerado por `sync`; não edite |
 
 Claude Code e Codex leem **os mesmos arquivos**. Não há cópia para sincronizar nem para um sobrescrever o do outro: uma edição feita por qualquer um dos dois, por qualquer caminho, cai na fonte e vale para ambos na hora. O que impede edição silenciosa é o hash do manifesto: skill alterada sem `stamp` reprova no `validate`.
 
@@ -24,7 +26,7 @@ python3 tools/skill_framework.py sync --global    # cria os links
 python3 tools/skill_framework.py check --global   # confere
 ```
 
-Isso liga cada skill em `~/.claude/skills/<slug>` (Claude Code) e `~/.agents/skills/<slug>` (Codex, escopo de usuário na documentação consultada em 2026-11-27), com caminho absoluto para a fonte. Continua não havendo cópia: mover o repositório exige rodar `sync --global` de novo.
+Isso liga cada skill em `~/.claude/skills/<slug>` (Claude Code) e `~/.agents/skills/<slug>` (Codex, escopo de usuário na documentação consultada em 2026-11-27), e cada agente em `~/.claude/agents/<nome>.md`, com caminho absoluto para a fonte. Continua não havendo cópia: mover o repositório exige rodar `sync --global` de novo.
 
 - **Projeto e global juntos:** os dois agentes listam cada skill uma vez só, porque os links apontam para a mesma pasta. Cópia de verdade com o mesmo nome aparece duplicada no Codex; `~/.codex/skills` não é destino e não deve ter cópias destas skills.
 - **Orçamento da lista no Codex:** por padrão a lista de skills usa 2% do contexto e, com muitos plugins, as descrições são cortadas (a fronteira com a skill vizinha fica no fim e some). `[skills] max_context_tokens = 10000` em `~/.codex/config.toml` mantém as descrições inteiras. Confira com `codex debug prompt-input x`.
@@ -62,12 +64,20 @@ Tudo roda da raiz do projeto, com Python 3 e as dependências de `tools/requirem
 | `python3 tools/skill_framework.py validate` | Regras do catálogo (lista abaixo) |
 | `... stamp <slug>...` | Grava o hash atual e a data de hoje como `revision`. Sem nome, carimba todas as alteradas |
 | `... index` | Regenera `skills/README.md` |
-| `... sync` / `... check` | Cria ou confere os symlinks em todos os `install_dirs` (ou nas pastas de usuário, com `--global`); `sync` também remove link órfão que aponte para `skills/` |
+| `... sync` / `... check` | Cria ou confere os symlinks em todos os `install_dirs` e `agent_install_dirs` (ou nas pastas de usuário, com `--global`); `sync` também remove link órfão que aponte para `skills/` ou `agents/` |
 | `... stale --days 90` | Lista skills sem revisão há mais de N dias |
 | `... validate --target` | Mostra o que falta para todas cumprirem contrato v2 |
 | `python3 tools/routing_eval.py --runner claude\|codex [--reps 3] [--only caso]` | Pergunta a cada CLI qual skill usaria em cada caso e grava o resultado em `routing-results/` |
 
-O que o `validate` reprova: skill fora de `skills/<grupo>/<slug>/SKILL.md`; frontmatter inválido ou `name` diferente do slug; descrição com slug partido por quebra de linha (`crash- analysis`); precedência genérica ou repetida; skill ausente de `docs/skill-routing.md`; skill sem caso positivo ou sem caso de quase colisão; referência a outra skill por nome de arquivo em vez de slug; link local quebrado (inclusive dentro de recursos); arquivo acima de `max_lines`; contrato sem as seções obrigatórias ou sem estado de verificação quando há comandos; as regras de tamanho, duplicação e passagem do contrato v2 (abaixo); mapa de sinais com skill, faixa ou fase desconhecida ou par repetido; nome listado em `.origin-terms`; conteúdo alterado sem `stamp`; índice desatualizado.
+O que o `validate` reprova: skill fora de `skills/<grupo>/<slug>/SKILL.md`; frontmatter inválido ou `name` diferente do slug; descrição com slug partido por quebra de linha (`crash- analysis`); precedência genérica ou repetida; skill ausente de `docs/skill-routing.md`; skill sem caso positivo ou sem caso de quase colisão; referência a outra skill por nome de arquivo em vez de slug; link local quebrado (inclusive dentro de recursos); arquivo acima de `max_lines`; contrato sem as seções obrigatórias ou sem estado de verificação quando há comandos; as regras de tamanho, duplicação e passagem do contrato v2 (abaixo); mapa de sinais com skill, faixa ou fase desconhecida ou par repetido; nome listado em `.origin-terms`; conteúdo alterado sem `stamp`; índice desatualizado. Em `agents/*.md`: frontmatter ausente, `name` diferente do nome do arquivo, `description` vazia ou acima de 220 caracteres, referência a máquina específica ou nome de `.origin-terms`.
+
+## Agentes
+
+Os quatro subagentes de `agents/` servem ao fluxo orquestrado: o orquestrador roda na sessão principal e os despacha; nenhum subagente despacha outro, e por isso nenhum lista `Agent` em `tools`. Cada arquivo diz o que recebe no despacho, o que devolve e o que é proibido, e vale só com o que a mensagem de despacho traz.
+
+- Formato conferido na documentação oficial de subagentes do Claude Code em 2026-11-30: Markdown com frontmatter YAML; `name` e `description` obrigatórios; `tools` como lista separada por vírgula ou lista YAML (omitido herda todas); `model` aceita `sonnet`, `opus`, `haiku`, ID completo ou `inherit`; o corpo vira o prompt de sistema. Pasta do projeto `.claude/agents/`, do usuário `~/.claude/agents/`.
+- O agente é identificado pelo `name`; aqui ele é igual ao nome do arquivo, e o `validate` cobra isso.
+- Agente novo: crie `agents/<nome>.md`, rode `sync` e `bash tools/verify.sh`. Agentes não entram no manifesto nem levam `stamp`.
 
 ## Ciclo de mudança
 

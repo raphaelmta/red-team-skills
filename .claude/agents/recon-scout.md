@@ -1,0 +1,1 @@
+../../agents/recon-scout.md

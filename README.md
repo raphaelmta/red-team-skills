@@ -60,7 +60,7 @@ python3 tools/skill_framework.py sync --global
 python3 tools/skill_framework.py check --global
 ```
 
-Isso cria links em `~/.claude/skills` e `~/.agents/skills` apontando para este clone. Não há cópia: um `git pull` aqui atualiza os dois agentes. Se mover o clone, rode `sync --global` de novo.
+Isso cria links em `~/.claude/skills`, `~/.agents/skills` e `~/.claude/agents` (subagentes) apontando para este clone. Não há cópia: um `git pull` aqui atualiza os dois agentes. Se mover o clone, rode `sync --global` de novo.
 
 Dois ajustes valem a pena na instalação global:
 
@@ -107,6 +107,19 @@ Descreva **o que você tem e em que fase está**, não a ferramenta que quer rod
 
 `investigation-intake` (verifica o solicitante, define tipo de caso e limite de saída) → skills de fonte (`person-records`, `company-records`, `digital-footprint`, `breach-exposure`) → `identity-resolution` (o registro é mesmo do alvo?) → `evidence-assessment` (confiança por afirmação) → `investigation-report`.
 
+### Fluxo orquestrado
+
+Com contrato preenchido e o bloco de escopo e limites estruturados, um engajamento pode correr em ondas de subagentes despachadas pela sessão principal, o orquestrador. Os subagentes ficam em `agents/` e são ligados em `.claude/agents/` pelo mesmo `sync` das skills:
+
+| Agente | Papel |
+|---|---|
+| `recon-scout` | Observa o alvo e devolve sinais do vocabulário de `skills/routing-map.json`, cada um com o artefato que o prova |
+| `skill-executor` | Roda uma skill sobre um sinal ou hipótese, dentro das cotas, e grava os achados em `findings/` |
+| `finding-verifier` | Revisa cada achado só pelos artefatos e recalcula a severidade, sem ler o raciocínio do executor |
+| `coverage-auditor` | Diz, por par sinal/skill do plano, se houve tentativa, bloqueio ou nada |
+
+Cada agente escreve só no seu fragmento de onda (`engagements/<id>/waves/<onda>/<agente>.md`); apenas o orquestrador escreve no `log.md`. Nenhum subagente despacha outro.
+
 ### Estado de verificação dos comandos
 
 Cada skill com comandos declara contra qual sistema e versão eles foram conferidos, em três níveis que não são equivalentes:
@@ -124,6 +137,8 @@ skills/<grupo>/<skill>/SKILL.md   fonte única de cada skill; recursos sob deman
 skills/manifest.json              grupo, precedência, contrato, revisão e hash de cada skill
 skills/evals/routing-cases.json   casos de roteamento (positivo e quase colisão por skill)
 .claude/skills, .agents/skills    links para a fonte (Claude Code e Codex)
+agents/<nome>.md                  subagentes por papel do fluxo orquestrado
+.claude/agents                    links para agents/ (Claude Code)
 docs/engagement-contract.md       modelo de contrato de engajamento e registro de evidência
 docs/investigation-case.md        modelo de contrato de caso de investigação
 docs/report-template.md           modelo de relatório

@@ -4,6 +4,9 @@
     ".claude/skills",
     ".agents/skills"
   ],
+  "agent_install_dirs": [
+    ".claude/agents"
+  ],
   "skills": [
     {
       "name": "active-directory",
