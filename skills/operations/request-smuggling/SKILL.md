@@ -33,7 +33,7 @@ Testa se o proxy ou balanceador da frente e a origem discordam sobre onde um ped
 
 ## Fluxo de decisão
 
-1. **Gate de contrato.** Confira os campos da entrada. Sem "Técnicas permitidas" nomeando a técnica, pare: nenhum byte de sonda sai. Cada sonda abaixo é um pedido que deixa a origem esperando mais corpo; isso já pode atingir quem compartilha a conexão do front com a origem.
+1. **Gate de contrato.** Confira os campos da entrada e a nota sobre conexão compartilhada em "Regras e limites". Sem "Técnicas permitidas" nomeando a técnica, pare: nenhum byte de sonda sai. Cada sonda abaixo é um pedido que deixa a origem esperando mais corpo; isso já pode atingir quem compartilha a conexão do front com a origem.
 2. **Identificar o front.** Dois `GET` simples à rota própria; registre `Via`, `X-Cache`, `Server`, a versão HTTP negociada e se a conexão fica aberta. Comandos em [deteccao-por-tempo.md](deteccao-por-tempo.md).
 3. **Controle de tempo.** Três amostras de um `POST` normal em conexões novas, uma por vez. A mediana é a linha de base; sonda só vale contra ela. Controle lento ou instável: `inconclusiva`, pare.
 4. **Sonda CL.TE.** Uma por conexão nova, com o prazo de leitura do recurso, e fechando a conexão ao fim. Atraso claramente acima da linha de base é sinal.
@@ -42,8 +42,9 @@ Testa se o proxy ou balanceador da frente e a origem discordam sobre onde um ped
 7. **TE.TE:** só se as duas sondas acima não atrasaram e o front aceita `Transfer-Encoding`. Ofuscação do cabeçalho, uma forma por vez, no mesmo recurso.
 8. **H2 downgrade:** só se o front aceita HTTP/2 e a origem fala HTTP/1.1 (sinal do passo 2). Mesmo recurso.
 9. **CL.0:** a sonda de tempo não o detecta; ele só aparece na prova do passo 10, numa rota em que a origem ignora o corpo. Mesmo recurso.
-10. **Prova com o segundo pedido do próprio testador** (gate: "Técnicas permitidas" cita a prova, e o passo 3 tem controle estável). Duas requisições na mesma conexão do testador: a primeira deixa um prefixo mínimo, a segunda é um `GET` com marcador. Prova: resposta do segundo pedido alterada, contra um controle de dois pedidos normais. Recurso: [deteccao-por-tempo.md](deteccao-por-tempo.md).
-11. **Parar se a resposta não carrega o marcador do testador:** pode ser a resposta de outra pessoa. Feche a conexão, não leia o corpo além do necessário para registrar, e acione o contato de deconfliction.
+10. **Prova com o segundo pedido do próprio testador.** Gate: "Técnicas permitidas" cita a prova, o passo 3 tem controle estável e a conexão do front com a origem é sabidamente não compartilhada (dado do contrato ou da equipe do alvo) ou existe o item nominal da entrada.
+    Sem uma das duas, a prova não é enviada e o estado fica `em validação`. Duas requisições na mesma conexão do testador: a primeira deixa um prefixo mínimo, a segunda é um `GET` com marcador. Prova: resposta do segundo pedido alterada, contra um controle de dois pedidos normais. Recurso: [deteccao-por-tempo.md](deteccao-por-tempo.md).
+11. **Parar se a resposta ao segundo pedido parece de outra pessoa** (conteúdo, cookie ou caminho que o testador não pediu, ou o marcador de outro pedido). Erro ou resposta alterada ao próprio pedido é o resultado esperado e não para. Feche a conexão, não leia o corpo além do necessário para registrar, e acione o contato de deconfliction.
 12. **Alcance sobre pedido de terceiro** (captura de pedido alheio, fila de respostas, desvio de controle do front aplicado a outros usuários): só com o item nominal da entrada. Sem ele, descreva o impacto como hipótese e pare.
 13. **Registrar** um veredito por variante, com o tempo de controle e o de sonda, no `log.md`.
 
@@ -51,9 +52,10 @@ Pedido parcial ("o front aceita `Transfer-Encoding` ofuscado?", "há H2 downgrad
 
 ## Regras e limites
 
+- **A sonda de tempo também deixa a origem esperando.** Se não se sabe que a conexão do front com a origem é não compartilhada, a sonda só sai quando "Técnicas permitidas" ou "Condições de parada" aceita esse risco pelo nome; senão o estado fica `suspeita` sem sonda.
 - **Detecção antes de prova.** Nenhuma prova sai sem sonda de tempo reproduzida e controle estável, exceto `CL.0`, que não tem sonda de tempo e entra direto no passo 10 com o mesmo gate.
 - **Uma sonda por conexão nova, uma conexão por vez.** Sem paralelo, sem reaproveitar conexão depois de uma sonda, e sempre dentro do "Limite de taxa" e da "Janela e fuso". O teto é três amostras de controle, uma sonda por variante e uma repetição (passos 3 a 5).
-- **O prefixo deixado na origem é do testador ou não se envia.** O menor prefixo que completa o segundo pedido do próprio testador, nunca um que dependa de outro cliente. Se o contrato não souber se a conexão do front com a origem é compartilhada, trate-a como compartilhada.
+- **O prefixo deixado na origem é do testador ou não se envia.** O menor prefixo que completa o segundo pedido do próprio testador, nunca um que dependa de outro cliente. Se não se sabe se a conexão do front com a origem é compartilhada, trate-a como compartilhada: a prova do passo 10 exige então o item nominal.
 - **Nada que alcance terceiro sem item nominal.** Capturar pedido alheio, envenenar fila de respostas, usar a dessincronização para contornar controle do front contra outros usuários, ou qualquer efeito persistente em cache ficam fora; este último é `cache-poisoning`, com o gate dele.
 - **Sinal de terceiro encerra o teste.** Resposta sem o marcador, erro estranho para outro host ou aviso do contato de deconfliction acionam "Condições de parada" do contrato.
 - **Alteração no alvo: nenhuma persistente.** O prefixo deixado vive na conexão da origem; o inverso é fechar a conexão do testador e esperar o tempo de ociosidade da origem antes da sonda seguinte. Anote o fechamento no `log.md`.
@@ -69,10 +71,10 @@ Pedido parcial ("o front aceita `Transfer-Encoding` ofuscado?", "há H2 downgrad
 | Segundo pedido do próprio testador recebeu resposta alterada, com marcador e controle de dois pedidos normais guardados | Dessincronização provada | `confirmada` |
 | Sonda sem atraso, e o controle continua normal | Rejeitado para a variante | `descartada` por variante |
 | Controle lento ou instável, conexão cortada pelo front antes do prazo, ou rota sem resposta estável | Não comparável | `inconclusiva`, com o motivo |
-| Prova exigiria alcançar pedido de terceiro e o item nominal não existe | Parar | `suspeita` ou `em validação`, com a lacuna do contrato |
+| Prova exigiria alcançar pedido de terceiro, ou a conexão pode ser compartilhada, e o item nominal não existe | Parar | `suspeita` ou `em validação`, com a lacuna do contrato |
 | Todas as variantes aplicáveis sem atraso | "Resistiu às sondas A, B, C nesta rota" | `descartada` por variante; nunca "seguro" |
 
-**Estado de verificação (2026-11-30).** Executado contra um fixture local descartável (front que lê por `Content-Length`, origem que lê por `Transfer-Encoding`, ambos em 127.0.0.1): o controle, a sonda CL.TE e a prova do segundo pedido. O resto está conferido ou `não verificado`. Detalhe por comando em [variantes.md](variantes.md).
+**Estado de verificação (2026-11-30).** Executado contra um fixture local descartável, que não está no repositório e portanto não se reproduz a partir dele (front por `Content-Length`, origem por `Transfer-Encoding`, em 127.0.0.1): o controle, a sonda CL.TE e a prova do segundo pedido. O resto está conferido ou `não verificado`. Detalhe por comando em [variantes.md](variantes.md).
 
 ## O que o revisor exige
 

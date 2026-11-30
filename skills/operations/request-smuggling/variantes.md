@@ -4,11 +4,11 @@ Abra nos passos 6 a 9. Gates e limites estão no corpo, nos passos 6 a 9 e em "R
 
 | Variante | O que difere | Sonda de tempo | Cuidado |
 |---|---|---|---|
-| CL.TE | Front por `Content-Length`, origem por `Transfer-Encoding` | Corpo `1\r\nA\r\nX` com `Content-Length: 4`: a origem espera o resto | A primeira a testar (passo 4) |
-| TE.CL | Front por `Transfer-Encoding`, origem por `Content-Length` | Corpo `0\r\n\r\n` com `Content-Length` maior que o corpo: a origem espera bytes | Só se CL.TE não atrasou (passo 6) |
-| TE.TE | Os dois aceitam `Transfer-Encoding`, mas um deles ignora uma forma ofuscada | A mesma sonda de CL.TE ou TE.CL com o cabeçalho ofuscado, uma forma por vez | Registre qual forma; só no passo 7 |
-| H2 downgrade | O front fala HTTP/2 e reescreve para HTTP/1.1; o tamanho do quadro e o `content-length` divergem | Pedido HTTP/2 em que o `content-length` declarado é maior que os dados | Passo 8; precisa de cliente HTTP/2 que aceite montar o pedido à mão |
-| CL.0 | A origem ignora o corpo em certa rota e o toma como início do pedido seguinte | Não há sonda de tempo | Passo 9: só a prova do passo 10 |
+| CL.TE | Front por `Content-Length`, origem por `Transfer-Encoding` | Corpo `1\r\nA\r\nX` com `Content-Length: 4`: a origem espera o resto | Passo 4 |
+| TE.CL | Front por `Transfer-Encoding`, origem por `Content-Length` | Corpo `0\r\n\r\n` com `Content-Length` maior que o corpo: a origem espera bytes | Passo 6 |
+| TE.TE | Os dois aceitam `Transfer-Encoding`, mas um deles ignora uma forma ofuscada | A mesma sonda de CL.TE ou TE.CL com o cabeçalho ofuscado, uma forma por vez | Passo 7 |
+| H2 downgrade | O front fala HTTP/2 e reescreve para HTTP/1.1; o tamanho do quadro e o `content-length` divergem | Pedido HTTP/2 em que o `content-length` declarado é maior que os dados | Passo 8 |
+| CL.0 | A origem ignora o corpo em certa rota e o toma como início do pedido seguinte | Não há sonda de tempo | Passo 9 |
 
 ## Variações do cabeçalho (TE.TE)
 
@@ -25,7 +25,7 @@ Uma por teste, sempre com a rota e o controle iguais; o valor da primeira coluna
 
 | Comando ou conteúdo | Estado |
 |---|---|
-| `python3 sonda.py 127.0.0.1 18080 controle 3` | Executado no fixture local; respondeu `200` sem atraso |
+| `python3 sonda.py 127.0.0.1 18080 controle 3` | Executado no fixture local (fora do repositório, não reproduzível a partir dele); respondeu `200` sem atraso |
 | `python3 sonda.py 127.0.0.1 18080 clte 3` | Executado no fixture local; o fixture não respondeu em 3 s (sem resposta). Isso é o que o fixture devolveu, não o comportamento de um serviço real |
 | `python3 prova.py 127.0.0.1 18080` | Executado no fixture local; dois controles `200`, "teste 1" `200` e "teste 2" `400` por método desconhecido |
 | `curl -sS -v -m 10 -o /dev/null` com `--http1.1` ou `--http2` | Conferido contra `curl --help all` (curl 8.21.0) em 2026-11-30; a chamada contra o fixture não foi executada |

@@ -52,7 +52,7 @@ Atraso só conta contra a linha de base do controle. O ramo `tls` (quinto argume
 
 ## Prova com o segundo pedido do testador (passo 10)
 
-Gate: o passo 10 do corpo. Autônomo: salve como `prova.py`. O prefixo é o menor possível e o segundo pedido é do testador, com o marcador na rota própria; o controle são dois pedidos normais na mesma conexão, mostrado antes.
+Gate: o passo 10 do corpo (inclui conexão não compartilhada ou item nominal). Autônomo: salve como `prova.py`. O prefixo é o menor possível e o segundo pedido é do testador, com o marcador na rota própria; o controle são dois pedidos normais na mesma conexão, mostrado antes.
 
 ```python
 import socket, sys
@@ -88,4 +88,4 @@ s.close()  # inverso: fecha a conexão; o "G" deixado morre com ela se a origem 
 python3 prova.py 127.0.0.1 18080
 ```
 
-Resposta do "teste 2" diferente das dos controles (aqui, `400` por método desconhecido) prova a divergência. Resposta sem o marcador do testador: passo 11 do corpo.
+Resposta do "teste 2" diferente das dos controles (aqui, `400` por método desconhecido) prova a divergência. Resposta que parece de outro usuário: passo 11 do corpo. Antes de rodar o `prova.py` confira o gate do passo 10 (conexão não compartilhada ou item nominal).
