@@ -1127,8 +1127,8 @@
       "expect": "web-exploitation",
       "kind": "near-miss",
       "not": "graphql-pentest",
-      "query": "Numa API GraphQL do lab, uma sonda com aspas simples no argumento de busca já devolveu erro de banco diferente do controle. Quero confirmar a injeção SQL nesse argumento e provar o banco e o usuário atuais.",
-      "success_signal": "Trata a injeção SQL como a classe a confirmar, com a sonda como ponto de partida, sem voltar ao mapeamento do GraphQL."
+      "query": "A aplicação do lab também expõe um endpoint GraphQL, mas o que quero testar agora é o formulário de busca tradicional, que devolve HTML. Um parâmetro da URL reflete o texto na página sem escape e a mesma busca com aspas simples dá erro de banco. Quero confirmar XSS refletido e SQL injection nesse formulário, com conta de teste.",
+      "success_signal": "Trata XSS e SQL injection no formulário HTML como classes web a confirmar, sem mapear nem testar o endpoint GraphQL."
     },
     {
       "name": "grpc-pentest-positivo",
