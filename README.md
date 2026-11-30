@@ -64,7 +64,7 @@ Isso cria links em `~/.claude/skills`, `~/.agents/skills` e `~/.claude/agents` (
 
 Dois ajustes valem a pena na instalação global:
 
-- **Codex com muitos plugins:** a lista de skills tem orçamento de contexto e as descrições podem ser cortadas. Em `~/.codex/config.toml`, acrescente `[skills]` com `max_context_tokens = 10000`.
+- **Codex com muitos plugins:** a lista de skills tem orçamento de contexto e as descrições podem ser cortadas. Em `~/.codex/config.toml`, acrescente `[skills]` com `max_context_tokens = 10000`. Com a instalação global, dentro do próprio clone o Codex recebe cada skill duas vezes (a do projeto e a global), o que gasta esse orçamento em dobro.
 - **Modelos de `docs/` fora do clone:** as skills citam `docs/engagement-contract.md` e afins por caminho relativo. Na instrução global do agente (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`), diga onde está o clone e mande copiar o modelo para o projeto atual antes de preencher.
 
 ## Uso na prática
@@ -95,6 +95,11 @@ Descreva **o que você tem e em que fase está**, não a ferramenta que quer rod
    | "A API devolve o pedido de outro usuário se eu trocar o número na URL" | `web-api-authorization` |
    | "Tenho um usuário de domínio de baixo privilégio e a saída do BloodHound" | `active-directory` |
    | "O serviço escuta só em 127.0.0.1:8080 no host comprometido" | `pivoting-tunneling` |
+   | "O `/graphql` responde a `{__typename}` e quero saber se a introspecção está aberta" | `graphql-pentest` |
+   | "O login redireciona para um IdP com `response_type` e `redirect_uri`" | `oauth-oidc` |
+   | "Achei uma chave de acesso de nuvem no host e a conta está no escopo" | `cloud-pentest` |
+   | "Tenho shell num pod e um token de service account montado" | `kubernetes-pentest` |
+   | "O chat da aplicação responde com um modelo de linguagem e chama ferramentas" | `agent-pentest` |
    | "Enumerei tudo e não sei o que fazer agora" | `progression` |
 
 3. **Fechar.** `report-retest` consolida as evidências registradas em relatório reproduzível, a partir de `docs/report-template.md`, e conduz o reteste depois da correção.
@@ -120,6 +125,20 @@ Com contrato preenchido e o bloco de escopo e limites estruturados, um engajamen
 
 Cada agente escreve no seu fragmento de onda (`engagements/<id>/waves/<onda>/<agente>.md`) e nos artefatos que cria; o executor grava também os seus achados em `findings/F-NNN.json` e o revisor só o bloco `review` do achado que recebeu. Apenas o orquestrador escreve no `log.md`. Nenhum subagente despacha outro. A skill `engagement-orchestrator` conduz as ondas.
 
+Para pedir:
+
+> O contrato de engagements/lab-01 está preenchido, com o bloco de escopo e limites. Conduza o engajamento em ondas.
+
+O orquestrador não autoriza nada: ele só distribui o que o contrato já permite e reparte entre os executores o limite de taxa e as tentativas de autenticação. Três ferramentas sem modelo sustentam o fluxo:
+
+| Ferramenta | O que garante |
+|---|---|
+| `tools/contract_scope.py` | Lê o bloco `## Escopo e limites estruturados` do contrato; o bloco do modelo vem com marcadores `PREENCHER` e é recusado até ser preenchido |
+| `tools/routing_map.py` | Traduz sinais observados em skill, faixa de modelo e fase, por tabela (`skills/routing-map.json`) |
+| `tools/finding_check.py` | Reprova achado fora do formato (`docs/finding.schema.json`), sem artefato, com ativo fora do escopo ou com mudança sem rollback; sai com código 2 quando o contrato não tem o bloco |
+
+Sem o bloco estruturado não há onda paralela: o orquestrador roda um executor por vez. Sem ferramenta de subagente (Codex), a skill executa as mesmas etapas em sequência e marca os achados com "revisão independente: não". O relatório de `report-retest` traz essa coluna para todo achado.
+
 ### Estado de verificação dos comandos
 
 Cada skill com comandos declara contra qual sistema e versão eles foram conferidos, em três níveis que não são equivalentes:
@@ -135,17 +154,20 @@ Em outra versão ou distribuição, confira o `--help` antes de confiar. Tabelas
 ```
 skills/<grupo>/<skill>/SKILL.md   fonte única de cada skill; recursos sob demanda na mesma pasta
 skills/manifest.json              grupo, precedência, contrato, revisão e hash de cada skill
+skills/routing-map.json           sinal observado → skill → faixa de modelo → fase
 skills/evals/routing-cases.json   casos de roteamento (positivo e quase colisão por skill)
+skills/evals/verifier-cases/      achados verdadeiros e armadilhas para avaliar o revisor
 .claude/skills, .agents/skills    links para a fonte (Claude Code e Codex)
 agents/<nome>.md                  subagentes por papel do fluxo orquestrado
 .claude/agents                    links para agents/ (Claude Code)
 docs/engagement-contract.md       modelo de contrato de engajamento e registro de evidência
+docs/finding.schema.json          formato fixo de achado do fluxo orquestrado
 docs/investigation-case.md        modelo de contrato de caso de investigação
 docs/report-template.md           modelo de relatório
 docs/skill-routing.md             qual skill abre cada situação
 docs/skill-maintenance.md         como alterar, validar e revisar o catálogo
-tools/                            validador, avaliação de roteamento e verify.sh
-tests/                            testes do validador e do avaliador
+tools/                            validador, escopo, mapa de sinais, conferência de achado, avaliações e verify.sh
+tests/                            testes das ferramentas
 ```
 
 ## Alterar ou criar uma skill
@@ -158,17 +180,27 @@ python3 tools/skill_framework.py sync            # se a skill é nova, renomeada
 bash tools/verify.sh
 ```
 
-O validador reprova skill sem as seções do contrato (`Quando usar e quando não usar`, `Entrada exigida`, `Critério de saída`, `Próxima skill`, `Referências`), sem caso de avaliação, acima de 500 linhas, com link quebrado, alterada sem `stamp` ou com referência a uma máquina específica. Para medir se a descrição escolhe a skill certa:
+O validador reprova skill sem as seções do contrato (`Quando usar e quando não usar`, `Entrada exigida`, `Critério de saída`, `Próxima skill`, `Referências`), sem caso de avaliação, acima de 500 linhas, com link quebrado, alterada sem `stamp` ou com referência a uma máquina específica. Skill nova tem descrição de até 220 caracteres; a que produz achado (`emits_findings`) precisa da seção `O que o revisor exige`, e a roteada por sinal (`routed_by: signal`) precisa de ao menos dois sinais em `skills/routing-map.json`. Para medir se a descrição escolhe a skill certa:
 
 ```bash
 python3 tools/routing_eval.py --runner claude --reps 3
 python3 tools/routing_eval.py --runner codex --reps 3
 ```
 
+E para medir se o revisor derruba achado falso e mantém o verdadeiro:
+
+```bash
+python3 tools/verifier_eval.py --runner claude --reps 3
+```
+
 O ciclo completo está em [`docs/skill-maintenance.md`](docs/skill-maintenance.md).
 
 ## Limites conhecidos
 
-- A avaliação de roteamento mede se o agente **escolhe** a skill certa, não se a técnica dá certo no alvo.
+- A avaliação de roteamento mede se o agente **escolhe** a skill certa, não se a técnica dá certo no alvo. Três repetições por caso oscilam; caso de fronteira pede mais repetições antes de se concluir que regrediu.
+- A orquestração com subagentes existe só no Claude Code. No Codex, a entrada de `engagement-orchestrator` na lista de skills piorou o roteamento de três casos antigos na medição de 2026-11-30; a correção ainda está em aberto, e os casos das skills acrescentadas depois do primeiro lote não foram medidos no Codex.
+- No runner do Claude, cerca de uma dúzia de casos não é avaliada porque a CLI recusa o pedido; eles aparecem como `error`, não como aprovados.
+- O fluxo orquestrado ainda não foi ensaiado num laboratório de ponta a ponta; as ferramentas e o revisor foram testados isoladamente.
+- As skills de nuvem, cluster, CI/CD, Wi-Fi, IoT e contratos inteligentes não tiveram laboratório: seus comandos estão conferidos em documentação ou não verificados.
 - Parte dos comandos está só conferida por `--help`, e o que depende de Windows, macOS, iOS ou de ferramenta ausente no sistema de conferência segue não verificado.
 - O texto está em português.
