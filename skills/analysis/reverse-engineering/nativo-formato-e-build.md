@@ -134,7 +134,7 @@ strings -a alvo_rust | grep -oE '/rustc/[0-9a-f]{40}/' | sort -u   # commit do r
 
 ## Locale dos comandos
 
-Rode tudo com `export LC_ALL=C`: com locale traduzido, `readelf` e `objdump` traduzem rótulos e os `grep` deixam de casar.
+`readelf` e `objdump` traduzem rótulos com locale traduzido e os `grep` deixam de casar; a regra de `LC_ALL=C` vale para todos os ramos e está no `SKILL.md`, em "Registro de identidade".
 
 ## Outros formatos reconhecidos
 
@@ -143,4 +143,4 @@ wasm2wat mod.wasm -o mod.wat                          # WebAssembly; o texto ger
 tshark -r arq -Y '<filtro>' -T fields -e <campo>      # captura gravada (.pcap, .pcapng)
 ```
 
-Os marcadores de Bun e Deno mudam entre versões do empacotador: sem marcador, procure as strings do runtime antes de classificar como nativo puro (`não verificado` contra versões atuais).
+Os marcadores de Bun e Deno mudam entre versões do empacotador (`não verificado` contra versões atuais); a regra de classificação está no `SKILL.md`, em "Roteamento".

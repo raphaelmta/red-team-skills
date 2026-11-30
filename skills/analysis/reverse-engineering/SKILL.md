@@ -178,7 +178,7 @@ Esta skill entrega leads estruturais (`suspeita`), nunca vulnerabilidade provada
 
 ### Registro de identidade
 
-Modelo do registro e comandos de identificação, com o `LC_ALL=C` obrigatório: [nativo-formato-e-build.md](nativo-formato-e-build.md).
+Rode todo comando de todos os ramos com `export LC_ALL=C` (locale traduzido quebra os `grep`). Modelo e comandos de identificação: [nativo-formato-e-build.md](nativo-formato-e-build.md).
 
 ### Roteamento
 
@@ -196,8 +196,10 @@ Modelo do registro e comandos de identificação, com o `LC_ALL=C` obrigatório:
 | `.jsc` ou cache de `vm.Script` | Cache de código V8 (não é fonte) | JavaScript |
 | ZIP com `AndroidManifest.xml` e `classes*.dex` | APK | Android (parte nativa); o resto em `mobile-android` |
 | Imagem sem cabeçalho executável, entropia alta, vários sistemas de arquivos; assinatura `VZ` (imagem TE de UEFI, não é PE) | Firmware | Firmware |
-| `\0asm`, `.pcap`, `.pcapng` | WebAssembly ou captura gravada | Comandos em [nativo-formato-e-build.md](nativo-formato-e-build.md), "Outros formatos reconhecidos" |
+| `\0asm`, `.pcap`, `.pcapng` | WebAssembly ou captura gravada | Comandos: [nativo-formato-e-build.md](nativo-formato-e-build.md) |
 | Unity IL2CPP (`global-metadata.dat`), modelos (GGUF, safetensors), Godot PCK, imagem ESP32, bytecode EVM | Fora do escopo | Identifique, registre o hash e pare |
+
+Sem marcador de Bun ou Deno, procure as strings do runtime antes de classificar como nativo puro.
 
 ### Ramos por formato
 
@@ -240,8 +242,7 @@ versão. Nenhum sentinela de fuse é estado desconhecido, não desligado.
 
 **Python** ([python-empacotado.md](python-empacotado.md)): CArchive extraído com hash, versão do Python
 pelo magic, entradas de opção e de dependência e PYZ cifrado registrados, decompilações rotuladas como
-inferência. O extrator roda com a mesma versão de Python do executável; os `.pyc` com cabeçalho
-reconstruído são bytes derivados.
+inferência. Versão do extrator e bytes derivados: no recurso.
 
 **Android** ([android.md](android.md)): aqui só o que é nativo ou ofuscado.
 
