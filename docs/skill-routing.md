@@ -5,6 +5,7 @@ Use o pedido, o artefato disponível e a fase do trabalho para escolher a primei
 | Entrada observada | Primeira skill | Passagem quando houver evidência |
 |---|---|---|
 | Engajamento novo de alvo técnico, ou outra skill parou por campo do contrato vazio ou ativo fora do escopo | `engagement-recon` | `cve-watch`, `web-exploitation`, `active-directory` ou outra disciplina conforme o serviço; `progression` se não houver próximo passo |
+| Contrato pronto e pedido de conduzir o engajamento em paralelo ou ponta a ponta | `engagement-orchestrator` | `report-retest`; `engagement-recon` se faltar contrato; `progression` se travar |
 | Operador travou após enumeração ou novo acesso | `progression` | `privesc-linux`, `privesc-windows`, `pivoting-tunneling`, `post-exploitation` (par conta/serviço a testar), `active-directory`, `web-exploitation`, `php-exploitation`, `cve-watch` |
 | Produto e versão conhecidos, CVE ainda não escolhida | `cve-watch` | `cve-patch-analysis` para uma CVE específica; `exploitability-validation` quando já há ambiente e PoC público a ler; `sca-supply-chain` se a pergunta for o inventário de um projeto |
 | CVE específica, commit de correção a achar ou ler | `cve-patch-analysis` | `exploitability-validation` ou `code-understanding` |

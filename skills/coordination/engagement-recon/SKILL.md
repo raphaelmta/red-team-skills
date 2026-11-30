@@ -163,6 +163,7 @@ Skill dona: <slug e por quê>
 | Domínio Windows | `active-directory` | DC, domínio, ponto de partida, contas permitidas |
 | App móvel, binário ou código no escopo | `mobile-android`, `mobile-ios`, `reverse-engineering`, `code-understanding` | O artefato e o que o contrato permite |
 | Lacuna resolvida | A skill de origem | Campo atualizado |
+| Contrato pronto, com o bloco estruturado, e pedido de conduzir o engajamento em ondas de subagentes | `engagement-orchestrator` | `contract.md` e `log.md` |
 | Superfície mapeada, sem hipótese | Volte ao passo 7; se a enumeração já foi suficiente, `progression` | Inventário |
 | Bloqueado por escopo | Nenhuma; aguarde o operador | A pergunta fechada que falta responder |
 

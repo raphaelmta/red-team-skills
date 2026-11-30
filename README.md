@@ -118,7 +118,7 @@ Com contrato preenchido e o bloco de escopo e limites estruturados, um engajamen
 | `finding-verifier` | Revisa cada achado só pelos artefatos e recalcula a severidade, sem ler o raciocínio do executor |
 | `coverage-auditor` | Diz, por par sinal/skill do plano, se houve tentativa, bloqueio ou nada |
 
-Cada agente escreve só no seu fragmento de onda (`engagements/<id>/waves/<onda>/<agente>.md`); apenas o orquestrador escreve no `log.md`. Nenhum subagente despacha outro.
+Cada agente escreve no seu fragmento de onda (`engagements/<id>/waves/<onda>/<agente>.md`) e nos artefatos que cria; o executor grava também os seus achados em `findings/F-NNN.json` e o revisor só o bloco `review` do achado que recebeu. Apenas o orquestrador escreve no `log.md`. Nenhum subagente despacha outro. A skill `engagement-orchestrator` conduz as ondas.
 
 ### Estado de verificação dos comandos
 

@@ -115,8 +115,19 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "1f0be0830484426c63ea66a926639fc108fdd690466f7908bbbd65f895e1f53f",
+      "sha256": "e7d6fb68d86cc294beb361ac082b4fa71ee45324383bb6ee39e9ce0994c4924e",
       "description_max": 260
+    },
+    {
+      "name": "engagement-orchestrator",
+      "group": "coordination",
+      "precedence": "Engajamento tecnico com contrato pronto a conduzir em ondas de subagentes; abrir contrato em engagement-recon; destravar sem delegar em progression.",
+      "max_lines": 500,
+      "revision": "2026-11-30",
+      "contract": "v2",
+      "sha256": "0fe2828b6b2a53b70cd8631b7eb7d4bc2e33ab27d89d06c50db1c3ec8dddc241",
+      "routed_by": "artifact",
+      "emits_findings": false
     },
     {
       "name": "evidence-assessment",
@@ -323,9 +334,9 @@
       "group": "coordination",
       "precedence": "Quando o proximo passo nao esta claro; delega tecnicas especificas por contexto.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "8e1f175a1b1422862edf7bbe01e43951b26c59e90cfd99f376131bc1191e1440",
+      "sha256": "1042ed1a8cf76cce3e376c2964bed94d4a7829ae80bc8b588ec92d0f80276c87",
       "description_max": 260
     },
     {

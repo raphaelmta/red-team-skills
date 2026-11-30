@@ -128,6 +128,7 @@ Os "pares plausíveis" são o que `post-exploitation` recebe. Plausível tem mot
 | Versão exata conhecida | `cve-watch` | Produto, versão, origem da informação |
 | Código ou binário | `code-understanding`, `static-analysis-triage` ou `reverse-engineering` | O artefato e de onde veio |
 | Ativo ou técnica fora do contrato | `engagement-recon` | A lacuna, campo a campo |
+| Operador pede para conduzir o restante em ondas de subagentes | `engagement-orchestrator` | `log.md` com a fila de hipóteses |
 | Travamento legítimo | Operador | `log.md` e a lista do que foi percorrido |
 | Objetivo atingido | `report-retest` | `log.md` |
 

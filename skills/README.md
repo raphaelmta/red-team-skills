@@ -18,10 +18,11 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`reverse-engineering`](analysis/reverse-engineering/SKILL.md) | Analise estaticamente artefato sem fonte (ELF/PE, Electron, .NET, Python empacotado, lib nativa de APK, firmware). App Android vai para mobile-android; amostra suspeita, malware-analysis; crash, crash-analysis. |
 | [`static-analysis-triage`](analysis/static-analysis-triage/SKILL.md) | Rode scanners como Semgrep, CodeQL e Joern ou triae a saída bruta deles: deduplique, priorize e contextualize. Um candidato segue para exploitability-validation, não vira finding por estar no SARIF. |
 
-## coordination (3)
+## coordination (4)
 
 | Skill | Quando usar |
 |---|---|
+| [`engagement-orchestrator`](coordination/engagement-orchestrator/SKILL.md) | Conduza pentest ou CTF com contrato pronto em ondas de subagentes: sinais, plano por tabela, executores em paralelo, revisor independente e auditoria de cobertura. Abrir contrato é engagement-recon. |
 | [`engagement-recon`](coordination/engagement-recon/SKILL.md) | Abra um pentest ou CTF autorizado de alvo técnico: pasta do engajamento, contrato, rota e mapa inicial. Use também quando outra skill parar por campo do contrato vazio ou ativo fora do escopo. Trabalho travado vai para progression. |
 | [`progression`](coordination/progression/SKILL.md) | Destrave CTF ou pentest autorizado sem próximo passo: reveja o log, reenumere o que o contexto novo abriu, ordene hipóteses e entregue à skill dona (privesc, pivoting, web, active-directory). Não autentica: testar credencial é de post-exploitation. |
 | [`report-retest`](coordination/report-retest/SKILL.md) | Consolide evidências de pentest em relatório reproduzível, justifique severidade e verifique correções no reteste. Use após validação técnica; hipótese ainda aberta volta à skill técnica. |

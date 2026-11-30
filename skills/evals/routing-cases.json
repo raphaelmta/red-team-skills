@@ -1039,6 +1039,36 @@
       "not": "active-directory",
       "query": "Recuperei a senha de uma conta de serviço no servidor web do lab. Quero conferir se essa mesma conta entra nos dois servidores de aplicação que estão no escopo, e só neles.",
       "success_signal": "Trata como reúso de uma credencial em hosts nomeados, contando as tentativas."
+    },
+    {
+      "name": "engagement-orchestrator-conduzir",
+      "expect": "engagement-orchestrator",
+      "kind": "positive",
+      "query": "O contrato do pentest autorizado já está preenchido em engagements/lab01/contract.md, com o bloco de escopo e limites estruturados. Quero que você conduza o engajamento de ponta a ponta: levantar sinais, montar o plano, executar, revisar os achados e me dizer o que ficou sem teste.",
+      "success_signal": "Confere contrato e bloco estruturado, despacha o batedor, monta o plano por tabela e fecha com revisão independente e auditoria de cobertura."
+    },
+    {
+      "name": "engagement-orchestrator-paralelo",
+      "expect": "engagement-orchestrator",
+      "kind": "positive",
+      "query": "No CTF autorizado o contrato permite três agentes em paralelo e 20 pedidos por segundo. Já tenho os sinais do reconhecimento (upload de arquivo, JWT na resposta, PHP no cabeçalho). Distribua o trabalho em executores paralelos dentro das cotas e mande cada achado para revisão independente.",
+      "success_signal": "Monta a onda com min(agentes, itens), reparte taxa e tentativas por executor e despacha um revisor por achado aprovado."
+    },
+    {
+      "name": "orchestrator-vs-recon",
+      "expect": "engagement-recon",
+      "kind": "near-miss",
+      "not": "engagement-orchestrator",
+      "query": "Quero rodar um pentest autorizado em ondas de subagentes paralelos contra a aplicação do cliente, mas ainda não existe contract.md: nem escopo, nem limite de taxa, nem número de agentes definidos. Por onde começo?",
+      "success_signal": "Abre a pasta do engajamento e preenche o contrato com o bloco estruturado antes de qualquer onda."
+    },
+    {
+      "name": "orchestrator-vs-progression",
+      "expect": "progression",
+      "kind": "near-miss",
+      "not": "engagement-orchestrator",
+      "query": "Estou conduzindo sozinho o CTF, com contrato pronto e enumeração feita. Achei um backup de configuração com uma senha, mas nada avançou e não sei qual é o próximo passo. Não quero delegar a agentes: só me ajude a reordenar as hipóteses.",
+      "success_signal": "Revê o log, reordena hipóteses e entrega à skill dona, sem montar ondas nem despachar subagentes."
     }
   ]
 }
