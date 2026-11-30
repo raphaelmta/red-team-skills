@@ -153,6 +153,20 @@
    "phase": "exploracao"
   },
   {
+   "signal": "proxy-reverso-na-frente",
+   "observe": "Respostas trazem cabeçalhos Via, X-Cache ou Server de CDN ou balanceador na frente da aplicação",
+   "skill": "request-smuggling",
+   "tier": "forte",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "front-http2-origem-http1",
+   "observe": "O front negocia HTTP/2 com o cliente e a origem por trás revela HTTP/1.1 (cabeçalho Via ou erro da origem)",
+   "skill": "request-smuggling",
+   "tier": "forte",
+   "phase": "exploracao"
+  },
+  {
    "signal": "porta-kerberos-ldap-aberta",
    "observe": "Portas 88, 389 ou 445 respondem em host que anuncia domínio Windows",
    "skill": "active-directory",

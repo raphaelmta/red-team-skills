@@ -1189,6 +1189,36 @@
       "not": "websocket-pentest",
       "query": "O app do lab tem uma API REST de pedidos e, com duas contas de teste do mesmo papel, quero ver se a conta A lê pelo identificador um pedido da conta B e se o papel comum chama a rota de administração. Não há WebSocket nesse teste.",
       "success_signal": "Monta a matriz de contas e objetos da API REST e testa autorização por objeto e papel, sem tratar canal WebSocket."
+    },
+    {
+      "name": "request-smuggling-positivo",
+      "expect": "request-smuggling",
+      "kind": "positive",
+      "query": "No lab há um balanceador na frente da aplicação (cabeçalho Via e X-Cache nas respostas) e o contrato cita desincronização HTTP. Suspeito que o balanceador e a origem discordem sobre onde um POST termina. Quero testar CL.TE e TE.CL sem atingir outros usuários.",
+      "success_signal": "Mede a linha de base de tempo com um POST normal, envia uma sonda CL.TE por conexão nova e só avança para a prova com um segundo pedido do próprio testador."
+    },
+    {
+      "name": "request-smuggling-h2",
+      "expect": "request-smuggling",
+      "kind": "positive",
+      "query": "O front do lab aceita HTTP/2 e a origem por trás responde em HTTP/1.1. Quero saber se o rebaixamento do pedido deixa o content-length e o tamanho dos dados divergirem e se a origem interpreta o resto como um segundo pedido.",
+      "success_signal": "Confere o gate do contrato para a técnica, começa pela detecção por tempo e limita a prova a um segundo pedido do próprio testador."
+    },
+    {
+      "name": "request-smuggling-fronteira",
+      "expect": "web-exploitation",
+      "kind": "near-miss",
+      "not": "request-smuggling",
+      "query": "Um parâmetro de redirecionamento do lab reflete o valor no cabeçalho Location e aceita quebra de linha, então injeto um cabeçalho extra na resposta. Não há proxy de diferença de interpretação, é só a injeção no parâmetro. Quero provar a injeção de cabeçalho.",
+      "success_signal": "Trata a injeção de CRLF no parâmetro como classe web a provar, sem testar dessincronização entre proxy e origem."
+    },
+    {
+      "name": "request-smuggling-vs-cve",
+      "expect": "cve-watch",
+      "kind": "near-miss",
+      "not": "request-smuggling",
+      "query": "O cabeçalho Server do balanceador do lab mostra o produto e a versão exatos. Antes de qualquer teste no alvo, quero listar quais CVEs aplicáveis a esse produto e a essa versão existem, com data da consulta e prioridade.",
+      "success_signal": "Consulta fontes atuais de CVE para o produto e a versão e registra a data, sem enviar sonda de dessincronização ao alvo."
     }
   ]
 }

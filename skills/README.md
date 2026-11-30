@@ -57,7 +57,7 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`mobile-android`](mobile/mobile-android/SKILL.md) | Avalie APK ou app Android autorizado: manifesto, DEX, IPC, deep links, armazenamento, proxy e execução em device de teste. Para hooks aprofundados use frida-instrumentation. |
 | [`mobile-ios`](mobile/mobile-ios/SKILL.md) | Avalie IPA ou app iOS autorizado: assinatura, plist, Keychain, armazenamento, proxy e comportamento em device de teste. Para hooks aprofundados use frida-instrumentation. |
 
-## operations (15)
+## operations (16)
 
 | Skill | Quando usar |
 |---|---|
@@ -73,6 +73,7 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`post-exploitation`](operations/post-exploitation/SKILL.md) | Após acesso confirmado em host de pentest autorizado, avalie impacto, credenciais, reúso de uma credencial em hosts nomeados, movimento lateral, persistência e rollback. Elevação local é de privesc-linux/windows; uma senha em várias contas, active-directory. |
 | [`privesc-linux`](operations/privesc-linux/SKILL.md) | Avalie elevação local user→root em Linux após foothold: sudo, SUID, capabilities, cron, serviços, credenciais e kernel. Priorize configuração antes de exploit de kernel; depois use post-exploitation. |
 | [`privesc-windows`](operations/privesc-windows/SKILL.md) | Avalie elevação local user→SYSTEM em Windows após foothold: tokens, serviços, ACLs, UAC, tarefas e AlwaysInstallElevated. Para domínio use active-directory; depois use post-exploitation. |
+| [`request-smuggling`](operations/request-smuggling/SKILL.md) | Teste dessincronização HTTP entre proxy e origem em escopo: CL.TE, TE.CL, H2 downgrade e CL.0, com detecção por tempo antes de qualquer prova que afete outros usuários. Envenenar cache é cache-poisoning. |
 | [`web-api-authorization`](operations/web-api-authorization/SKILL.md) | Teste autorização horizontal/vertical, IDOR/BOLA, papéis, tenants, sessão e lógica de negócio em web/API com contas e objetos de teste. Para injeção use web-exploitation; para assinatura JWT use jwt-pentest. |
 | [`web-exploitation`](operations/web-exploitation/SKILL.md) | Teste classes web como SQLi, XSS, LFI, SSRF, command injection, SSTI, deserialization e upload em escopo autorizado. Passo específico de PHP vai para php-exploitation; autorização para web-api-authorization; JWT para jwt-pentest. |
 | [`websocket-pentest`](operations/websocket-pentest/SKILL.md) | Teste WebSocket em escopo: handshake e Origin (CSWSH), autenticação por mensagem, autorização por canal e injeção em mensagens. Classe de injeção já identificada segue em web-exploitation. |
