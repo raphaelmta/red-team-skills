@@ -235,6 +235,20 @@
    "skill": "subdomain-takeover",
    "tier": "rapido",
    "phase": "reconhecimento"
+  },
+  {
+   "signal": "spring-whitelabel",
+   "observe": "Uma URL inexistente ou um erro de aplicação devolve a página de erro Whitelabel do Spring Boot",
+   "skill": "spring-exploitation",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "spring-actuator",
+   "observe": "O caminho /actuator responde com a lista de endpoints de gerenciamento, ou /actuator/health devolve JSON com status",
+   "skill": "spring-exploitation",
+   "tier": "padrao",
+   "phase": "exploracao"
   }
  ]
 }

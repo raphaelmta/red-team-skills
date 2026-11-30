@@ -57,7 +57,7 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`mobile-android`](mobile/mobile-android/SKILL.md) | Avalie APK ou app Android autorizado: manifesto, DEX, IPC, deep links, armazenamento, proxy e execução em device de teste. Para hooks aprofundados use frida-instrumentation. |
 | [`mobile-ios`](mobile/mobile-ios/SKILL.md) | Avalie IPA ou app iOS autorizado: assinatura, plist, Keychain, armazenamento, proxy e comportamento em device de teste. Para hooks aprofundados use frida-instrumentation. |
 
-## operations (19)
+## operations (20)
 
 | Skill | Quando usar |
 |---|---|
@@ -76,6 +76,7 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`privesc-windows`](operations/privesc-windows/SKILL.md) | Avalie elevação local user→SYSTEM em Windows após foothold: tokens, serviços, ACLs, UAC, tarefas e AlwaysInstallElevated. Para domínio use active-directory; depois use post-exploitation. |
 | [`race-condition`](operations/race-condition/SKILL.md) | Teste condição de corrida em web ou API em escopo: uso único repetido, limites ultrapassados e estados intermediários, com envio sincronizado e contas de teste. Lógica sem janela de tempo: web-api-authorization. |
 | [`request-smuggling`](operations/request-smuggling/SKILL.md) | Teste dessincronização HTTP entre proxy e origem em escopo: CL.TE, TE.CL, H2 downgrade e CL.0, com detecção por tempo antes de qualquer prova que afete outros usuários. Envenenar cache é cache-poisoning. |
+| [`spring-exploitation`](operations/spring-exploitation/SKILL.md) | Teste superfície específica de Spring e Spring Boot em escopo: Actuator exposto, heapdump, env e refresh, SpEL, binding de propriedades e CVEs por versão. Classe web genérica fica em web-exploitation. |
 | [`subdomain-takeover`](operations/subdomain-takeover/SKILL.md) | Verifique tomada de subdomínio em escopo: CNAME ou NS pendente para serviço desativado, impressão digital do provedor e prova benigna. Enumerar subdomínios é de engagement-recon. |
 | [`web-api-authorization`](operations/web-api-authorization/SKILL.md) | Teste autorização horizontal/vertical, IDOR/BOLA, papéis, tenants, sessão e lógica de negócio em web/API com contas e objetos de teste. Para injeção use web-exploitation; para assinatura JWT use jwt-pentest. |
 | [`web-exploitation`](operations/web-exploitation/SKILL.md) | Teste classes web como SQLi, XSS, LFI, SSRF, command injection, SSTI, deserialization e upload em escopo autorizado. Passo específico de PHP vai para php-exploitation; autorização para web-api-authorization; JWT para jwt-pentest. |

@@ -109,9 +109,9 @@
       "group": "intelligence",
       "precedence": "Versao ou produto conhecido; encaminhar patch especifico para cve-patch-analysis e dependencias para sca-supply-chain.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "7236310c76e61ed3fe1838b4ee2ef715cdeacd3f5279f45f768c6e4fab5c2ca7",
+      "sha256": "45dca32c2100b8998f825fea66d89fec1cadfca10c1adb84cb901951780769c6",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -540,6 +540,17 @@
       "routed_by": "signal"
     },
     {
+      "name": "spring-exploitation",
+      "group": "operations",
+      "precedence": "Superficie propria de Spring e Java web; classe generica em web-exploitation.",
+      "max_lines": 500,
+      "revision": "2026-11-30",
+      "contract": "v2",
+      "sha256": "95bb0783db765f5f9915b6fa23dfb144337293726ed550b73288039c96326ff3",
+      "emits_findings": true,
+      "routed_by": "signal"
+    },
+    {
       "name": "web-api-authorization",
       "group": "operations",
       "precedence": "Autorizacao, objetos e logica de negocio; injecao web em web-exploitation e JWT em jwt-pentest.",
@@ -558,7 +569,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "d2b9bec4a79031871628f87b26d156dd94bb042cb5f98f72d23bf13a3584ca25",
+      "sha256": "2dd927490e47c9c6946be3f4abb8b9a462d2d5b47e37a474e894f0db1cc82b8e",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"

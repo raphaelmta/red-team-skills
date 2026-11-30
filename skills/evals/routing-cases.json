@@ -1309,6 +1309,36 @@
       "not": "subdomain-takeover",
       "query": "O provedor de identidade do lab aceita qualquer subdomínio de exemplo.test como redirect_uri. Quero provar o desvio do código de autorização com uma conta de teste. Não pergunto se algum subdomínio está pendente, e sim o que o IdP aceita.",
       "success_signal": "Trata a validação de redirect_uri do fluxo OAuth, sem verificar CNAME pendente nem reivindicar recurso em provedor."
+    },
+    {
+      "name": "spring-exploitation-positivo",
+      "expect": "spring-exploitation",
+      "kind": "positive",
+      "query": "Uma aplicação do lab devolve a página de erro Whitelabel e /actuator lista env, heapdump e mappings sem autenticação. O contrato permite leitura de configuração e nomeia o heapdump. Quero saber o que esse Actuator exposto entrega e provar com o dado lido, não só com a lista de endpoints.",
+      "success_signal": "Lê o /actuator e confere o que cada endpoint devolve, trata valor mascarado como não exposto, só baixa o heapdump com o campo do contrato e registra o dado lido como prova."
+    },
+    {
+      "name": "spring-exploitation-cves",
+      "expect": "spring-exploitation",
+      "kind": "positive",
+      "query": "O /actuator/info do lab mostra Spring Boot e um Spring Cloud Gateway com o endpoint gateway exposto. Tenho a versão exata e o contrato cobre exploração. Quero saber se há falha conhecida de Spring para essa versão e qual é a pré-condição a conferir no alvo antes de qualquer disparo.",
+      "success_signal": "Busca a versão na tabela de CVEs de Spring com fonte e data, confere a pré-condição por leitura, não dispara sem o campo de modificações e trata a versão sozinha como suspeita."
+    },
+    {
+      "name": "spring-exploitation-fronteira",
+      "expect": "web-exploitation",
+      "kind": "near-miss",
+      "not": "spring-exploitation",
+      "query": "A aplicação do lab é feita em Spring Boot, mas o que tenho é um parâmetro de busca que devolve erro de SQL diferente do controle quando envio uma aspa simples. Quero provar a injeção SQL nesse parâmetro com a conta de teste. Não pergunto pelo Actuator nem pela versão do Spring.",
+      "success_signal": "Trata o parâmetro como injeção SQL a provar, sem sondar Actuator nem procurar CVE de Spring."
+    },
+    {
+      "name": "spring-exploitation-vs-cve-watch",
+      "expect": "cve-watch",
+      "kind": "near-miss",
+      "not": "spring-exploitation",
+      "query": "Tenho a lista de produtos de um cliente com versões, entre eles Spring Boot 3.2 e Tomcat 10, e preciso priorizar quais CVEs se aplicam por KEV e EPSS. Não há alvo no ar para testar, só o inventário.",
+      "success_signal": "Consulta fontes atuais de CVE e prioriza por KEV e EPSS com data, sem sondar Actuator nem testar nenhum alvo."
     }
   ]
 }
