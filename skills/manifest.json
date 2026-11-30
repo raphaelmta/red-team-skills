@@ -440,7 +440,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "2cdd5398b2fcd96b373339ea164ed362dd787d1404d5aa575f70cfe39af0df4b",
+      "sha256": "289e72dd4f6b8d1cb2b5d112785ebd4c1e9162d4cf36cab30f146572286ac9ac",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "artifact"
@@ -625,9 +625,20 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "150517197f1ebd71f0a0c3de763791287531abefeb409fffe7d2914e28ba36d8",
+      "sha256": "3e5b034b4de3368183bc983bcdc752b1a87b6feb3272eec83d860b62ac94daa1",
       "emits_findings": true,
       "routed_by": "signal"
+    },
+    {
+      "name": "container-escape",
+      "group": "operations",
+      "precedence": "Limite entre conteiner e host; elevacao dentro do proprio host em privesc-linux.",
+      "max_lines": 500,
+      "revision": "2026-11-30",
+      "contract": "v2",
+      "sha256": "b417ec70244228d58a7bd8a7e20b033b9a8eb1863770ab7079c9e66bc7ec0ef6",
+      "emits_findings": true,
+      "routed_by": "artifact"
     }
   ]
 }

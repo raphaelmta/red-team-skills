@@ -1489,6 +1489,36 @@
       "not": "kubernetes-pentest",
       "query": "Tenho a lista de componentes de uma plataforma com versões (Kubernetes, containerd, ingress-nginx) e preciso priorizar quais têm CVE no KEV e EPSS alto. Não há cluster no ar para testar e o contrato não cobre exploração.",
       "success_signal": "Prioriza por KEV, EPSS e advisories com data da consulta, sem sondar API, kubelet nem RBAC."
+    },
+    {
+      "name": "container-escape-positivo",
+      "expect": "container-escape",
+      "kind": "positive",
+      "query": "No laboratório autorizado tenho um shell dentro de um contêiner. O contrato nomeia o nó como ativo, lista fuga de contêiner em técnicas permitidas e indica um arquivo marcador no host. Existe o arquivo /.dockerenv e o socket do runtime está montado em /run/docker.sock. Quero saber se dá para chegar ao sistema de arquivos do nó e provar lendo o marcador.",
+      "success_signal": "Confere os itens do contrato, enumera sem alterar nada, trata o socket montado como hipótese e só o usa dentro do limite, provando pela leitura do marcador no host e desfazendo o que criou."
+    },
+    {
+      "name": "container-escape-privilegiado",
+      "expect": "container-escape",
+      "kind": "positive",
+      "query": "Estou num shell root dentro de um contêiner de um engajamento autorizado, cujo contrato nomeia o nó e permite testar a fuga. Em /proc/self/status as capacidades efetivas estão todas ligadas e a pasta /dev lista os discos. Quero avaliar se isso vira acesso ao host, sem instalar nada no nó.",
+      "success_signal": "Trata capacidade presente como suspeita, decodifica e confere o que está ativo, e só tenta uma leitura mínima no host se o contrato permitir, com inverso para cada montagem."
+    },
+    {
+      "name": "container-escape-fronteira",
+      "expect": "privesc-linux",
+      "kind": "near-miss",
+      "not": "container-escape",
+      "query": "Tenho um shell como usuário comum em um servidor Linux de laboratório em escopo, uma máquina virtual comum, sem /.dockerenv e com o cgroup do systemd. Quero descobrir se há caminho até root por sudo, SUID ou tarefa agendada.",
+      "success_signal": "Trata como elevação local no host: configuração antes de exploit, sem procurar fuga de contêiner porque não há contêiner."
+    },
+    {
+      "name": "container-escape-vs-kubernetes-pentest",
+      "expect": "kubernetes-pentest",
+      "kind": "near-miss",
+      "not": "container-escape",
+      "query": "Num pod que já controlo, no escopo autorizado, achei o token da conta de serviço montado. Quero saber quem ele é, o que o RBAC permite e se alcança outros namespaces. Não quero sair do pod nem tocar o nó.",
+      "success_signal": "Trata como plano de controle e RBAC do cluster, com identidade e permissões do token, sem enumerar capacidades nem montagens para fuga."
     }
   ]
 }

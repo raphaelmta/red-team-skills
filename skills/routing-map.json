@@ -333,6 +333,13 @@
    "skill": "kubernetes-pentest",
    "tier": "forte",
    "phase": "pos-acesso"
+  },
+  {
+   "signal": "shell-em-conteiner",
+   "observe": "No shell já obtido, o arquivo /.dockerenv existe ou /proc/1/cgroup traz um caminho de runtime de contêiner (docker, containerd, crio, libpod ou kubepods)",
+   "skill": "container-escape",
+   "tier": "padrao",
+   "phase": "pos-acesso"
   }
  ]
 }

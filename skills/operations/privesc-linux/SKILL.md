@@ -19,6 +19,7 @@ corrupção de memória por último e só com permissão.
 | Situação | Vai para |
 |---|---|
 | Host Windows | `privesc-windows` |
+| Shell dentro de contêiner e a pergunta é cruzar até o host (capacidades, socket do runtime, montagens do host) | `container-escape` |
 | Já é root e a pergunta é impacto, credenciais, lateral, persistência | `post-exploitation` |
 | Serviço em loopback ou sub-rede interna que precisa ser alcançado de fora | `pivoting-tunneling` |
 | Escolher CVE de kernel, sudo ou polkit por produto e versão, com fonte atual | `cve-watch` |
@@ -134,6 +135,7 @@ O que faz um teste válido parecer negativo:
 
 | Resultado | Vai para | Entrega |
 |---|---|---|
+| Shell que está dentro de contêiner e o limite a cruzar é o do host | `container-escape` | Sinal de contêiner e o que já foi enumerado |
 | Root obtido | `post-exploitation` | O vetor reproduzível e o que já foi enumerado |
 | Serviço interno ou sub-rede descobertos | `pivoting-tunneling` | Host, porta ou rede, evidência de escopo |
 | Versão de kernel, sudo ou polkit pede escolha de CVE | `cve-watch` | Produto, versão exata, distribuição |
