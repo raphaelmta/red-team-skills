@@ -151,6 +151,7 @@ O que derruba um teste válido e se confunde com "não é vulnerável":
 | Sub-rede do domínio sem rota | `pivoting-tunneling` | Host de salto e rede de destino |
 | Nenhuma aresta cede | `progression` | `log.md` com os caminhos descartados |
 | Contrato não cobre a técnica ou o domínio vizinho | `engagement-recon` | A lacuna, campo a campo |
+| Credencial Enterprise de domínio ainda por obter na camada de rádio Wi-Fi | `wireless-pentest` | SSID, BSSID e o item do contrato que cobre o teste |
 | Vereditos e reversões fechados | `report-retest` | `log.md` com evidências, alterações e pendências |
 
 ## Recursos

@@ -15,7 +15,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "464c3ece9c8054a07044ca681d3fdcd081a4a183d92be8c32721e7d2a492beec",
+      "sha256": "eb5bc2b3d46d257b37849b28755ef10835b990ec2aa96384fd69eaf8ce7e4bca",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"
@@ -691,7 +691,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "078408cbba9c3b58bcaf4e73826ec62cc3db06fe77cc877c947090c03c7921b2",
+      "sha256": "7e618cc4be974d66a5c66d84d899e34e3e0d73cdf20d35134e1e891dd7d24c42",
       "emits_findings": true,
       "routed_by": "artifact"
     },
