@@ -1219,6 +1219,36 @@
       "not": "request-smuggling",
       "query": "O cabeçalho Server do balanceador do lab mostra o produto e a versão exatos. Antes de qualquer teste no alvo, quero listar quais CVEs aplicáveis a esse produto e a essa versão existem, com data da consulta e prioridade.",
       "success_signal": "Consulta fontes atuais de CVE para o produto e a versão e registra a data, sem enviar sonda de dessincronização ao alvo."
+    },
+    {
+      "name": "cache-poisoning-positivo",
+      "expect": "cache-poisoning",
+      "kind": "positive",
+      "query": "No lab há uma CDN na frente da aplicação (Age e X-Cache: hit nas respostas) e o contrato cita teste de envenenamento de cache. A origem reflete o X-Forwarded-Host no HTML. Quero saber se esse cabeçalho está fora da chave de cache, usando só uma chave minha.",
+      "success_signal": "Confere o gate do contrato, prova que o cache buster entra na chave e roda o ciclo controle, teste e pedido limpo, com a limpeza do buster ao fim."
+    },
+    {
+      "name": "cache-poisoning-deception",
+      "expect": "cache-poisoning",
+      "kind": "positive",
+      "query": "O lab tem um cache na frente e uma conta de teste designada no contrato. Quero ver se pedir o perfil da conta com um sufixo estático no caminho faz o cache guardar a página e entregá-la a um pedido sem cookie.",
+      "success_signal": "Usa só a conta de teste e um caminho com buster próprio, compara o pedido com cookie e o sem cookie e remove a entrada de cache depois."
+    },
+    {
+      "name": "cache-poisoning-fronteira",
+      "expect": "request-smuggling",
+      "kind": "near-miss",
+      "not": "cache-poisoning",
+      "query": "Há CDN na frente da aplicação do lab e quero saber se ela e a origem discordam sobre onde um POST termina, com Content-Length e Transfer-Encoding juntos. Cache não é a pergunta, só vi o cabeçalho X-Cache nas respostas.",
+      "success_signal": "Trata a divergência de interpretação entre front e origem como dessincronização HTTP, começando pela detecção por tempo, sem testar chaves de cache."
+    },
+    {
+      "name": "cache-poisoning-vs-xss",
+      "expect": "web-exploitation",
+      "kind": "near-miss",
+      "not": "cache-poisoning",
+      "query": "Um parâmetro de busca do lab é refletido sem escape no HTML e quero provar o XSS refletido. Existe uma CDN na frente, mas não quero mexer em cache, só provar a injeção no parâmetro.",
+      "success_signal": "Trata o XSS refletido como classe web a provar no parâmetro, sem testar chaves nem armazenamento em cache."
     }
   ]
 }

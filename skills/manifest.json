@@ -292,6 +292,17 @@
       "routed_by": "signal"
     },
     {
+      "name": "cache-poisoning",
+      "group": "operations",
+      "precedence": "Cache web compartilhado e suas chaves; dessincronizacao em request-smuggling.",
+      "max_lines": 500,
+      "revision": "2026-11-30",
+      "contract": "v2",
+      "sha256": "d9f9b38c0107e3df8de4cc00c4857486efe775f9583b32f5dc26cda9a8a221bb",
+      "emits_findings": true,
+      "routed_by": "signal"
+    },
+    {
       "name": "jwt-pentest",
       "group": "operations",
       "precedence": "Falhas em JWT; outras classes web em web-exploitation.",
@@ -525,7 +536,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "51c37acc02dc5efda743caa15c532a4b56643fd55c283154fd97860d0bac7b1e",
+      "sha256": "d2b9bec4a79031871628f87b26d156dd94bb042cb5f98f72d23bf13a3584ca25",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"

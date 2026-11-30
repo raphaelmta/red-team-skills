@@ -167,6 +167,20 @@
    "phase": "exploracao"
   },
   {
+   "signal": "cache-compartilhado",
+   "observe": "Respostas trazem Age maior que zero, X-Cache: hit ou CF-Cache-Status, e a mesma URL repetida volta com acerto",
+   "skill": "cache-poisoning",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "cabecalho-refletido-cacheavel",
+   "observe": "Valor de cabeçalho do pedido (X-Forwarded-Host, Host) aparece no corpo ou em link de uma resposta com Cache-Control público",
+   "skill": "cache-poisoning",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
    "signal": "porta-kerberos-ldap-aberta",
    "observe": "Portas 88, 389 ou 445 respondem em host que anuncia domínio Windows",
    "skill": "active-directory",
