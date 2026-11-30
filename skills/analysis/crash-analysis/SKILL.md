@@ -166,6 +166,15 @@ não demonstram execução de código, leitura ou escrita arbitrária, vazamento
 prova de segurança. Pedido de PoC ou exploit também vai para `binary-exploitation`: daqui sai só a entrada
 que reproduz a falha.
 
+## O que o revisor exige
+
+Esta skill prova a causa da falha, não o impacto; o revisor confirma que a causa raiz é do alvo real e que cada elo da cadeia tem saída colada.
+
+- **Prova mínima de causa raiz confirmada:** crash reproduzido no alvo real, com entrada e interface reais; cadeia causal da origem do valor inválido, por toda modificação, até a operação que falha, cada passo com comando e saída sob `Saída real (rr):` ou `Saída real (gdb):`; operação conferida contra a linha do fonte e o assembly; em bug de memória, endereço calculado à mão igual ao do sanitizer.
+- **Falsos positivos típicos:** crash do harness reconstruído, artefato do depurador, falha de startup do sanitizer, limite de memória ou tempo, recusa do isolamento; linha de outro build; verificação com saída esperada em vez de observada ("provavelmente", "deveria mostrar").
+- **Fora do veredito:** crash, sinal, padrão de endereço ou bytes repetidos num registrador não provam execução de código, leitura ou escrita arbitrária; achado que afirme impacto sem `binary-exploitation` ou `exploitability-validation` fica `inconclusiva`.
+- **Reexecução de leitura:** a checagem mecânica da hipótese (`grep -c 'Saída real ('`, contagem de endereços), reabrir a linha do fonte e rodar `rr replay` ou `gdb` em leitura sobre a gravação ou o core existentes. Reexecutar a entrada no alvo só em ambiente isolado e com o contrato permitindo.
+
 ## Procedimento
 
 ### Diretório de trabalho e registro

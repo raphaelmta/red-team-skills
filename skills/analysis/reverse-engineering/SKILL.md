@@ -162,30 +162,20 @@ Regras de leitura:
 Esta skill não produz `confirmada` nem `descartada`: quem muda um lead de `suspeita` é a skill que o
 testa.
 
+## O que o revisor exige
+
+Esta skill entrega leads estruturais (`suspeita`), nunca vulnerabilidade provada; o revisor confere a camada de evidência de cada afirmação.
+
+- **Prova mínima:** hash do alvo e dos derivados, camada de aplicação identificada, e para cada conclusão a camada que a sustenta (`xref_backed`, `header_backed`, `decompiler_inferred`...), com comando e saída e o limite da busca negativa. Lead classificado "fato estrutural" precisa de cabeçalho ou referência cruzada recuperada; pseudocódigo é inferência.
+- **Falsos positivos típicos:** cabeçalho hostil tomado como decisão (mitigações, assinatura, versão declarada); ausência de metadado lida como "desligado"; chamada a `memcpy`/`system` lida como fluxo de dados; bootloader de empacotador analisado no lugar do programa; offset de arquivo confundido com endereço virtual; "fluxo sem checagem" sem evidência.
+- **Rejeitar:** lead chamado de vulnerabilidade; afirmação de alcançabilidade ou de comportamento sem execução; análise de modo rápido relatada como profunda; `confirmada` ou `descartada` (esta skill só produz `suspeita` e `inconclusiva`).
+- **Reexecução de leitura:** `sha256sum`, `file`, `readelf`, `objdump -d`, `strings` e `rabin2` sobre o artefato em cópia local, no mesmo hash. Nunca executar o alvo.
+
 ## Procedimento
 
 ### Registro de identidade
 
-```text
-alvo: <caminho>   sha256: <hash>   tamanho: <bytes>   tipo: <saída de file / magic>
-camada de aplicação: <ex.: CArchive PyInstaller, app.asar, bundle .NET>  hash: <...>
-derivados: <arquivo extraído> sha256 <...> (de onde, com qual ferramenta e versão)
-perguntas: Q1 ... Q2 ...
-registro: <conclusão> | camada | evidência (comando + saída) | limite da busca | desconhecidos
-```
-
-Rode tudo com `export LC_ALL=C`: com locale traduzido, `readelf` e `objdump` traduzem rótulos e os `grep`
-deixam de casar; em UTF-8, `grep -P` lê `\xf5` como caractere, não como byte.
-
-```bash
-export LC_ALL=C
-file alvo; sha256sum alvo
-xxd -l 64 alvo                                   # magic
-strings -a -n 8 alvo | head -200                 # pistas de runtime e empacotador
-grep -c -aPz 'MEI\x0c\x0b\x0a\x0b\x0e' alvo      # cookie do CArchive PyInstaller (>0 = presente)
-readelf -n alvo 2>/dev/null | grep -E 'NODE_SEA_BLOB|SUI'       # notas ELF de empacotadores JS
-objdump -h alvo 2>/dev/null | grep -E '\.bun|NODE_SEA'          # seções de empacotadores JS
-```
+Rode tudo com `export LC_ALL=C`: com locale traduzido, `readelf` e `objdump` traduzem rótulos e os `grep` deixam de casar. O modelo do registro e os comandos de identificação estão em [nativo-formato-e-build.md](nativo-formato-e-build.md).
 
 ### Roteamento
 

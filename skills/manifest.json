@@ -25,10 +25,12 @@
       "group": "analysis",
       "precedence": "Viabilidade de exploit nativo apos bug identificado; RE anterior em reverse-engineering.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "ace816c27fb4b26586a0536bb267f03108f6987cfa41f7599f1b4bc8fb2f74a4",
-      "description_max": 260
+      "sha256": "d957644d9123c2b699e827960dc293424dd9d9c5398d957b6b9060e68207fe78",
+      "description_max": 260,
+      "routed_by": "artifact",
+      "emits_findings": true
     },
     {
       "name": "breach-exposure",
@@ -48,7 +50,9 @@
       "revision": "2026-11-27",
       "contract": "v2",
       "sha256": "545f27afbf33a163c8753e08922a4d7a5e2f0025b37ef35e5180be9e07498a8a",
-      "description_max": 260
+      "description_max": 260,
+      "routed_by": "artifact",
+      "emits_findings": false
     },
     {
       "name": "company-records",
@@ -75,10 +79,12 @@
       "group": "analysis",
       "precedence": "Crash ou PoC reproduzivel; viabilidade de exploit passa para binary-exploitation.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "a1291ab870557a9ebf641893da1037f30a84560b0da867c199890ce2b23c0412",
-      "description_max": 260
+      "sha256": "d7f2b85eafee82de9b692d5a976e197f4fe7a23b4dce07ed6d93aca2be123936",
+      "description_max": 260,
+      "routed_by": "artifact",
+      "emits_findings": true
     },
     {
       "name": "cve-patch-analysis",
@@ -146,10 +152,12 @@
       "group": "analysis",
       "precedence": "Achado candidato ja triado; crash usa crash-analysis e binario confirmado pode usar binary-exploitation.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "570afa857b6131a7bda0b2947f381499c69b7bf399968229f2dad8c79874e4b7",
-      "description_max": 260
+      "sha256": "d7f7c254e649727cead20b27ae71447a083c77097872243be1e67ce32f909850",
+      "description_max": 260,
+      "routed_by": "artifact",
+      "emits_findings": true
     },
     {
       "name": "frida-instrumentation",
@@ -159,27 +167,33 @@
       "revision": "2026-11-27",
       "contract": "v2",
       "sha256": "8b50c9fe16a680f21ca07ba6db6b2211be0b04624be3c4b7d42f270e561c85b3",
-      "description_max": 260
+      "description_max": 260,
+      "routed_by": "artifact",
+      "emits_findings": false
     },
     {
       "name": "fuzzing",
       "group": "analysis",
       "precedence": "Campanha de fuzzing, harness, corpus e cobertura; crash reproduzivel passa para crash-analysis.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "3f45416b070f8cc8ab81f44487c164229dd77fa8952215e44aab0338e2f24554",
-      "description_max": 260
+      "sha256": "61efdd858534b7fbbe769ca1978973617364db66b77feb864f93ea0f3fa15534",
+      "description_max": 260,
+      "routed_by": "artifact",
+      "emits_findings": true
     },
     {
       "name": "hypothesis-audit",
       "group": "analysis",
       "precedence": "Auditoria sistematica por hipotese; mapa de codigo antes em code-understanding.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "9c3f1681b6d155bcf9586674965c17ecec68d89dafe09a8e0fa01c3882c208f6",
-      "description_max": 260
+      "sha256": "fe01562671bdd045aeb005345247b3984493ecda7e4d30a6bb8d279e9cd81c11",
+      "description_max": 260,
+      "routed_by": "artifact",
+      "emits_findings": true
     },
     {
       "name": "identity-resolution",
@@ -376,10 +390,12 @@
       "group": "analysis",
       "precedence": "Artefato sem fonte; crash concreto vai para crash-analysis.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "4de78ba1095488a7b58f65759f554308ba5535d0af19e1ea4964b6d1968e8790",
-      "description_max": 260
+      "sha256": "209847c36a846652e074859dfc88bc392f496f06af80dcce61add14bdfa3546e",
+      "description_max": 260,
+      "routed_by": "artifact",
+      "emits_findings": true
     },
     {
       "name": "sca-supply-chain",
@@ -396,10 +412,12 @@
       "group": "analysis",
       "precedence": "Saida bruta de scanners; achado candidato passa para exploitability-validation.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "78674bb8570c0d9d5cb0d9d6684d245e2a64d80a8b82f31b05986be7b039ab5f",
-      "description_max": 260
+      "sha256": "10c1534716ec5a74c52a1a2e42793343e5fd0487aa4bb72b7fbb73fbc224779f",
+      "description_max": 260,
+      "routed_by": "artifact",
+      "emits_findings": true
     },
     {
       "name": "web-api-authorization",

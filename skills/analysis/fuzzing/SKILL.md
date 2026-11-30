@@ -149,6 +149,15 @@ Grupo de deduplicação e quantas entradas ele reúne
 Posição na ordem e o motivo
 ```
 
+## O que o revisor exige
+
+Esta skill entrega crashes ordenados e campanha registrada; o revisor não aceita crash sem reprodução fora do fuzzer nem campanha vazia como segurança.
+
+- **Prova mínima de `Crash reproduzível`:** registro de crash com a entrada (sha256), o binário (sha256, build, sanitizers), o comando exato da campanha, o tipo do relatório do sanitizer obtido ao reexecutar a entrada fora do fuzzer e o grupo de deduplicação. A reexecução aparece como saída colada, não como contagem do fuzzer.
+- **Falsos positivos típicos:** crash que só ocorre dentro do fuzzer; exceção esperada (por exemplo `ValueError` de parser) tratada como crash pelo harness; limite de memória ou tempo; `sig:06` lido como classe (com ASAN o sinal não discrimina); crash do harness e não do alvo; vários crashes de uma mesma causa contados separado.
+- **Classe e prioridade:** a ordem é fila de trabalho. Achado que rotule o crash como explorável ou não explorável, ou chame o alvo de seguro após campanha sem crash, é rejeitado; "nada encontrado" exige a cobertura alcançada e a duração.
+- **Reexecução de leitura:** reexecutar a entrada salva uma vez no binário de mesmo hash, em contêiner sem rede, conferir os hashes e o relatório do sanitizer. Não retomar a campanha nem fuzzar serviço do cliente.
+
 ## Procedimento
 
 ### Parâmetros

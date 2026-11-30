@@ -2,6 +2,26 @@
 
 Serve ao ramo nativo do `SKILL.md`, passos 4.1 a 4.4 (ELF, PE, Mach-O). Os gates e as proibições ficam no `SKILL.md`. Estado (2026-11-26): opções de `rabin2` (radare2 6.0.5), `readelf`, `objdump`, `nm` (binutils 2.47.50) e atributos do `pefile` `conferido` contra `--help` em Kali Rolling, sem rodar sobre artefato; `go version -m` e `cargo audit bin` `não verificado` (`não instalado` lá). Em outra versão, confira `--help`.
 
+## Registro de identidade e comandos de identificação
+
+```text
+alvo: <caminho>   sha256: <hash>   tamanho: <bytes>   tipo: <saída de file / magic>
+camada de aplicação: <ex.: CArchive PyInstaller, app.asar, bundle .NET>  hash: <...>
+derivados: <arquivo extraído> sha256 <...> (de onde, com qual ferramenta e versão)
+perguntas: Q1 ... Q2 ...
+registro: <conclusão> | camada | evidência (comando + saída) | limite da busca | desconhecidos
+```
+
+```bash
+export LC_ALL=C
+file alvo; sha256sum alvo
+xxd -l 64 alvo                                   # magic
+strings -a -n 8 alvo | head -200                 # pistas de runtime e empacotador
+grep -c -aPz 'MEI\x0c\x0b\x0a\x0b\x0e' alvo      # cookie do CArchive PyInstaller (>0 = presente)
+readelf -n alvo 2>/dev/null | grep -E 'NODE_SEA_BLOB|SUI'       # notas ELF de empacotadores JS
+objdump -h alvo 2>/dev/null | grep -E '\.bun|NODE_SEA'          # seções de empacotadores JS
+```
+
 ## 4. Binário nativo (ELF / PE / Mach-O)
 
 ### 4.1 Intake e identidade

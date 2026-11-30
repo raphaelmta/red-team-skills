@@ -78,6 +78,16 @@ Transforma a saída bruta de scanners numa lista curta de candidatos defensávei
 
 Esta skill não emite "explorável" nem `confirmada`: quem prova é `exploitability-validation`. Sem cores de semáforo nas notas.
 
+## O que o revisor exige
+
+Esta skill só entrega candidatos; o revisor julga se o candidato foi triado com evidência e nunca o aceita como vulnerabilidade provada.
+
+- **Prova mínima:** o achado cita regra, arquivo e linha lidos no código atual, a classe da fonte (`source_class`) com a linha que a mostra, o sanitizer lido ou a prova de que não há, e a confiança com a pergunta aberta. O trecho do SARIF sozinho não é evidência.
+- **Falso positivo ou supressão sem prova:** descarte exige fonte `internal_value` ou `runtime_constant` lida no código, sanitizer adequado ao sink em todo caminho, ou inalcançabilidade por prova sólida (binary oracle ou tabela de alcançabilidade). "Ninguém chama" e "parece teste" são heurística e mantêm a prioridade baixa.
+- **Falso positivo típico do scanner:** regra casada em teste ou exemplo, valor constante tratado como entrada, sanitizer próprio do framework que a regra não conhece, achado duplicado por caminho de dataflow.
+- **Cobertura:** relatório vazio, timeout, regra pulada ou extração parcial é lacuna `inconclusiva`; "limpo" sem o gate de completude é rejeitado.
+- **Reexecução de leitura:** reabrir os arquivos citados e buscar com `rg -uu`; conferir o SARIF e o hash do alvo; rodar a regra de novo só em cópia local, sem rede.
+
 ## Procedimento
 
 ### Preparar

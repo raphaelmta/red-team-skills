@@ -127,6 +127,15 @@ Um por função: o de maior precedência entre os resultados das suas hipóteses
 | Analisador do compilador, reprodutor | Corroboração mecânica | O resultado vale para aquele teste |
 | Alvo decompilado | Ressalva de evidência | Tipos e pseudocódigo são inferidos: compare com o código de máquina; arquitetura não suportada é limitação, não segurança |
 
+## O que o revisor exige
+
+Esta skill produz hipóteses revisadas por ferramenta; `finding` aqui ainda é `em validação`, não vulnerabilidade provada.
+
+- **Prova mínima de `finding`:** hipótese no formato "se a entrada Y chega ao sink Z sem a checagem W"; ao menos uma validação mecânica no diário (match revisado contra os guards, caminho de dataflow, `sat` ligado às declarações reais ou reprodutor com efeito); caminho até a função (entry point, chamador estático ou explicação de como é alcançada).
+- **Falsos positivos típicos:** match de Semgrep sem leitura dos guards do caminho; `sat` de solver com variáveis livres ou largura e sinal supostos; função sem chamador estático tratada como alcançável; alegação de outro scanner contada como achado; código morto com bug óbvio.
+- **Descarte:** "sem match" só refuta com as três condições (controle duplo da regra, função processada, hipótese dentro do modelo da ferramenta); sem elas é `suspicious`. `clean` sem toda preocupação anterior contabilizada é rejeitado.
+- **Reexecução de leitura:** reabrir a função e os guards citados, rodar de novo a regra ou a consulta registrada em cópia local do código, e conferir o `rg -n -uu` de alcançabilidade. Reprodutor que compila e executa código do alvo só entra se o contrato permitir.
+
 ## Procedimento
 
 ### Modelo de domínio
