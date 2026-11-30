@@ -259,6 +259,17 @@
       "routed_by": "signal"
     },
     {
+      "name": "grpc-pentest",
+      "group": "operations",
+      "precedence": "Servico gRPC e protobuf; logica de autorizacao em web-api-authorization.",
+      "max_lines": 500,
+      "revision": "2026-11-30",
+      "contract": "v2",
+      "sha256": "a6fd6a51cd09c0b9744f0873132d991eabcd451b14f99c30b24227ba4f4a4273",
+      "emits_findings": true,
+      "routed_by": "signal"
+    },
+    {
       "name": "jwt-pentest",
       "group": "operations",
       "precedence": "Falhas em JWT; outras classes web em web-exploitation.",
@@ -444,7 +455,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "209847c36a846652e074859dfc88bc392f496f06af80dcce61add14bdfa3546e",
+      "sha256": "98d7e3efce9156ade6f4292647d94aa39398444394df52c9bce7cce1cabb7494",
       "description_max": 260,
       "routed_by": "artifact",
       "emits_findings": true
@@ -480,7 +491,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "00be80e79f2b6e72e81ce24d059dae85ea71fb4b539ca5a018a0ef59d79cd1b2",
+      "sha256": "ae1758a7aa86fde24d1e0f5c2d5e82b24217fa9e89013cd6d9341c95a01eb53f",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"

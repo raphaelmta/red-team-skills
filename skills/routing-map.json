@@ -125,6 +125,20 @@
    "phase": "exploracao"
   },
   {
+   "signal": "grpc-servico",
+   "observe": "Resposta com content-type application/grpc, ou serviço grpc.reflection.v1.ServerReflection respondendo à listagem",
+   "skill": "grpc-pentest",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "grpc-web-cliente",
+   "observe": "Pedido do cliente web a um método usa content-type application/grpc-web ou application/grpc-web-text",
+   "skill": "grpc-pentest",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
    "signal": "porta-kerberos-ldap-aberta",
    "observe": "Portas 88, 389 ou 445 respondem em host que anuncia domínio Windows",
    "skill": "active-directory",

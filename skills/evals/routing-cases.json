@@ -1129,6 +1129,36 @@
       "not": "graphql-pentest",
       "query": "Numa API GraphQL do lab, uma sonda com aspas simples no argumento de busca já devolveu erro de banco diferente do controle. Quero confirmar a injeção SQL nesse argumento e provar o banco e o usuário atuais.",
       "success_signal": "Trata a injeção SQL como a classe a confirmar, com a sonda como ponto de partida, sem voltar ao mapeamento do GraphQL."
+    },
+    {
+      "name": "grpc-pentest-positivo",
+      "expect": "grpc-pentest",
+      "kind": "positive",
+      "query": "No lab encontrei uma porta que responde com content-type application/grpc e a reflexão de servidor está ligada. Tenho uma conta de teste e quero listar os serviços e métodos e ver quais respondem sem o metadado de autenticação.",
+      "success_signal": "Confirma o serviço com uma chamada de controle, lista serviços e métodos pela reflexão, compara a chamada com e sem o metadado e lê o status no trailer."
+    },
+    {
+      "name": "grpc-pentest-sem-proto",
+      "expect": "grpc-pentest",
+      "kind": "positive",
+      "query": "O front web do lab fala gRPC-Web com o backend e a reflexão está desligada. Não tenho o .proto, só as chamadas capturadas no navegador com a conta de teste. Quero descobrir quais métodos existem e como o serviço reage a uma mensagem com prefixo de tamanho errado.",
+      "success_signal": "Sonda nomes colhidos do que foi capturado pelo contraste de UNIMPLEMENTED, envia uma única mensagem malformada pequena e registra status e mensagem de erro, sem lista de palavras."
+    },
+    {
+      "name": "grpc-pentest-fronteira",
+      "expect": "web-api-authorization",
+      "kind": "near-miss",
+      "not": "grpc-pentest",
+      "query": "O serviço gRPC do lab já foi mapeado: tenho a lista de métodos e as chamadas em arquivo. Com duas contas de teste do mesmo papel quero ver se a conta A lê, pelo identificador, um registro criado pela conta B e se o método de administração responde ao papel comum.",
+      "success_signal": "Monta a matriz de contas e objetos e testa autorização por objeto e por papel, sem repetir o mapeamento do gRPC."
+    },
+    {
+      "name": "grpc-pentest-vs-reverse-engineering",
+      "expect": "reverse-engineering",
+      "kind": "near-miss",
+      "not": "grpc-pentest",
+      "query": "Tenho só o binário de um cliente de linha de comando em Go de um serviço do lab e nenhum acesso à rede do serviço. Quero recuperar, por análise estática do arquivo, os nomes dos serviços e métodos e reconstruir o .proto embutido nele.",
+      "success_signal": "Trata o binário como artefato sem fonte e extrai descritores e nomes por análise estática, sem chamar o serviço."
     }
   ]
 }

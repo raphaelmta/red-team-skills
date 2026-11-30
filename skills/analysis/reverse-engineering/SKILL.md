@@ -26,6 +26,7 @@ onde está a camada de aplicação, o que ele faz ou o que mudou entre duas vers
 | Observar um processo em execução com hooks | `frida-instrumentation` |
 | Avaliar APK ou app Android: manifesto, componentes, assinatura, leitura do Java decompilado, armazenamento, proxy | `mobile-android` |
 | Avaliar IPA ou app iOS | `mobile-ios` |
+| Serviço gRPC acessível a testar, ou `.proto` já em mãos | `grpc-pentest` |
 | Falha de memória já identificada; a pergunta é mitigação, primitiva e gadget | `binary-exploitation` |
 | Lead que precisa virar achado com prova de alcançabilidade | `exploitability-validation` |
 
@@ -294,6 +295,7 @@ executando, ou quando não está claro qual artefato é o alvo.
 | Fronteira de parser com contrato chamável | `fuzzing` | Função, ABI do contrato e amostras de entrada |
 | APK ou IPA em que a pergunta virou avaliação do app | `mobile-android`, `mobile-ios` | Hash do pacote e o mapa de bibliotecas nativas e JNI |
 | Indícios de que o artefato é malicioso | `malware-analysis` | Registro de identidade e os indícios |
+| Nomes de serviço e método (ou `.proto`) recuperados do artefato e serviço em escopo a testar | `grpc-pentest` | Nomes recuperados e hash do artefato de onde saíram |
 | Perguntas respondidas, sem lead a seguir | `report-retest` | O registro da análise |
 
 ## Recursos
