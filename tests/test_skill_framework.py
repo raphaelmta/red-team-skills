@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import yaml
@@ -297,6 +298,71 @@ class SkillFrameworkTests(unittest.TestCase):
         self.assertNotIn("origin term", self.issues())
         (self.root / ".origin-terms").write_text("# local\nprojetoalheio\n")
         self.assertIn("one: origin term: ProjetoAlheio", self.issues())
+
+    # --- manifest fields: findings, routing, description limits ---------------
+
+    def set_description(self, text):
+        body = self.one.read_text().split("---", 2)
+        frontmatter = yaml.safe_load(body[1])
+        self.one.write_text("---" + body[1].replace(frontmatter["description"], text) + "---" + body[2])
+
+    def test_description_over_default_limit_fails(self):
+        self.set_description("x" * 221)
+        self.write_manifest()
+        self.assertIn("one: description has 221 characters, limit 220", self.issues())
+
+    def test_description_max_override_accepts(self):
+        self.set_description("x" * 221)
+        self.entries[0]["description_max"] = 260
+        self.write_manifest()
+        self.assertNotIn("characters, limit", self.issues())
+        self.set_description("x" * 261)
+        self.write_manifest()
+        self.assertIn("description has 261 characters, limit 260", self.issues())
+
+    def test_total_descriptions_ceiling(self):
+        _, _, ok = skill_framework.validate(self.root, self.manifest)
+        self.assertEqual(ok, [])
+        with mock.patch.object(skill_framework, "DESCRIPTIONS_TOTAL_MAX", 40):
+            _, _, issues = skill_framework.validate(self.root, self.manifest)
+        self.assertIn("descriptions total 47 characters, limit 40", "\n".join(issues))
+
+    def test_emits_findings_requires_reviewer_section(self):
+        self.entries[0]["emits_findings"] = True
+        self.write_manifest()
+        self.assertIn("one: emits_findings requires section 'O que o revisor exige'", self.issues())
+        self.one.write_text(self.one.read_text().replace("## Referências", "## O que o revisor exige\nx\n## Referências"))
+        self.write_manifest()
+        self.assertNotIn("emits_findings", self.issues())
+
+    def test_emits_findings_false_needs_no_section(self):
+        self.entries[0]["emits_findings"] = False
+        self.write_manifest()
+        self.assertNotIn("emits_findings", self.issues())
+
+    def test_invalid_routed_by_fails(self):
+        self.entries[0]["routed_by"] = "magic"
+        self.write_manifest()
+        self.assertIn("one: invalid routed_by: magic", self.issues())
+        for value in ("signal", "artifact"):
+            self.entries[0]["routed_by"] = value
+            self.write_manifest()
+            self.assertNotIn("routed_by", self.issues())
+
+    def test_target_lists_skill_without_new_fields(self):
+        out = self.run_cli("validate", "--target").stdout
+        self.assertIn("one: missing emits_findings", out)
+        self.assertIn("one: missing routed_by", out)
+        self.entries[0].update(emits_findings=False, routed_by="signal")
+        self.write_manifest()
+        out = self.run_cli("validate", "--target").stdout
+        self.assertNotIn("one: missing emits_findings", out)
+        self.assertNotIn("one: missing routed_by", out)
+
+    def test_validate_passes_without_new_fields(self):
+        out = self.issues()
+        self.assertNotIn("emits_findings", out)
+        self.assertNotIn("routed_by", out)
 
     def test_legacy_contract_skips_section_check(self):
         self.one.write_text(self.one.read_text() + "\n[self](SKILL.md)\n")

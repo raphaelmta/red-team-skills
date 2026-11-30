@@ -56,6 +56,11 @@ NEXT_SECTION = re.compile(r"^##\s+(?:\d+\.\s*)?Próxima skill.*?\n(.*?)(?=^##\s|
 SLUG = re.compile(r"`([a-z0-9*-]+)`")
 BUILD_PROVENANCE = re.compile(r"conforme o design|design do grupo|fora deste guia", re.IGNORECASE)
 ORIGIN_TERMS = ".origin-terms"
+# Descriptions are always in the agents' context: each one and their sum are capped.
+DESCRIPTION_MAX = 220
+DESCRIPTIONS_TOTAL_MAX = 12800
+ROUTED_BY = ("signal", "artifact")
+REVIEWER_HEADING = re.compile(r"^##\s+(?:\d+\.\s*)?O que o revisor exige", re.IGNORECASE | re.MULTILINE)
 
 
 def prose_lines(text: str) -> list[tuple[int, str]]:
@@ -214,6 +219,7 @@ def validate(
     all_names = {entry["name"] for entry in entries if isinstance(entry, dict) and isinstance(entry.get("name"), str)}
     passages = routing_passages(routing, all_names)
     forbidden = origin_terms(root)
+    description_total = 0
     for entry in entries:
         if not isinstance(entry, dict):
             issues.append("invalid manifest entry")
@@ -236,6 +242,14 @@ def validate(
             issues.append(f"{name}: generic precedence")
         else:
             precedences[precedence] = name
+        if "routed_by" in entry and entry["routed_by"] not in ROUTED_BY:
+            issues.append(f"{name}: invalid routed_by: {entry['routed_by']}")
+        if "emits_findings" in entry and not isinstance(entry["emits_findings"], bool):
+            issues.append(f"{name}: invalid emits_findings: {entry['emits_findings']}")
+        limit = entry.get("description_max", DESCRIPTION_MAX)
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+            issues.append(f"{name}: invalid description_max: {limit}")
+            limit = DESCRIPTION_MAX
         if not isinstance(entry.get("revision"), str) or not DATE.fullmatch(entry["revision"]):
             issues.append(f"{name}: invalid revision")
         cap = entry.get("max_lines")
@@ -272,6 +286,9 @@ def validate(
         if not isinstance(description, str) or not description.strip() or len(description) > 1024:
             issues.append(f"{name}: invalid description (must be 1..1024 characters)")
         else:
+            description_total += len(description)
+            if len(description) > limit:
+                issues.append(f"{name}: description has {len(description)} characters, limit {limit}")
             for match in BROKEN_SLUG.findall(" ".join(description.split())):
                 issues.append(f"{name}: broken slug in description: {match}")
         if not re.search(r"^## .*Refer[êe]ncias", body, re.MULTILINE | re.IGNORECASE):
@@ -284,6 +301,12 @@ def validate(
                     issues.append(f"{name}: contract v1 missing section: {title}")
             if "```" in body and not any(word in body for word in VERIFICATION_WORDS):
                 issues.append(f"{name}: contract v1 missing verification status (executado/conferido/não verificado)")
+        if entry.get("emits_findings") is True and not REVIEWER_HEADING.search(body):
+            issues.append(f"{name}: emits_findings requires section 'O que o revisor exige'")
+        if preview and contract == "v2":
+            for field in ("emits_findings", "routed_by"):
+                if field not in entry:
+                    issues.append(f"{name}: missing {field}")
         if contract == "v2":
             issues += validate_v2(name, folder, body, all_names, passages.get(name, set()))
         for document in sorted(folder.rglob("*.md")):
@@ -306,6 +329,8 @@ def validate(
             issues.append(f"{name}: content changed since revision {entry.get('revision')} (run: stamp {name})")
         if routing is not None and f"`{name}`" not in routing:
             issues.append(f"{name}: missing from {ROUTING_DOC}")
+    if description_total > DESCRIPTIONS_TOTAL_MAX:
+        issues.append(f"descriptions total {description_total} characters, limit {DESCRIPTIONS_TOTAL_MAX}")
     known = {skill_dir(root, entry) for entry in valid_entries}
     for path in sorted((root / "skills").rglob("SKILL.md")):
         if path.parent not in known:

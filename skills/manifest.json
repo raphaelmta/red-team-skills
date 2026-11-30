@@ -12,7 +12,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "cb8d6ea566287a40dc2264de520b8918a03dd768655b1224342b260f749c5b0f"
+      "sha256": "cb8d6ea566287a40dc2264de520b8918a03dd768655b1224342b260f749c5b0f",
+      "description_max": 260
     },
     {
       "name": "binary-exploitation",
@@ -21,7 +22,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "ace816c27fb4b26586a0536bb267f03108f6987cfa41f7599f1b4bc8fb2f74a4"
+      "sha256": "ace816c27fb4b26586a0536bb267f03108f6987cfa41f7599f1b4bc8fb2f74a4",
+      "description_max": 260
     },
     {
       "name": "breach-exposure",
@@ -30,7 +32,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "a1f1b769548fbada424044c73e362191f26cb3b96c934b1dc2015b67b870c1c3"
+      "sha256": "a1f1b769548fbada424044c73e362191f26cb3b96c934b1dc2015b67b870c1c3",
+      "description_max": 260
     },
     {
       "name": "code-understanding",
@@ -39,7 +42,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "545f27afbf33a163c8753e08922a4d7a5e2f0025b37ef35e5180be9e07498a8a"
+      "sha256": "545f27afbf33a163c8753e08922a4d7a5e2f0025b37ef35e5180be9e07498a8a",
+      "description_max": 260
     },
     {
       "name": "company-records",
@@ -48,7 +52,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "8e79b241b8f930ce6d63f1fd37df5db769844d2cb5bfd2e5b4a6f17c382558a3"
+      "sha256": "8e79b241b8f930ce6d63f1fd37df5db769844d2cb5bfd2e5b4a6f17c382558a3",
+      "description_max": 260
     },
     {
       "name": "connection-mapping",
@@ -57,7 +62,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "e83e4c245193e3b3b57d989c48865b56f4ebdbc6a033b09d685557c573c803fc"
+      "sha256": "e83e4c245193e3b3b57d989c48865b56f4ebdbc6a033b09d685557c573c803fc",
+      "description_max": 260
     },
     {
       "name": "crash-analysis",
@@ -66,7 +72,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "a1291ab870557a9ebf641893da1037f30a84560b0da867c199890ce2b23c0412"
+      "sha256": "a1291ab870557a9ebf641893da1037f30a84560b0da867c199890ce2b23c0412",
+      "description_max": 260
     },
     {
       "name": "cve-patch-analysis",
@@ -75,7 +82,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "967a13d8e51c8a3625a2f20b22fbbd15c9764ed63a0cf9b0345bdd2499b2c60c"
+      "sha256": "967a13d8e51c8a3625a2f20b22fbbd15c9764ed63a0cf9b0345bdd2499b2c60c",
+      "description_max": 260
     },
     {
       "name": "cve-watch",
@@ -84,7 +92,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "7236310c76e61ed3fe1838b4ee2ef715cdeacd3f5279f45f768c6e4fab5c2ca7"
+      "sha256": "7236310c76e61ed3fe1838b4ee2ef715cdeacd3f5279f45f768c6e4fab5c2ca7",
+      "description_max": 260
     },
     {
       "name": "digital-footprint",
@@ -93,7 +102,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "52753c3c52350d06632e8a886a58e059025ed2daabb70a64f93dce1f46da8844"
+      "sha256": "52753c3c52350d06632e8a886a58e059025ed2daabb70a64f93dce1f46da8844",
+      "description_max": 260
     },
     {
       "name": "engagement-recon",
@@ -102,7 +112,8 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "1f0be0830484426c63ea66a926639fc108fdd690466f7908bbbd65f895e1f53f"
+      "sha256": "1f0be0830484426c63ea66a926639fc108fdd690466f7908bbbd65f895e1f53f",
+      "description_max": 260
     },
     {
       "name": "evidence-assessment",
@@ -111,7 +122,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "df05bc186f4c709680d90149618b9d63ac24a3621be62d6786ed65800bed04a8"
+      "sha256": "df05bc186f4c709680d90149618b9d63ac24a3621be62d6786ed65800bed04a8",
+      "description_max": 260
     },
     {
       "name": "exploitability-validation",
@@ -120,7 +132,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "570afa857b6131a7bda0b2947f381499c69b7bf399968229f2dad8c79874e4b7"
+      "sha256": "570afa857b6131a7bda0b2947f381499c69b7bf399968229f2dad8c79874e4b7",
+      "description_max": 260
     },
     {
       "name": "frida-instrumentation",
@@ -129,7 +142,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "8b50c9fe16a680f21ca07ba6db6b2211be0b04624be3c4b7d42f270e561c85b3"
+      "sha256": "8b50c9fe16a680f21ca07ba6db6b2211be0b04624be3c4b7d42f270e561c85b3",
+      "description_max": 260
     },
     {
       "name": "fuzzing",
@@ -138,7 +152,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "3f45416b070f8cc8ab81f44487c164229dd77fa8952215e44aab0338e2f24554"
+      "sha256": "3f45416b070f8cc8ab81f44487c164229dd77fa8952215e44aab0338e2f24554",
+      "description_max": 260
     },
     {
       "name": "hypothesis-audit",
@@ -147,7 +162,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "9c3f1681b6d155bcf9586674965c17ecec68d89dafe09a8e0fa01c3882c208f6"
+      "sha256": "9c3f1681b6d155bcf9586674965c17ecec68d89dafe09a8e0fa01c3882c208f6",
+      "description_max": 260
     },
     {
       "name": "identity-resolution",
@@ -156,7 +172,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "5fbe6806a40cad1445572a4c42b7b99f42fff846b98c6b872e588b1e47af4c3e"
+      "sha256": "5fbe6806a40cad1445572a4c42b7b99f42fff846b98c6b872e588b1e47af4c3e",
+      "description_max": 260
     },
     {
       "name": "investigation-intake",
@@ -165,7 +182,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "1b215ee91a2bcec062935156e2d55a032f94818e3065963736019d88b60ee2b3"
+      "sha256": "1b215ee91a2bcec062935156e2d55a032f94818e3065963736019d88b60ee2b3",
+      "description_max": 260
     },
     {
       "name": "investigation-report",
@@ -174,7 +192,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "b67e8c02c28ce7bd2c9f71a22ecf861d32ff99be426e310eb937e1c1d934f8f7"
+      "sha256": "b67e8c02c28ce7bd2c9f71a22ecf861d32ff99be426e310eb937e1c1d934f8f7",
+      "description_max": 260
     },
     {
       "name": "jwt-pentest",
@@ -183,7 +202,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "43279e5d40e41333bef7178d7be69668f94a958a65a93ead6969c5fca2b8f9f6"
+      "sha256": "43279e5d40e41333bef7178d7be69668f94a958a65a93ead6969c5fca2b8f9f6",
+      "description_max": 260
     },
     {
       "name": "malware-analysis",
@@ -192,7 +212,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "ec99ba149c17acf3b03dea82831273e0d2b3c9435b9bd86ed033569546f8edd2"
+      "sha256": "ec99ba149c17acf3b03dea82831273e0d2b3c9435b9bd86ed033569546f8edd2",
+      "description_max": 260
     },
     {
       "name": "mobile-android",
@@ -201,7 +222,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "19a74ba70cda15f8911debcbd3c9bc55d5fc1c7c14720cff272f2b6ed0668143"
+      "sha256": "19a74ba70cda15f8911debcbd3c9bc55d5fc1c7c14720cff272f2b6ed0668143",
+      "description_max": 260
     },
     {
       "name": "mobile-ios",
@@ -210,7 +232,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "e0c67224eeea8ba0ce18bb30d870a8f22d92fee62c3b27a507b045afbb2294c7"
+      "sha256": "e0c67224eeea8ba0ce18bb30d870a8f22d92fee62c3b27a507b045afbb2294c7",
+      "description_max": 260
     },
     {
       "name": "oss-forensics",
@@ -219,7 +242,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "84ef09ce040d7732c3f76bf37ef386e517c295da302d09d08dbf6912012cd2ae"
+      "sha256": "84ef09ce040d7732c3f76bf37ef386e517c295da302d09d08dbf6912012cd2ae",
+      "description_max": 260
     },
     {
       "name": "payload-delivery",
@@ -228,7 +252,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "7d6e8bd9acb6fa6b6697c08384202dda5e04b0896979eabe1d50beaf5d2ef7b1"
+      "sha256": "7d6e8bd9acb6fa6b6697c08384202dda5e04b0896979eabe1d50beaf5d2ef7b1",
+      "description_max": 260
     },
     {
       "name": "person-records",
@@ -237,7 +262,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "b3ea963ff18c58ffda30e6d64bc3a6f525644be7b44643d8442a0a76116b7d1b"
+      "sha256": "b3ea963ff18c58ffda30e6d64bc3a6f525644be7b44643d8442a0a76116b7d1b",
+      "description_max": 260
     },
     {
       "name": "php-exploitation",
@@ -246,7 +272,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "4448436d2afaf45baa7d7552dcbe27c2991a3d7dd4715f0b7cfc51e5df37221b"
+      "sha256": "4448436d2afaf45baa7d7552dcbe27c2991a3d7dd4715f0b7cfc51e5df37221b",
+      "description_max": 260
     },
     {
       "name": "pivoting-tunneling",
@@ -255,7 +282,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "75dae16963ca2dfe8859defc4ef3a9f69929f69a8abf6261140fb26bec38f179"
+      "sha256": "75dae16963ca2dfe8859defc4ef3a9f69929f69a8abf6261140fb26bec38f179",
+      "description_max": 260
     },
     {
       "name": "post-exploitation",
@@ -264,7 +292,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "7a099d8a2dc0fbb4d4b94c8e536663ca697adf41b24127c2e7a46931a2bfa248"
+      "sha256": "7a099d8a2dc0fbb4d4b94c8e536663ca697adf41b24127c2e7a46931a2bfa248",
+      "description_max": 260
     },
     {
       "name": "privesc-linux",
@@ -273,7 +302,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "da20afb6ae730e346013c134d663668c8ef3a6e822655c25c656a832132c72bd"
+      "sha256": "da20afb6ae730e346013c134d663668c8ef3a6e822655c25c656a832132c72bd",
+      "description_max": 260
     },
     {
       "name": "privesc-windows",
@@ -282,7 +312,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "ad304e2233ebeb177ac4a04dda18f3f4ff5753234fc0d49eeed56b4681a0ab7a"
+      "sha256": "ad304e2233ebeb177ac4a04dda18f3f4ff5753234fc0d49eeed56b4681a0ab7a",
+      "description_max": 260
     },
     {
       "name": "progression",
@@ -291,7 +322,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "8e1f175a1b1422862edf7bbe01e43951b26c59e90cfd99f376131bc1191e1440"
+      "sha256": "8e1f175a1b1422862edf7bbe01e43951b26c59e90cfd99f376131bc1191e1440",
+      "description_max": 260
     },
     {
       "name": "report-retest",
@@ -300,7 +332,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "fead649f2e2146c767fb7e61f6ab8afcaff5c679e5f308d24e4ea3e0b531800f"
+      "sha256": "fead649f2e2146c767fb7e61f6ab8afcaff5c679e5f308d24e4ea3e0b531800f",
+      "description_max": 260
     },
     {
       "name": "reverse-engineering",
@@ -309,7 +342,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "4de78ba1095488a7b58f65759f554308ba5535d0af19e1ea4964b6d1968e8790"
+      "sha256": "4de78ba1095488a7b58f65759f554308ba5535d0af19e1ea4964b6d1968e8790",
+      "description_max": 260
     },
     {
       "name": "sca-supply-chain",
@@ -318,7 +352,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "343d84557620c6c290ee12d2f7f808ef49bacce28f45d0c780f3a42dbfb0ad96"
+      "sha256": "343d84557620c6c290ee12d2f7f808ef49bacce28f45d0c780f3a42dbfb0ad96",
+      "description_max": 260
     },
     {
       "name": "static-analysis-triage",
@@ -327,7 +362,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "78674bb8570c0d9d5cb0d9d6684d245e2a64d80a8b82f31b05986be7b039ab5f"
+      "sha256": "78674bb8570c0d9d5cb0d9d6684d245e2a64d80a8b82f31b05986be7b039ab5f",
+      "description_max": 260
     },
     {
       "name": "web-api-authorization",
@@ -336,7 +372,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "6e963de624ee3133067a2864cdb2f6f1fb168d88f556b3337fb4dfa02acd8dde"
+      "sha256": "6e963de624ee3133067a2864cdb2f6f1fb168d88f556b3337fb4dfa02acd8dde",
+      "description_max": 260
     },
     {
       "name": "web-exploitation",
@@ -345,7 +382,8 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "f39602ee5f0829d0784fa66aaaa6cf249fee7c9574e193c7501427650ae1ad6a"
+      "sha256": "f39602ee5f0829d0784fa66aaaa6cf249fee7c9574e193c7501427650ae1ad6a",
+      "description_max": 260
     }
   ]
 }

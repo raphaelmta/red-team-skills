@@ -39,6 +39,18 @@ O framework é `skills/`, `docs/`, `tools/`, `tests/` e os links em `.claude/ski
 - A nota "Estado de verificação" de cada skill registra contra qual sistema e versão os comandos foram conferidos. Em outro sistema ou versão, confira `--help` antes de usar: a conferência não acompanha a skill.
 - `routing_eval.py` precisa do CLI `claude` ou `codex` instalado e autenticado; é o único componente com dependência externa além do PyYAML, e o resto funciona sem ele.
 
+## Campos do manifesto
+
+Além de `name`, `group`, `precedence`, `max_lines`, `revision`, `contract` e `sha256`, cada entrada aceita três campos opcionais:
+
+| Campo | Valores | Efeito |
+|---|---|---|
+| `emits_findings` | `true` \| `false` | `true` exige a seção `O que o revisor exige` no `SKILL.md` |
+| `routed_by` | `"signal"` \| `"artifact"` | Como a skill é acionada: por sinal observado ou por artefato recebido; outro valor reprova |
+| `description_max` | inteiro | Substitui o limite de descrição da skill (padrão 220 caracteres) |
+
+Limites de descrição, contados em caracteres e não em bytes: cada descrição tem no máximo 220 caracteres, salvo `description_max` na entrada (as 38 skills iniciais têm 260), e a soma de todas fica em no máximo 12800. `validate --target` lista a skill v2 sem `emits_findings` ou sem `routed_by`; o `validate` comum não reprova a falta.
+
 ## Comandos
 
 Tudo roda da raiz do projeto, com Python 3 e as dependências de `tools/requirements.txt`.
@@ -77,8 +89,9 @@ Ordem das seções:
 3. `Entrada exigida` (tabela "Entrada | Se faltar").
 4. `Fluxo de decisão`: até 15 passos numerados, cada um com o gate que o libera e o recurso a abrir naquele ramo. Começa antes da linha 80.
 5. Regras e limites: gates, proibições, limites de escopo e a tabela de vereditos ("condição → veredito → estado do contrato"), incluindo erro de ferramenta e pedido parcial.
-6. Procedimento: só o que muda decisão ou que o agente erraria sem ler.
-7. `Critério de saída` (condições observáveis, com a saída reduzida para pedido parcial), `Próxima skill` (slug entre crases e o artefato entregue), `Recursos` (em que situação abrir cada um), `Referências`.
+6. `O que o revisor exige` (só em skill com `emits_findings: true`, logo depois de Regras e limites): o que conta como prova na classe de achado; os falsos positivos típicos; o que o revisor reexecuta para confirmar.
+7. Procedimento: só o que muda decisão ou que o agente erraria sem ler.
+8. `Critério de saída` (condições observáveis, com a saída reduzida para pedido parcial), `Próxima skill` (slug entre crases e o artefato entregue), `Recursos` (em que situação abrir cada um), `Referências`.
 
 Regras que o `validate` cobra de uma skill `v2`:
 
