@@ -50,7 +50,7 @@ Só com dois IdPs em escopo, ambos de teste. Inicie o fluxo pelo IdP A e, no cal
 
 ## SSO e vinculação de conta
 
-Com o IdP externo de teste, crie ali uma conta com o e-mail da conta vítima de teste, **sem verificar o e-mail**, e entre no cliente por esse IdP. Aceito = o cliente vincula por e-mail sem exigir e-mail verificado e entra na conta vítima. Aja só com as duas contas de teste.
+Com o IdP externo de teste, crie ali uma conta com o e-mail da conta vítima de teste, **sem verificar o e-mail**, e entre no cliente por esse IdP. Aceito = o cliente vincula por e-mail sem exigir e-mail verificado e entra na conta vítima. Aja só com as duas contas de teste. Gate: "Persistência e modificações" respondido; a conta criada no IdP e o vínculo criado no cliente são estado novo. Desfaz, ao fim: apague a conta de teste criada no IdP (página de conta ou administração do IdP de teste), e no cliente desvincule o IdP externo da conta vítima de teste ou apague a conta criada pelo login; se algum dos dois não puder ser removido, registre pendência com o motivo.
 
 ## Registro dinâmico (gate: "Persistência e modificações")
 

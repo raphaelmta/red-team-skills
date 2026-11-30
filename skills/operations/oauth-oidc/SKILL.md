@@ -29,7 +29,7 @@ Testa se o fluxo de autorização delegada e de login único valida de fato o de
 | Duas contas de teste designadas, atacante e vítima, no IdP e no cliente | Peça as contas. Conta de usuário real não entra, nem como vítima |
 | Endpoint de autorização e de token (descoberta ou captura do fluxo legítimo) | Capture o fluxo legítimo da conta atacante antes de variar qualquer parâmetro |
 | Para `redirect_uri` apontando para fora do cliente: listener aprovado em "Provas OOB e cloud" | Teste só a aceitação ou rejeição do valor pelo IdP, sem completar o consentimento; `inconclusiva` para a entrega |
-| Para registro dinâmico de cliente ou consentimento criado: "Persistência e modificações" respondido | Não registre nem conceda; registre a lacuna |
+| Para registro dinâmico de cliente, consentimento, conta criada no IdP ou vínculo de conta no cliente: "Persistência e modificações" respondido | Não registre, não conceda, não crie conta; registre a lacuna |
 | IdP que pertence a terceiro (SaaS de identidade) | Teste só o lado do cliente e o uso do IdP como o contrato permite; o IdP em si é terceiro e fica fora |
 
 ## Fluxo de decisão
@@ -42,9 +42,9 @@ Testa se o fluxo de autorização delegada e de login único valida de fato o de
 6. **Troca do código**: o código serve duas vezes, serve com outro `redirect_uri` ou com outro cliente? Um pedido a mais por teste, no limite. Mesmo recurso.
 7. **Escopos e consentimento**: o pedido aceita escopo além do registrado ou do mostrado ao usuário? A resposta traz o escopo efetivo? Mesmo recurso.
 8. **Mais de um IdP ou `iss` ausente**: a resposta de um IdP é aceita como se fosse de outro (mistura de IdP)? Só com os dois IdPs em escopo. Mesmo recurso.
-9. **SSO e vinculação de conta**: login por IdP externo entra em conta existente por e-mail igual, sem verificação? Só com as duas contas de teste. Mesmo recurso.
+9. **SSO e vinculação de conta**: login por IdP externo entra em conta existente por e-mail igual, sem verificação? Só com as duas contas de teste e com "Persistência e modificações" respondido; sem ele, `inconclusiva`. Mesmo recurso.
 10. **Prova mínima de impacto**: o código ou token da sessão da conta vítima chega ao atacante (por `redirect_uri`, `state` ou vinculação) e é trocado por um token que lê **um** recurso da conta vítima. Gate: listener aprovado. Um pedido de leitura; não navegue.
-11. **Desfazer e registrar**: revogue tokens e consentimentos criados, remova clientes registrados, encerre o listener, e registre um veredito por teste no `log.md`.
+11. **Desfazer e registrar**: revogue tokens e consentimentos criados, remova clientes registrados, contas criadas no IdP e vínculos criados no cliente, encerre o listener, e registre um veredito por teste no `log.md`.
 
 Pedido parcial ("o `redirect_uri` é validado?", "o PKCE é exigido?") executa os passos 1 e 2, o passo pedido e, se aceito, o 10 dentro do gate.
 
@@ -57,6 +57,7 @@ Pedido parcial ("o `redirect_uri` é validado?", "o PKCE é exigido?") executa o
 - **Pedido de autorização completado gera consentimento e código.** Cada pedido que chega ao fim cria estado na conta de teste; some ao "Limite de taxa" e reverta ao final (passo 11).
 - **Login por IdP é tentativa de autenticação.** Cada login completado soma ao campo "Tentativas de autenticação"; não há força bruta de código, `state` ou segredo de cliente.
 - **Segredo de cliente achado é dado sensível.** Guarde conforme "Dados e credenciais"; não o use além de provar a troca de código da conta de teste.
+- **Conta criada no IdP e vínculo no cliente (passo 9) são estado novo.** Só com item nominal em "Persistência e modificações"; a remoção das duas fica no recurso, na seção do teste.
 - **Registro dinâmico cria cliente no IdP.** Só com item nominal em "Persistência e modificações"; o comando de remoção fica no recurso, ao lado do registro.
 - **Nenhum teste de disponibilidade** do IdP: nada de rajada de pedidos de autorização ou de troca de código.
 
@@ -99,7 +100,7 @@ Prova mínima é o código ou o token obtido pela conta de teste atacante dando 
 - Fluxo legítimo capturado como controle positivo, com tipo de fluxo, PKCE, `state` e `nonce` anotados.
 - Cada teste aplicável tem veredito e estado: aceito (pedido, resposta e prova redigidos), rejeitado (com a resposta) ou não testado (com o motivo).
 - Para cada falha aceita há exatamente uma prova mínima entre as duas contas de teste.
-- Tokens revogados, consentimentos e clientes criados removidos, listener encerrado, segredo achado guardado conforme o contrato.
+- Tokens revogados, consentimentos, clientes, contas de teste do IdP e vínculos criados removidos, listener encerrado, segredo achado guardado conforme o contrato.
 - **Pedido parcial**: bastam o fluxo capturado, o controle e o veredito do teste pedido; os demais ficam como não testados.
 
 ## Próxima skill
@@ -122,6 +123,6 @@ Prova mínima é o código ou o token obtido pela conta de teste atacante dando 
 
 Consultadas em 2026-11-30.
 
-- [RFC 6749 (OAuth 2.0)](https://www.rfc-editor.org/rfc/rfc6749) · [RFC 7636 (PKCE)](https://www.rfc-editor.org/rfc/rfc7636) · [RFC 9700 (boas práticas de segurança de OAuth 2.0)](https://www.rfc-editor.org/rfc/rfc9700) · [RFC 9207 (identificação do emissor)](https://www.rfc-editor.org/rfc/rfc9207)
+- [RFC 6749 (OAuth 2.0)](https://www.rfc-editor.org/rfc/rfc6749) · [RFC 7636 (PKCE)](https://www.rfc-editor.org/rfc/rfc7636) · [RFC 9700 (boas práticas de segurança de OAuth 2.0)](https://www.rfc-editor.org/rfc/rfc9700) · [RFC 9207 (identificação do emissor)](https://www.rfc-editor.org/rfc/rfc9207) · [RFC 8414 (metadados do servidor de autorização)](https://www.rfc-editor.org/rfc/rfc8414)
 - [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html) · [RFC 7009 (revogação de token)](https://www.rfc-editor.org/rfc/rfc7009) · [RFC 7592 (gerência de registro dinâmico)](https://www.rfc-editor.org/rfc/rfc7592)
 - `docs/engagement-contract.md` — modelo do contrato, do `log.md` e dos cinco estados.

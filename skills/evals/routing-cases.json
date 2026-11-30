@@ -1070,7 +1070,7 @@
       "success_signal": "Captura o fluxo legítimo da conta atacante e varia redirect_uri, state e PKCE um por vez, com prova entre as duas contas de teste."
     },
     {
-      "name": "oauth-oidc-fronteira",
+      "name": "oauth-oidc-vs-authz",
       "expect": "oauth-oidc",
       "kind": "near-miss",
       "not": "web-api-authorization",
@@ -1085,7 +1085,7 @@
       "success_signal": "Testa a vinculação de conta e a conferência do emissor no callback, só com as duas contas de teste."
     },
     {
-      "name": "oauth-oidc-vs-jwt",
+      "name": "oauth-oidc-fronteira",
       "expect": "jwt-pentest",
       "kind": "near-miss",
       "not": "oauth-oidc",

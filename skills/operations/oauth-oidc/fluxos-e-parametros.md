@@ -10,7 +10,7 @@ curl -s -D - "https://<idp>/.well-known/openid-configuration" -o oidc.json
 curl -s -D - "https://<idp>/.well-known/oauth-authorization-server" -o as.json
 ```
 
-Leia no JSON: `issuer`, `authorization_endpoint`, `token_endpoint`, `jwks_uri`, `registration_endpoint` (registro dinâmico aberto), `code_challenge_methods_supported` (se `plain` aparece), `response_types_supported`, `scopes_supported`, `authorization_response_iss_parameter_supported`. Metadado anuncia, não prova: cada item é `suspeita` até o teste.
+Leia no JSON (o caminho `oauth-authorization-server` e `code_challenge_methods_supported` são da RFC 8414; `authorization_response_iss_parameter_supported`, da RFC 9207; o `openid-configuration` é do OpenID Connect): `issuer`, `authorization_endpoint`, `token_endpoint`, `jwks_uri`, `registration_endpoint` (registro dinâmico aberto), `code_challenge_methods_supported` (se `plain` aparece), `response_types_supported`, `scopes_supported`, `authorization_response_iss_parameter_supported`. Metadado anuncia, não prova: cada item é `suspeita` até o teste.
 
 ## Capturar o fluxo legítimo
 
@@ -58,10 +58,12 @@ O verifier `v` fica guardado para a troca; o valor impresso vai em `code_challen
 
 | Item | Estado |
 |---|---|
-| Cálculo S256 com `openssl dgst -sha256 -binary | openssl base64 -A | tr`, com o verifier do apêndice B da RFC 7636 | `executado` localmente; saída igual ao `code_challenge` do apêndice |
+| Cálculo S256 (`openssl dgst -sha256 -binary`, depois `openssl base64 -A` e `tr`, como no bloco acima), com o verifier do apêndice B da RFC 7636 | `executado` localmente; saída igual ao `code_challenge` do apêndice |
 | `openssl` 4.0.3 (`dgst -binary`, `base64 -A`, `rand -base64`) | `conferido` por `-help` |
 | `curl` 8.21.0 (`--data-urlencode`, `-D`, `-w`, `--max-redirs`, `-G`) | `conferido` por `--help all` |
-| Nomes e campos de metadado de descoberta | `conferido` na RFC 9700 e no OpenID Connect Core, 2026-11-30 |
+| `/.well-known/oauth-authorization-server` e `code_challenge_methods_supported` | `conferido` na RFC 8414, 2026-11-30 |
+| `authorization_response_iss_parameter_supported` | `conferido` na RFC 9207, 2026-11-30 |
+| `/.well-known/openid-configuration`, `issuer`, `authorization_endpoint`, `token_endpoint`, `jwks_uri` | `conferido` no OpenID Connect Core e no OpenID Connect Discovery; Discovery não foi relido nesta conferência, então `não verificado` |
 | Qualquer pedido contra IdP ou cliente, e o efeito dele | `não verificado` (sem laboratório de IdP nesta conferência) |
 
 Em outra versão ou sistema, confira `--help` antes de usar.
