@@ -121,6 +121,16 @@ verificado`: `adb`, `apktool`, `jadx`, `apksigner`, `zipalign`, `aapt`, `objecti
 Erro de ferramenta (decodificação falha, `drozer` não conecta, proxy vazio) nunca vira `não explorável`:
 ou se resolve por outro caminho, ou o vetor fica `desconhecido` com a mensagem de erro guardada.
 
+## O que o revisor exige
+
+Prova mínima é o efeito observado no device de teste, não a leitura do manifesto: dado de outra conta de teste devolvido pelo provider, activity protegida aberta, conteúdo controlado carregado pelo deep link, segredo lido em claro do armazenamento, com o comando e a saída guardados.
+
+- Componente exposto só conta com `android:exported="true"` literal, ou implícito confirmado por `dumpsys package`; exposto protegido por permissão `signature` não é vetor.
+- Falsos positivos típicos: chave que é pública (SDK de mapa, analytics), identificador sem poder de acesso, componente exportado só em build de depuração, segredo em recurso morto que o código não usa, deep link que valida a origem.
+- Pinning, detecção de root e validação local não são o achado: vale o que protegiam, mostrado no backend em escopo.
+- Chave de serviço de terceiro testada contra o serviço, ou requisição a host fora de "Ativos e contas em escopo", invalida o artefato.
+- Pode reexecutar em leitura: decodificação do APK guardado, leitura do manifesto e do código, `dumpsys package` e `pm list` no device de teste. Não reexecuta intent, query de provider, hook nem instala nada.
+
 ## Procedimento
 
 ### Estática

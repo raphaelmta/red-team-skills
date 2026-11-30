@@ -228,30 +228,36 @@
       "group": "operations",
       "precedence": "Analise defensiva de amostra; implementacao de payload de teste em payload-delivery.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "ec99ba149c17acf3b03dea82831273e0d2b3c9435b9bd86ed033569546f8edd2",
-      "description_max": 260
+      "sha256": "9fe0515710de036621979aeb8b01d7dce5c6efebbac4ed87b283cc33ac8d8cfc",
+      "description_max": 260,
+      "emits_findings": true,
+      "routed_by": "artifact"
     },
     {
       "name": "mobile-android",
       "group": "mobile",
       "precedence": "Aplicativo Android; instrumentacao profunda em frida-instrumentation.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "19a74ba70cda15f8911debcbd3c9bc55d5fc1c7c14720cff272f2b6ed0668143",
-      "description_max": 260
+      "sha256": "7cf36ea33d0594f88360af483501f3a47363ce6d85fd13d8006fa44a873dd666",
+      "description_max": 260,
+      "emits_findings": true,
+      "routed_by": "artifact"
     },
     {
       "name": "mobile-ios",
       "group": "mobile",
       "precedence": "Aplicativo iOS; instrumentacao profunda em frida-instrumentation.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "e0c67224eeea8ba0ce18bb30d870a8f22d92fee62c3b27a507b045afbb2294c7",
-      "description_max": 260
+      "sha256": "474b9b808dba609e2a4922fca1f9a0913f162bbdc30d9241fbac71d546b8b7b6",
+      "description_max": 260,
+      "emits_findings": true,
+      "routed_by": "artifact"
     },
     {
       "name": "oss-forensics",
@@ -271,7 +277,9 @@
       "revision": "2026-11-27",
       "contract": "v2",
       "sha256": "7d6e8bd9acb6fa6b6697c08384202dda5e04b0896979eabe1d50beaf5d2ef7b1",
-      "description_max": 260
+      "description_max": 260,
+      "emits_findings": false,
+      "routed_by": "artifact"
     },
     {
       "name": "person-records",
@@ -303,37 +311,45 @@
       "revision": "2026-11-27",
       "contract": "v2",
       "sha256": "75dae16963ca2dfe8859defc4ef3a9f69929f69a8abf6261140fb26bec38f179",
-      "description_max": 260
+      "description_max": 260,
+      "emits_findings": false,
+      "routed_by": "artifact"
     },
     {
       "name": "post-exploitation",
       "group": "operations",
       "precedence": "Depois de acesso confirmado; privilegio local em privesc, rede em pivoting, dominio em active-directory.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "7a099d8a2dc0fbb4d4b94c8e536663ca697adf41b24127c2e7a46931a2bfa248",
-      "description_max": 260
+      "sha256": "d583ecc8ac218f7b8131a741b12f7ee557bda0bc75d8c373e8e94a476d8e0911",
+      "description_max": 260,
+      "emits_findings": true,
+      "routed_by": "artifact"
     },
     {
       "name": "privesc-linux",
       "group": "operations",
       "precedence": "Elevacao local em Linux apos foothold; impacto, credenciais e movimento lateral depois do root ficam em post-exploitation.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "da20afb6ae730e346013c134d663668c8ef3a6e822655c25c656a832132c72bd",
-      "description_max": 260
+      "sha256": "2cdd5398b2fcd96b373339ea164ed362dd787d1404d5aa575f70cfe39af0df4b",
+      "description_max": 260,
+      "emits_findings": true,
+      "routed_by": "artifact"
     },
     {
       "name": "privesc-windows",
       "group": "operations",
       "precedence": "Elevacao local em Windows apos foothold; ataques de dominio em active-directory e o pos-SYSTEM em post-exploitation.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "ad304e2233ebeb177ac4a04dda18f3f4ff5753234fc0d49eeed56b4681a0ab7a",
-      "description_max": 260
+      "sha256": "dc762adf5d1a36648da8a9ab367e1715c2f756d588231881cd7944f3b989a6e8",
+      "description_max": 260,
+      "emits_findings": true,
+      "routed_by": "artifact"
     },
     {
       "name": "progression",

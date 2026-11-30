@@ -90,6 +90,16 @@ Se `post-exploitation` vai precisar do privilégio, entregue o vetor reproduzív
 
 Administrador com integridade `Medium` não é elevação obtida: diga "admin filtrado por UAC".
 
+## O que o revisor exige
+
+Prova mínima é o arquivo de prova do engajamento com a saída de `whoami /all` mostrando `NT AUTHORITY\SYSTEM`, ou membro de `Administrators` com integridade `High`, produzida pelo vetor nomeado.
+
+- Falsos positivos típicos: administrador com integridade `Medium` (admin filtrado por UAC), privilégio `Disabled` que o processo não consegue habilitar, ACL gravável em pasta que o serviço não usa, serviço que não reinicia sem gate, `AlwaysInstallElevated` com só uma das duas chaves em `1`, caminho com espaço sem aspas mas sem diretório gravável no trecho.
+- Valor original (`binPath`, binário, tarefa, registro) tem de constar no `log.md` antes da escrita e a restauração tem de estar registrada; sem isso o artefato é rejeitado.
+- Usuário criado, conta no grupo de administradores, hive extraído ou LSASS despejado não são prova aceita: excedem o necessário.
+- Pré-condição conferida e vetor não disparado é `inconclusiva`, com o gate que faltou.
+- Pode reexecutar em leitura: `whoami /priv`, `whoami /groups`, `sc qc`, `icacls` e `reg query` do alvo apontado, e a leitura do arquivo de prova. Não reexecuta o vetor, nem reinício de serviço, nem gravação.
+
 ## Privilégio no token
 
 Só conta o privilégio que aparece no token; `Disabled` em geral pode ser habilitado pelo próprio processo, ausente não.

@@ -120,6 +120,16 @@ ferramentas de macOS e tudo que exige device. Detalhe em
 "Não achei" sem ter aberto o armazenamento e rodado o app é `desconhecido`, não `não explorável`. Erro de
 ferramenta (attach falha, dump incompleto) segue a mesma regra, com a mensagem guardada.
 
+## O que o revisor exige
+
+Prova mínima é o efeito observado no device de teste: segredo lido do Keychain ou do armazenamento com proteção fraca, URL scheme que entregou dado controlado a um sink visto por hook, tráfego lido ou alterado, com o comando e a saída guardados. `Info.plist` ou string só mostram a condição.
+
+- Falsos positivos típicos: item de Keychain com acessibilidade adequada, handler de URL scheme que valida a origem, comportamento causado pelo jailbreak e não pelo app, entitlement lido do `Info.plist` em vez da assinatura, chave pública de SDK, dump global que traz itens de outros apps.
+- Pinning, detecção de jailbreak e `LAContext` como única barreira são lógica de cliente: o achado é o que protegiam, mostrado no backend em escopo.
+- Zero eventos no hook ou armazenamento vazio é `inconclusiva`, não "não explorável"; o artefato diz o que foi exercitado.
+- Chave de terceiro testada contra o serviço, host fora do escopo ou itens de Keychain de grupos alheios ao app invalidam a prova.
+- Pode reexecutar em leitura: `plutil` do `Info.plist`, entitlements da assinatura, `otool` do binário guardado e leitura dos artefatos de hook. Não reexecuta o app, hook, dump do Keychain nem tráfego.
+
 ## Procedimento
 
 ### Estática
