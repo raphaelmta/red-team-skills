@@ -23,6 +23,7 @@ Constrói conhecimento verificado de como o código funciona, do ponto de vista 
 | Achado candidato a provar alcançável e explorável | `exploitability-validation` |
 | Entender o commit que corrigiu uma CVE específica | `cve-patch-analysis` |
 | Dependências, SBOM, advisories, pacote importado que não existe no registry | `sca-supply-chain` |
+| Arquivos `.sol` ou endereço de contrato EVM em escopo, com prova em fork local | `smart-contract-audit` |
 
 ## Entrada exigida
 
@@ -175,6 +176,7 @@ Resumo a apresentar: total de correspondências, quantas por classe, quantas por
 | Rodar ou triar scanners com o mapa como contexto | `static-analysis-triage` | Mapa e exclusões |
 | Confirmar em execução que um caminho roda | `frida-instrumentation` | Função, call site e entrada |
 | Import de pacote suspeito ou inexistente | `sca-supply-chain` | Manifesto e nome do pacote |
+| Contrato EVM (`.sol` ou endereço) que o código chama ou assina | `smart-contract-audit` | Endereços, funções chamadas e o que o código assina ou envia |
 
 ## Recursos
 

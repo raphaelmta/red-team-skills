@@ -382,6 +382,13 @@
    "skill": "agent-pentest",
    "tier": "forte",
    "phase": "exploracao"
+  },
+  {
+   "signal": "contrato-solidity",
+   "observe": "O escopo traz arquivos .sol de um projeto de contrato inteligente, ou o endereço de um contrato implantado em rede EVM, com a rede e o bloco a auditar",
+   "skill": "smart-contract-audit",
+   "tier": "forte",
+   "phase": "analise"
   }
  ]
 }

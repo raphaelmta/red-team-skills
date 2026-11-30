@@ -21,6 +21,7 @@ Revisão de segurança função por função em que o analista formula a hipóte
 | Saída bruta de scanner a deduplicar e priorizar | `static-analysis-triage` |
 | Achado candidato já existe; falta provar alcançabilidade e exploração | `exploitability-validation` |
 | Só há binário, sem fonte | `reverse-engineering` |
+| Contrato inteligente EVM (`.sol` ou endereço) com prova em fork local | `smart-contract-audit` |
 | Exercitar parser com harness e corpus | `fuzzing` |
 | Crash reproduzível ou relatório de sanitizer | `crash-analysis` |
 
@@ -209,6 +210,7 @@ O lote só fecha quando cada item teve nova execução ou justificativa registra
 | Regra generalizada com muitos matches | `static-analysis-triage` | Regra, fixtures e SARIF |
 | Hipótese sobre parser que só se decide exercitando entradas | `fuzzing` | Função, hipótese e formato de entrada |
 | Só `clean`, `suspicious`, `dormant` e leads | `report-retest` | Diário e lista de limitações |
+| Função que é contrato EVM a provar em fork | `smart-contract-audit` | Função, hipótese e arquivo `.sol` |
 
 ## Recursos
 

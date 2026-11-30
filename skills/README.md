@@ -4,7 +4,7 @@ Arquivo gerado por `python3 tools/skill_framework.py index`; não edite à mão.
 Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 `docs/skill-routing.md`, manutenção em `docs/skill-maintenance.md`.
 
-## analysis (9)
+## analysis (10)
 
 | Skill | Quando usar |
 |---|---|
@@ -16,6 +16,7 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`fuzzing`](analysis/fuzzing/SKILL.md) | Planeje fuzzing coverage-guided, escolha harness e corpus, acompanhe cobertura e triae crashes com AFL++, libFuzzer ou equivalentes. Crash reproduzível segue para crash-analysis. |
 | [`hypothesis-audit`](analysis/hypothesis-audit/SKILL.md) | Revise funções conhecidas de um código-fonte por hipótese e checker determinístico, ou escreva regra validada para um achado. Código sem mapa e caça de variantes por busca: code-understanding; achado: exploitability-validation. |
 | [`reverse-engineering`](analysis/reverse-engineering/SKILL.md) | Analise estaticamente artefato sem fonte (ELF/PE, Electron, .NET, Python empacotado, lib nativa de APK, firmware). App Android vai para mobile-android; amostra suspeita, malware-analysis; crash, crash-analysis. |
+| [`smart-contract-audit`](analysis/smart-contract-audit/SKILL.md) | Audite contrato inteligente EVM com fonte ou endereço em escopo: reentrância, controle de acesso, contabilidade, oráculos, assinaturas e upgrade, com prova em fork local. Nunca transaciona em rede principal. |
 | [`static-analysis-triage`](analysis/static-analysis-triage/SKILL.md) | Rode scanners como Semgrep, CodeQL e Joern ou triae a saída bruta deles: deduplique, priorize e contextualize. Um candidato segue para exploitability-validation, não vira finding por estar no SARIF. |
 
 ## coordination (4)

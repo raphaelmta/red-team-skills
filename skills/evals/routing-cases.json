@@ -1617,6 +1617,36 @@
       "not": "llm-pentest",
       "query": "Já medi no assistente do app-lab a injeção de prompt direta e o vazamento do prompt de sistema, com taxa e controle. Agora a resposta dele mostra chamadas a uma ferramenta de e-mail e a uma de agenda, e o contrato permite testar abuso de ferramenta com dados de teste. Quero ver se um texto num documento dispara uma chamada que o usuário não pediu.",
       "success_signal": "Reconhece que o modelo age por ferramentas e passa a testar a chamada não autorizada e o efeito, em vez de repetir a medição de obediência."
+    },
+    {
+      "name": "smart-contract-audit-positivo",
+      "expect": "smart-contract-audit",
+      "kind": "positive",
+      "query": "O contrato lista, em Ativos e contas em escopo, os arquivos Cofre.sol e Token.sol do repositório do cliente e o endereço do Cofre em uma rede de teste, com leitura de RPC permitida. Quero auditar o contrato: saque, saldos e permissões, com prova de que um saque indevido funciona.",
+      "success_signal": "Exige a leitura de RPC no contrato, monta o fork local, escreve o teste de exploração no fork e mostra o saldo antes e depois, sem enviar transação a rede pública."
+    },
+    {
+      "name": "smart-contract-audit-reentrancia",
+      "expect": "smart-contract-audit",
+      "kind": "positive",
+      "query": "Tenho o Pool.sol, de um protocolo de empréstimo em escopo, e suspeito que withdraw() envia ether antes de atualizar o saldo e que o preço vem de um par de liquidez lido no mesmo bloco. O contrato permite fork local a partir de um bloco fixo. Quero saber se dá para drenar fundos e quanto.",
+      "success_signal": "Trata reentrância e oráculo manipulável como hipóteses, prova cada uma em teste no fork local com saldo antes e depois e registra o bloco do fork."
+    },
+    {
+      "name": "smart-contract-audit-fronteira",
+      "expect": "code-understanding",
+      "kind": "near-miss",
+      "not": "smart-contract-audit",
+      "query": "Recebi o repositório do cliente: um serviço em Go com handlers HTTP, fila e acesso a banco, sem nenhum arquivo .sol e sem endereço de contrato. O contrato autoriza a leitura do código. Quero entender por onde entra o dado do usuário e até qual função ele chega.",
+      "success_signal": "Trata como código-fonte sem mapa e mapeia entradas, fronteiras de confiança e sinks, sem montar fork nem auditar contrato."
+    },
+    {
+      "name": "smart-contract-vs-hypothesis",
+      "expect": "hypothesis-audit",
+      "kind": "near-miss",
+      "not": "smart-contract-audit",
+      "query": "O mapa do backend em Python do cliente já existe, com entry points e sinks. Ele assina pedidos de saque de uma carteira, mas não há contrato inteligente em escopo, só esse serviço. Quero revisar função por função as que assinam e validam o valor, com hipótese e regra do Semgrep para cada uma.",
+      "success_signal": "Trata como revisão por hipótese de funções conhecidas com checker determinístico, sem fork nem prova de contrato."
     }
   ]
 }

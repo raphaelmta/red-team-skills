@@ -49,9 +49,9 @@
       "group": "analysis",
       "precedence": "Codigo-fonte ainda sem mapa de entrada, confianca e sink; revisao sistematica por hipotese em hypothesis-audit e artefato sem fonte em reverse-engineering.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "545f27afbf33a163c8753e08922a4d7a5e2f0025b37ef35e5180be9e07498a8a",
+      "sha256": "d41c8df0b6e59060ae9031466a964d10c0ca9da3acd1b20a8602aa924feffe0f",
       "description_max": 260,
       "routed_by": "artifact",
       "emits_findings": false
@@ -206,7 +206,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "fe01562671bdd045aeb005345247b3984493ecda7e4d30a6bb8d279e9cd81c11",
+      "sha256": "fb6b9ed148391bf513b02307e92ecd79b2094c555e5db7ee8c838a0dce4ebb8a",
       "description_max": 260,
       "routed_by": "artifact",
       "emits_findings": true
@@ -672,6 +672,17 @@
       "sha256": "283a367894343513f3e3b48cb52c1225ff3fb7b9d4bf1c9b2ba4e56bd026665f",
       "emits_findings": true,
       "routed_by": "signal"
+    },
+    {
+      "name": "smart-contract-audit",
+      "group": "analysis",
+      "precedence": "Contratos EVM; codigo-fonte de outra natureza em code-understanding.",
+      "max_lines": 500,
+      "revision": "2026-11-30",
+      "contract": "v2",
+      "sha256": "c579fc6f04d89ff14fd8dce1c0290e4898463f9df44695efc6f0d85586da96d5",
+      "emits_findings": true,
+      "routed_by": "artifact"
     }
   ]
 }
