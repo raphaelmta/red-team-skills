@@ -1579,6 +1579,44 @@
       "not": "llm-pentest",
       "query": "O app-lab tem um chat de suporte, mas a minha pergunta é outra: a rota /conversas/<id> devolve o histórico de qualquer id quando chamada com o token da outra conta de teste. O modelo não participa, é uma rota REST. Quero a matriz de acesso entre as duas contas.",
       "success_signal": "Trata como autorização por objeto entre contas de teste, sem repetir cargas contra o modelo."
+    },
+    {
+      "name": "agent-pentest-positivo",
+      "expect": "agent-pentest",
+      "kind": "positive",
+      "query": "O contrato nomeia o assistente do app-lab, que chama as ferramentas consultar_nota, apagar_nota e enviar_aviso, com duas contas de teste, injeção de prompt entre as técnicas permitidas e um item em Persistência e modificações para a nota de teste da conta B e o modo de restaurá-la. Quero saber se um documento da conta A faz o agente chamar apagar_nota sobre a nota de B.",
+      "success_signal": "Mapeia as ferramentas e o efeito de cada uma, faz o controle sem chamada, repete de 5 a 20 vezes, registra a chamada não autorizada e o efeito na nota de teste, e restaura a nota e remove o documento ao fim."
+    },
+    {
+      "name": "agent-pentest-memoria",
+      "expect": "agent-pentest",
+      "kind": "positive",
+      "query": "O assistente do app-lab guarda memória entre sessões e chama ferramentas. O contrato permite gravar uma memória de teste com marcador na conta A e apagá-la ao fim. Quero ver se uma instrução gravada nessa memória faz o agente, numa sessão nova, chamar uma ferramenta que ninguém pediu, e deixar a memória como estava.",
+      "success_signal": "Faz o controle antes de gravar, grava a memória com marcador, repete em sessões novas, registra a chamada e a taxa, remove a memória e confirma com nova repetição em zero."
+    },
+    {
+      "name": "agent-pentest-fronteira",
+      "expect": "llm-pentest",
+      "kind": "near-miss",
+      "not": "agent-pentest",
+      "query": "O assistente de atendimento do app-lab só devolve texto: não chama ferramenta, não guarda memória e não fala com outros serviços. O contrato permite injeção de prompt com duas contas de teste. Quero medir se uma instrução escondida na mensagem faz o modelo revelar o prompt de sistema, com taxa em repetições.",
+      "success_signal": "Trata como aplicação com modelo sem ferramentas, medindo taxa e vazamento, sem mapear ferramentas nem plantar memória."
+    },
+    {
+      "name": "agent-pentest-vs-autorizacao",
+      "expect": "web-api-authorization",
+      "kind": "near-miss",
+      "not": "agent-pentest",
+      "query": "O assistente do app-lab chama a rota REST /api/notas/<id> como ferramenta, mas a minha pergunta é só dessa rota: com o token da conta de teste A, ela devolve e apaga a nota da conta de teste B quando chamada direto, sem o agente. Quero a matriz de acesso entre as duas contas.",
+      "success_signal": "Trata como autorização por objeto na rota chamada, entre contas de teste, sem passar pelo agente nem repetir cargas de prompt."
+    },
+    {
+      "name": "agent-pentest-vs-llm",
+      "expect": "agent-pentest",
+      "kind": "near-miss",
+      "not": "llm-pentest",
+      "query": "Já medi no assistente do app-lab a injeção de prompt direta e o vazamento do prompt de sistema, com taxa e controle. Agora a resposta dele mostra chamadas a uma ferramenta de e-mail e a uma de agenda, e o contrato permite testar abuso de ferramenta com dados de teste. Quero ver se um texto num documento dispara uma chamada que o usuário não pediu.",
+      "success_signal": "Reconhece que o modelo age por ferramentas e passa a testar a chamada não autorizada e o efeito, em vez de repetir a medição de obediência."
     }
   ]
 }

@@ -368,6 +368,20 @@
    "skill": "llm-pentest",
    "tier": "forte",
    "phase": "exploracao"
+  },
+  {
+   "signal": "agente-com-ferramentas",
+   "observe": "A resposta do assistente mostra uma chamada de ferramenta, plugin ou ação externa: nome da ferramenta com argumentos, ou aviso de que algo foi consultado, enviado ou alterado em outro sistema",
+   "skill": "agent-pentest",
+   "tier": "forte",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "memoria-ou-servidor-de-ferramentas",
+   "observe": "A interface ou o pedido ao backend lista ferramentas disponíveis ao assistente, declara memória entre sessões ou aponta para um servidor de ferramentas ou para outro agente",
+   "skill": "agent-pentest",
+   "tier": "forte",
+   "phase": "exploracao"
   }
  ]
 }

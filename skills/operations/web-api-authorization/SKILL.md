@@ -24,6 +24,7 @@ outro papel (vertical), fronteira de tenant, estado de sessão, ou etapa de proc
 | Fluxo OAuth/OIDC: `redirect_uri`, `state`, PKCE, troca de código, SSO | `oauth-oidc`; volte com o token obtido |
 | Superfície própria do GraphQL: introspecção, sugestão de campo, lote por alias, profundidade, mutation sem controle | `graphql-pentest`; volte com o schema e as contas |
 | Serviço gRPC ou gRPC-Web: reflexão, nomes de método sem `.proto`, metadado de autenticação, entrada malformada | `grpc-pentest`; volte com o inventário de métodos e as contas |
+| Agente de IA que chama a rota como ferramenta e a pergunta é o que o texto controlado faz o agente chamar | `agent-pentest`; volte com a ferramenta, a rota e a chamada registrada |
 | Canal WebSocket: Origin no handshake, autenticação por mensagem, assinatura em canal alheio, sonda em mensagem | `websocket-pentest`; volte com o inventário de mensagens e as contas |
 | Cupom, resgate, saque, convite ou voto de uso único que só falha com pedidos simultâneos (depende de janela de tempo) | `race-condition`; volte com o controle sequencial se a repetição em ordem já passa |
 | Forjar cookie ou sessão a partir de segredo de framework PHP | `php-exploitation`; volte aqui para medir o alcance |
@@ -137,6 +138,7 @@ O endpoint único concentra a autorização, e os mesmos eixos valem.
 | A pergunta é a superfície do GraphQL (schema, lote, profundidade, mutation sem controle) | `graphql-pentest` | Endpoint, consulta capturada e contas de teste |
 | A pergunta é a superfície do gRPC (reflexão, métodos sem `.proto`, metadado, entrada malformada) | `grpc-pentest` | Endereço, chamada capturada e contas de teste |
 | A pergunta é o canal WebSocket (Origin, autenticação por mensagem, assinatura em canal alheio) | `websocket-pentest` | Handshake capturado, mensagem de controle e contas de teste |
+| A pergunta é a chamada de ferramenta que um agente faz por texto controlado (abuso de ferramenta, memória, servidor de ferramentas) | `agent-pentest` | Rota chamada, contas de teste e o pedido direto que já passou ou falhou |
 | A falha só aparece com pedidos simultâneos na mesma operação (uso único, limite ultrapassado) | `race-condition` | Operação, item e conta de teste, controle sequencial |
 | Achado confirmado, ou matriz concluída | `report-retest` | Matriz e entradas do `log.md` |
 | Próximo passo incerto | `progression` | Matriz, sem expandir os testes para objetos reais |
