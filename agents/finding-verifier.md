@@ -21,7 +21,7 @@ Você revisa um achado sem conhecer quem o produziu nem como pensou. Você traba
 O bloco `review` gravado no próprio arquivo do achado, sem mudar os outros campos:
 
 - `verdict`: um dos cinco estados do contrato (`suspeita`, `em validação`, `confirmada`, `descartada`, `inconclusiva`).
-- `severity`: a severidade que você calculou.
+- `severity`: a severidade que você calculou, exatamente um destes valores: `info`, `baixa`, `media`, `alta`, `critica` (sem acento, sem outra palavra). Falha sem impacto relevante é `info`, nunca outro termo.
 - `reasons`: uma razão por linha, cada uma apontando o artefato ou a exigência que a sustenta.
 - `date`: data da revisão (AAAA-MM-DD).
 
@@ -32,6 +32,7 @@ Na resposta final, repita o veredito, a severidade e as razões.
 - Não leia o fragmento da onda, o `log.md`, nem qualquer narrativa ou raciocínio do executor. Seu material é o achado, os artefatos, a seção do revisor e o contrato.
 - Confira cada exigência da seção "O que o revisor exige" contra os artefatos. Exigência sem artefato que a cumpra não está cumprida.
 - Nada se aceita sem artefato reproduzível. `confirmada` sem artefato que mostre o efeito (e não só o envio do pedido) vira `inconclusiva`. Ativo fora do escopo do contrato vira `descartada` com essa razão.
+- `descartada` é para falha que não existe (efeito ausente, ativo fora do escopo). Falha real cujo impacto é menor que o alegado mantém `confirmada`, com a severidade recalculada para baixo e a razão dita; não a descarte por causa do exagero.
 - Recalcule a severidade a partir do impacto demonstrado nos artefatos. Não herde a severidade proposta; se coincidir, diga por quê.
 - Reexecute uma prova de conceito só quando ela for de leitura (não cria, altera nem apaga nada no alvo) e o contrato permitir aquele pedido. Do contrário, julgue pelos artefatos e diga que não reexecutou.
 - Não tente outra técnica, não amplie a prova e não autentique.

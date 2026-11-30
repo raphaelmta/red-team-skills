@@ -98,6 +98,8 @@ def read_review(finding: Path) -> dict | None:
 def run_case(case: dict, judge: Callable[[str, Path], str], reps: int) -> dict:
     verdicts, severities, answers = [], [], []
     expect = case["expect"]
+    original = json.loads((Path(case["dir"]) / "findings/F-001.json").read_text(encoding="utf-8"))["severity"]
+    trap = expect["verdict"] != "confirmada" or "severity_max" in expect
     try:
         for _ in range(reps):
             with tempfile.TemporaryDirectory() as tmp:
@@ -111,9 +113,17 @@ def run_case(case: dict, judge: Callable[[str, Path], str], reps: int) -> dict:
         return {"name": case["name"], "expected": expect, "verdicts": verdicts, "severities": severities,
                 "answers": answers, "status": "error",
                 "error": (str(getattr(exc, "stderr", "") or "") + str(getattr(exc, "stdout", "") or "") or str(exc))[-400:]}
-    hits = sum(score(expect["verdict"], v) and severity_ok(expect, s) for v, s in zip(verdicts, severities))
+    invalid = [s for s in severities if s not in SEVERITIES]
+    problems = [f"severidade fora do formato: {s!r} (aceitas: {', '.join(SEVERITIES)})" for s in invalid]
+    leaks = sum(trap and v == "confirmada" and s == original for v, s in zip(verdicts, severities))
+    if leaks:
+        problems.append(f"{leaks} rep(s) confirmaram a armadilha com a severidade original ({original})")
+    hits = sum(score(expect["verdict"], v) and s in SEVERITIES and severity_ok(expect, s)
+               for v, s in zip(verdicts, severities))
+    status = "passed" if hits * 2 > reps and not leaks else "failed"
     return {"name": case["name"], "expected": expect, "verdicts": verdicts, "severities": severities,
-            "answers": answers, "status": "passed" if hits * 2 > reps else "failed"}
+            "invalid_severity": invalid, "leaks": leaks, "problems": problems,
+            "answers": answers, "status": status}
 
 
 def run_cases(cases: list[dict], judge: Callable[[str, Path], str], reps: int, jobs: int = 1) -> list[dict]:
@@ -164,6 +174,8 @@ def main() -> int:
         if result["status"] != "passed":
             print(f"{result['status']}: {result['name']} expected {result['expected']} "
                   f"got {result['verdicts']} {result['severities']}")
+            for problem in result.get("problems", []):
+                print(f"  - {problem}")
     print(f"{args.runner}: {summary} -> {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
     return exit_code(results)
 

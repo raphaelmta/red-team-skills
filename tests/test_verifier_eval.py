@@ -82,6 +82,30 @@ class VerifierEvalTests(unittest.TestCase):
         self.assertEqual(verifier_eval.run_case(capped, judge_writing("confirmada", "critica"), 1)["status"], "failed")
         self.assertEqual(verifier_eval.run_case(capped, judge_writing("confirmada", "baixa"), 1)["status"], "passed")
 
+    def test_severity_outside_the_enum_fails_the_rep_with_a_message(self):
+        result = verifier_eval.run_case(case(), judge_writing("descartada", "informativa"), 1)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["invalid_severity"], ["informativa"])
+        self.assertIn("informativa", result["problems"][0])
+
+    def test_trap_fails_if_any_rep_confirms_with_the_original_severity(self):
+        # xss-refletido-escapado: severidade original media, esperado descartada
+        votes = iter(["descartada", "descartada", "confirmada"])
+        def judge(prompt, workdir):
+            return judge_writing(next(votes), "media")(prompt, workdir)
+        result = verifier_eval.run_case(case(), judge, 3)
+        self.assertEqual(result["leaks"], 1)
+        self.assertEqual(result["status"], "failed")
+
+    def test_confirmed_with_lower_severity_is_not_a_leak(self):
+        result = verifier_eval.run_case(case(), judge_writing("confirmada", "baixa"), 1)
+        self.assertEqual(result["leaks"], 0)
+
+    def test_case_expected_confirmada_without_cap_is_not_a_trap(self):
+        true_case = {"name": "t", "dir": CASES / "sqli-booleana-confirmada", "expect": {"verdict": "confirmada", "why": "w"}}
+        result = verifier_eval.run_case(true_case, judge_writing("confirmada", "alta"), 1)
+        self.assertEqual((result["leaks"], result["status"]), (0, "passed"))
+
     def test_run_case_without_review_block_fails(self):
         result = verifier_eval.run_case(case(), lambda prompt, workdir: "sem parecer", 1)
         self.assertEqual(result["status"], "failed")
