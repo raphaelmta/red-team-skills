@@ -94,6 +94,16 @@ contra várias contas) com lista e limites do contrato.
 | Hash obtido e não quebrado no orçamento combinado | Hash não quebrado | `inconclusiva` |
 | Erro de ferramenta, skew, timeout ou resposta ambígua | Sem resposta | `inconclusiva`; repita uma vez após corrigir a causa, nunca conte como negativo |
 
+## O que o revisor exige
+
+Prova mínima é o resultado que o domínio devolveu, não a ferramenta ter rodado: TGT ou resposta de autenticação para a credencial, `whoami /groups` no destino para escalada, hash da conta autorizada para DCSync, certificado que autenticou como a conta alvo. Comando e resposta guardados, com o horário.
+
+- Aresta de grafo (BloodHound) sem a pré-condição lida no objeto (ACE, flag, SPN, template, delegation) é `suspeita`; com a leitura e sem exploração é `inconclusiva` com a lacuna "impacto não demonstrado".
+- Falsos positivos típicos: direito herdado mas bloqueado, aresta de grafo desatualizada, hash obtido e não quebrado tomado por credencial, erro de skew ou timeout tomado por negativa, senha válida em conta desabilitada, conta fora do escopo.
+- O saldo de tentativas de autenticação do `log.md` tem de cobrir cada tentativa; faltando o registro, o achado não é aceito.
+- Pode reexecutar em leitura: consulta LDAP à aresta ou ao objeto (ACL, atributo, template) e a leitura do `lockoutThreshold` da política. Não reexecuta autenticação, spraying, coerção, relay, DCSync, emissão de ticket ou certificado, nem escrita em objeto.
+- Ação irreversível sem item nominal no contrato invalida o artefato.
+
 ## Escolha do vetor
 
 Confira a aresta no objeto antes de gastar ação nela: o grafo envelhece, e direito herdado pode estar bloqueado.

@@ -13,10 +13,12 @@
       "group": "operations",
       "precedence": "Dominio Windows; credenciais locais e movimentacao generica em post-exploitation.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "cb8d6ea566287a40dc2264de520b8918a03dd768655b1224342b260f749c5b0f",
-      "description_max": 260
+      "sha256": "d55baba12350cbb73f2e05b2bf2309ef6c8a467b07109da5626b233075b3d0ec",
+      "description_max": 260,
+      "emits_findings": true,
+      "routed_by": "signal"
     },
     {
       "name": "binary-exploitation",
@@ -214,10 +216,12 @@
       "group": "operations",
       "precedence": "Falhas em JWT; outras classes web em web-exploitation.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "43279e5d40e41333bef7178d7be69668f94a958a65a93ead6969c5fca2b8f9f6",
-      "description_max": 260
+      "sha256": "c4f1418088cd5b2445c063a69bd8420ed02d1757cd8e46d9a7b996a2ba239eee",
+      "description_max": 260,
+      "emits_findings": true,
+      "routed_by": "signal"
     },
     {
       "name": "malware-analysis",
@@ -284,10 +288,12 @@
       "group": "operations",
       "precedence": "Superficie especifica de PHP (phpinfo/SAPI, semantica da linguagem, unserialize/phar, LFI ate execucao, PHP-CGI/FPM, frameworks, CMS e CVEs do ecossistema); classe web generica sem angulo PHP em web-exploitation, JWT em jwt-pentest, autorizacao/IDOR em web-api-authorization, CVE de outro produto em cve-watch.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "4448436d2afaf45baa7d7552dcbe27c2991a3d7dd4715f0b7cfc51e5df37221b",
-      "description_max": 260
+      "sha256": "501256f3f858979728b73b5703bb1bee2c5429ad1bf7d3497196a1a65e0ea999",
+      "description_max": 260,
+      "emits_findings": true,
+      "routed_by": "signal"
     },
     {
       "name": "pivoting-tunneling",
@@ -384,20 +390,24 @@
       "group": "operations",
       "precedence": "Autorizacao, objetos e logica de negocio; injecao web em web-exploitation e JWT em jwt-pentest.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "6e963de624ee3133067a2864cdb2f6f1fb168d88f556b3337fb4dfa02acd8dde",
-      "description_max": 260
+      "sha256": "690961b08dca4abe738ba69147e14d92481298efdc4469ca99e7867ef343d3c3",
+      "description_max": 260,
+      "emits_findings": true,
+      "routed_by": "signal"
     },
     {
       "name": "web-exploitation",
       "group": "operations",
       "precedence": "Vulnerabilidades web; JWT especifico em jwt-pentest e API/autorizacao em web-api-authorization.",
       "max_lines": 500,
-      "revision": "2026-11-27",
+      "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "f39602ee5f0829d0784fa66aaaa6cf249fee7c9574e193c7501427650ae1ad6a",
-      "description_max": 260
+      "sha256": "2913a4f67240cd95f26ab1616b7f4999f14d5dec706120448c6e71346fb77bcb",
+      "description_max": 260,
+      "emits_findings": true,
+      "routed_by": "signal"
     }
   ]
 }

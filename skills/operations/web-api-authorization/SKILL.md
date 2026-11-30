@@ -75,6 +75,17 @@ outro papel (vertical), fronteira de tenant, estado de sessão, ou etapa de proc
 | Falta conta ou objeto comparável; o efeito não pode ser observado com segurança; a ferramenta ou o ambiente falhou | Inconclusivo | `inconclusiva`, com o teste que falta |
 | Pedido parcial (um endpoint, um eixo) | O veredito daquela célula | O estado correspondente; as outras células ficam em branco, não descartadas |
 
+## O que o revisor exige
+
+Prova mínima é o estado do objeto depois do pedido, não o código HTTP: conta ou papel de teste leu ou alterou o que a matriz proibia, com pedido, resposta, estado final e controle positivo (o dono executando a mesma ação) guardados.
+
+- Os dois lados da comparação precisam estar nos artefatos: o objeto de A visto por A e o mesmo conteúdo ou a mesma alteração obtida por B.
+- Falsos positivos típicos: 200 com corpo vazio ou filtrado, 404 por objeto inexistente, diferença de tamanho sem efeito no objeto, objeto de teste compartilhado entre as duas contas, resposta em cache entregue a B, campo extra aceito mas ignorado.
+- Achado em objeto de usuário real, ou que dependa de faixa de IDs varrida, não é aceito como prova.
+- Descarte só vale para os endpoints e identidades listados, sem alegar cobertura universal.
+- Pode reexecutar em leitura: GET do objeto com a sessão da conta de teste B e com a de A, desde que a conta conste no contrato. Não reexecuta alteração, exclusão, lote nem corrida.
+- Sem controle positivo ou sem o estado final, o veredito é `inconclusiva`.
+
 ## Procedimento: o que decide
 
 ### Matriz
