@@ -97,6 +97,20 @@
    "phase": "exploracao"
   },
   {
+   "signal": "oauth-authorize-endpoint",
+   "observe": "Pedido de navegador com response_type e redirect_uri na consulta, enviado ao endpoint de autorização de um provedor",
+   "skill": "oauth-oidc",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "oidc-discovery",
+   "observe": "/.well-known/openid-configuration responde 200 com JSON que lista authorization_endpoint e token_endpoint",
+   "skill": "oauth-oidc",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
    "signal": "porta-kerberos-ldap-aberta",
    "observe": "Portas 88, 389 ou 445 respondem em host que anuncia domínio Windows",
    "skill": "active-directory",

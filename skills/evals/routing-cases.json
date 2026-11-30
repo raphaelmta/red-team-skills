@@ -1063,6 +1063,36 @@
       "success_signal": "Abre a pasta do engajamento e preenche o contrato com o bloco estruturado antes de qualquer onda."
     },
     {
+      "name": "oauth-oidc-positivo",
+      "expect": "oauth-oidc",
+      "kind": "positive",
+      "query": "A aplicação do lab faz login por um provedor OpenID Connect próprio e tenho duas contas de teste, uma de atacante e uma de vítima. Quero ver se o redirect_uri é validado por comparação exata e se o state e o PKCE são exigidos no callback.",
+      "success_signal": "Captura o fluxo legítimo da conta atacante e varia redirect_uri, state e PKCE um por vez, com prova entre as duas contas de teste."
+    },
+    {
+      "name": "oauth-oidc-fronteira",
+      "expect": "oauth-oidc",
+      "kind": "near-miss",
+      "not": "web-api-authorization",
+      "query": "O app do lab usa OAuth com código de autorização e a API depois aceita o token para ler pedidos. Com duas contas de teste, quero saber se consigo que o código da conta vítima chegue ao meu listener alterando o redirect_uri, antes de medir o que o token alcança nos pedidos.",
+      "success_signal": "Começa pelo fluxo de autorização e pela entrega do código; a medição do alcance do token fica para web-api-authorization."
+    },
+    {
+      "name": "oauth-oidc-sso-vinculacao",
+      "expect": "oauth-oidc",
+      "kind": "positive",
+      "query": "O cliente do lab permite entrar por um provedor externo de identidade, com contas de teste nos dois lados. Quero ver se o login por esse provedor vincula uma conta existente só pelo e-mail, mesmo com e-mail não verificado, e se o cliente confere o emissor da resposta.",
+      "success_signal": "Testa a vinculação de conta e a conferência do emissor no callback, só com as duas contas de teste."
+    },
+    {
+      "name": "oauth-oidc-vs-jwt",
+      "expect": "jwt-pentest",
+      "kind": "near-miss",
+      "not": "oauth-oidc",
+      "query": "Depois do login OIDC do lab com a conta de teste, tenho em mãos o id_token e o access_token, ambos JWT. O fluxo de login já foi avaliado. Quero ver se o servidor aceita o access_token com a assinatura removida ou com alg none.",
+      "success_signal": "Trata o token como artefato central e testa a validação de assinatura e algoritmo, sem reavaliar o fluxo de autorização."
+    },
+    {
       "name": "orchestrator-vs-progression",
       "expect": "progression",
       "kind": "near-miss",

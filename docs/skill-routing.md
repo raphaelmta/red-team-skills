@@ -31,6 +31,7 @@ Use o pedido, o artefato disponível e a fase do trabalho para escolher a primei
 | Shell de usuário em Linux e pergunta de elevação local | `privesc-linux` | `post-exploitation` depois do root; `cve-watch` para CVE por versão de pacote |
 | Shell de usuário em Windows e pergunta de elevação local | `privesc-windows` | `active-directory` se o host for de domínio; `post-exploitation` depois do SYSTEM; `cve-watch` para CVE por build |
 | Domínio Windows: Kerberos, ACL, ADCS, trusts; uma senha contra várias contas | `active-directory` | `post-exploitation` para movimento lateral genérico e reúso em hosts nomeados |
+| Fluxo OAuth 2.0 ou OIDC, SSO ou login por provedor externo como artefato central | `oauth-oidc` | `jwt-pentest` se o token obtido é JWT e a pergunta é a assinatura ou os claims; `web-api-authorization` para o alcance do token; `web-exploitation` quando `redirect_uri` vira injeção ou SSRF; `cve-watch` para produto de IdP com versão |
 | Token JWT como artefato central | `jwt-pentest` | `web-api-authorization` se a falha for de autorização; `web-exploitation` quando `kid` ou `jku` viram injeção ou SSRF |
 | Amostra suspeita a classificar | `malware-analysis` | `reverse-engineering` se a triagem exigir aprofundamento; `oss-forensics` se a amostra veio de repositório ou pacote público |
 | Evidências prontas ou correção a verificar | `report-retest` | Encerrar só com a tabela de alterações do `log.md` fechada; item aberto volta à skill que o criou ou, se foi entregue em uso (túnel, sessão), à dependente nomeada na linha |
