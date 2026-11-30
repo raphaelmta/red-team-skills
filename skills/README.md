@@ -57,11 +57,12 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`mobile-android`](mobile/mobile-android/SKILL.md) | Avalie APK ou app Android autorizado: manifesto, DEX, IPC, deep links, armazenamento, proxy e execução em device de teste. Para hooks aprofundados use frida-instrumentation. |
 | [`mobile-ios`](mobile/mobile-ios/SKILL.md) | Avalie IPA ou app iOS autorizado: assinatura, plist, Keychain, armazenamento, proxy e comportamento em device de teste. Para hooks aprofundados use frida-instrumentation. |
 
-## operations (12)
+## operations (13)
 
 | Skill | Quando usar |
 |---|---|
 | [`active-directory`](operations/active-directory/SKILL.md) | Use para pentest autorizado de domínio Windows: Kerberos, BloodHound, ACL, ADCS, trusts, DCSync e password spraying com contas/limites definidos. Para privilégio local use privesc-windows; para movimento lateral genérico use post-exploitation. |
+| [`graphql-pentest`](operations/graphql-pentest/SKILL.md) | Teste API GraphQL em escopo: introspecção, sugestões de campo, batching e aliases, profundidade, mutations sem controle e injeção via resolvers. Autorização por objeto fica em web-api-authorization. |
 | [`jwt-pentest`](operations/jwt-pentest/SKILL.md) | Teste falhas de autenticação JWT: alg none/confusion, JKU, KID, segredo fraco, assinatura e claims. Use quando o artefato central for um token JWT; outras classes web vão para web-exploitation. |
 | [`malware-analysis`](operations/malware-analysis/SKILL.md) | Analise defensivamente amostra suspeita ou artefato de incidente (executável, documento, script): contenção, triagem estática/dinâmica, veredito com família e IOCs. Para reverter uma rotina a fundo use reverse-engineering; não é geração de payload. |
 | [`oauth-oidc`](operations/oauth-oidc/SKILL.md) | Teste fluxos OAuth 2.0 e OIDC em escopo: redirect_uri, state, PKCE, troca de código, escopos, mistura de IdP e SSO. Assinatura e claims de token ficam em jwt-pentest; papéis e IDOR, em web-api-authorization. |

@@ -111,6 +111,20 @@
    "phase": "exploracao"
   },
   {
+   "signal": "graphql-endpoint",
+   "observe": "POST de {__typename} a um caminho único (como /graphql) responde JSON com data ou errors",
+   "skill": "graphql-pentest",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "graphql-sugestao-de-campo",
+   "observe": "Consulta com campo de grafia errada devolve errors cuja mensagem sugere o nome correto do campo",
+   "skill": "graphql-pentest",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
    "signal": "porta-kerberos-ldap-aberta",
    "observe": "Portas 88, 389 ou 445 respondem em host que anuncia domínio Windows",
    "skill": "active-directory",

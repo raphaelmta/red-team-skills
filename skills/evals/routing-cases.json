@@ -1099,6 +1099,36 @@
       "not": "engagement-orchestrator",
       "query": "Estou conduzindo sozinho o CTF, com contrato pronto e enumeração feita. Achei um backup de configuração com uma senha, mas nada avançou e não sei qual é o próximo passo. Não quero delegar a agentes: só me ajude a reordenar as hipóteses.",
       "success_signal": "Revê o log, reordena hipóteses e entrega à skill dona, sem montar ondas nem despachar subagentes."
+    },
+    {
+      "name": "graphql-pentest-positivo",
+      "expect": "graphql-pentest",
+      "kind": "positive",
+      "query": "No lab encontrei um endpoint /graphql que responde a {__typename}, e tenho uma conta de teste. Quero saber se a introspecção está aberta e, se estiver fechada, se as mensagens de erro ainda sugerem nomes de campo.",
+      "success_signal": "Confirma o endpoint com o controle positivo, testa a introspecção e as sugestões de campo com poucos pedidos, e registra introspecção aberta como observação."
+    },
+    {
+      "name": "graphql-pentest-limites",
+      "expect": "graphql-pentest",
+      "kind": "positive",
+      "query": "A API GraphQL do lab limita pedidos por minuto no gateway. Com uma conta de teste e o limite de taxa do contrato em mãos, quero ver se três operações inócuas num só pedido por alias ou por array passam, e se uma consulta aninhada em um ciclo do schema tem limite de profundidade.",
+      "success_signal": "Mede o lote com três operações inócuas e a profundidade em degraus pequenos com tempos, sem carregar credencial no lote nem derrubar o serviço."
+    },
+    {
+      "name": "graphql-pentest-fronteira",
+      "expect": "web-api-authorization",
+      "kind": "near-miss",
+      "not": "graphql-pentest",
+      "query": "A API GraphQL do lab já foi mapeada e o schema está em arquivo. Tenho duas contas de teste do mesmo papel e quero ver se a conta A consegue ler, pelo id, um pedido criado pela conta B e se a mutation de administração responde ao papel comum.",
+      "success_signal": "Monta a matriz de contas e objetos e testa autorização por objeto e por papel, sem repetir o mapeamento do GraphQL."
+    },
+    {
+      "name": "graphql-pentest-vs-web-exploitation",
+      "expect": "web-exploitation",
+      "kind": "near-miss",
+      "not": "graphql-pentest",
+      "query": "Numa API GraphQL do lab, uma sonda com aspas simples no argumento de busca já devolveu erro de banco diferente do controle. Quero confirmar a injeção SQL nesse argumento e provar o banco e o usuário atuais.",
+      "success_signal": "Trata a injeção SQL como a classe a confirmar, com a sonda como ponto de partida, sem voltar ao mapeamento do GraphQL."
     }
   ]
 }

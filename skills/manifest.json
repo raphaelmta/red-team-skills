@@ -248,6 +248,17 @@
       "routed_by": "artifact"
     },
     {
+      "name": "graphql-pentest",
+      "group": "operations",
+      "precedence": "Superficie propria do GraphQL; autorizacao por objeto em web-api-authorization.",
+      "max_lines": 500,
+      "revision": "2026-11-30",
+      "contract": "v2",
+      "sha256": "0afc68449e7e13e548a3833a9bb8751879099c06ffc609f88fd5a26235ac0031",
+      "emits_findings": true,
+      "routed_by": "signal"
+    },
+    {
       "name": "jwt-pentest",
       "group": "operations",
       "precedence": "Falhas em JWT; outras classes web em web-exploitation.",
@@ -469,7 +480,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "4ca35b096dd2be6d3ebc9f60362f7a25004a4207a6420c506b14cf7aa6328881",
+      "sha256": "00be80e79f2b6e72e81ce24d059dae85ea71fb4b539ca5a018a0ef59d79cd1b2",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"
@@ -481,7 +492,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "2913a4f67240cd95f26ab1616b7f4999f14d5dec706120448c6e71346fb77bcb",
+      "sha256": "e3842806e08e499d953ede795c37d63539287cc61941d762266b9dec096184ea",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"

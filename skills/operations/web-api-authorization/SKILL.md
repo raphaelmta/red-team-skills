@@ -22,6 +22,7 @@ outro papel (vertical), fronteira de tenant, estado de sessão, ou etapa de proc
 | Injeção, XSS, SSRF, traversal ou upload | `web-exploitation` |
 | Assinatura, algoritmo ou aceitação do token JWT | `jwt-pentest` |
 | Fluxo OAuth/OIDC: `redirect_uri`, `state`, PKCE, troca de código, SSO | `oauth-oidc`; volte com o token obtido |
+| Superfície própria do GraphQL: introspecção, sugestão de campo, lote por alias, profundidade, mutation sem controle | `graphql-pentest`; volte com o schema e as contas |
 | Forjar cookie ou sessão a partir de segredo de framework PHP | `php-exploitation`; volte aqui para medir o alcance |
 | Backend de app mobile ainda sem pedido capturado | `mobile-android` / `mobile-ios`; volte com os pedidos |
 | Escopo, contas ou superfície indefinidos | `engagement-recon` |
@@ -130,6 +131,7 @@ O endpoint único concentra a autorização, e os mesmos eixos valem.
 | Apareceu classe de injeção, XSS ou SSRF | `web-exploitation` | Pedido e parâmetro |
 | A falha está na assinatura ou na aceitação do token | `jwt-pentest` | Token da conta de teste e endpoint |
 | A falha está no fluxo de autorização ou no login por provedor | `oauth-oidc` | Fluxo capturado e contas de teste |
+| A pergunta é a superfície do GraphQL (schema, lote, profundidade, mutation sem controle) | `graphql-pentest` | Endpoint, consulta capturada e contas de teste |
 | Achado confirmado, ou matriz concluída | `report-retest` | Matriz e entradas do `log.md` |
 | Próximo passo incerto | `progression` | Matriz, sem expandir os testes para objetos reais |
 
