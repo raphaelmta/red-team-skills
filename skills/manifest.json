@@ -580,7 +580,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "ebd6150d5a1ff07daa40c539471af11ce6adebd3da574736f8cefe883339b647",
+      "sha256": "2b223d5c0dc078bd1243b110c4821a754e85ba2c0a5607941b32ca089f0b6717",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"
@@ -648,6 +648,17 @@
       "revision": "2026-11-30",
       "contract": "v2",
       "sha256": "67a5c0d4bbbe5a0bb02a0221f85b7529bb6e4977f3e967651bf0a84c285708cd",
+      "emits_findings": true,
+      "routed_by": "signal"
+    },
+    {
+      "name": "llm-pentest",
+      "group": "operations",
+      "precedence": "Aplicacao com modelo de linguagem sem ferramentas; agentes em agent-pentest.",
+      "max_lines": 500,
+      "revision": "2026-11-30",
+      "contract": "v2",
+      "sha256": "67cdb826123d413994cf19219d148618baeaeb96a9232835b45050da7f64c10c",
       "emits_findings": true,
       "routed_by": "signal"
     }

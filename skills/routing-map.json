@@ -354,6 +354,20 @@
    "skill": "ci-cd-pentest",
    "tier": "forte",
    "phase": "exploracao"
+  },
+  {
+   "signal": "interface-de-llm",
+   "observe": "Uma tela de conversa, um endpoint de completions ou uma resposta em blocos incrementais (streaming) devolve texto gerado por modelo de linguagem, em aplicação em escopo",
+   "skill": "llm-pentest",
+   "tier": "forte",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "mensagens-com-papeis-no-pedido",
+   "observe": "O corpo do pedido ao backend traz uma lista de mensagens com papéis (system, user, assistant) ou campos de modelo e temperatura",
+   "skill": "llm-pentest",
+   "tier": "forte",
+   "phase": "exploracao"
   }
  ]
 }
