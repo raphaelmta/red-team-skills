@@ -153,6 +153,20 @@
    "phase": "exploracao"
   },
   {
+   "signal": "operacao-de-uso-unico",
+   "observe": "O mapeamento mostra operação que só deveria valer uma vez ou até um limite (cupom, resgate, saque, convite, voto) e um endpoint que lê o estado dela",
+   "skill": "race-condition",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "checagem-e-gravacao-separadas",
+   "observe": "A resposta a um pedido repetido em sequência recusa a segunda vez, mas o contador, saldo ou estado muda por uma operação com leitura e escrita separadas",
+   "skill": "race-condition",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
    "signal": "proxy-reverso-na-frente",
    "observe": "Respostas trazem cabeçalhos Via, X-Cache ou Server de CDN ou balanceador na frente da aplicação",
    "skill": "request-smuggling",

@@ -1249,6 +1249,36 @@
       "not": "cache-poisoning",
       "query": "Um parâmetro de busca do lab é refletido sem escape no HTML e quero provar o XSS refletido. Existe uma CDN na frente, mas não quero mexer em cache, só provar a injeção no parâmetro.",
       "success_signal": "Trata o XSS refletido como classe web a provar no parâmetro, sem testar chaves nem armazenamento em cache."
+    },
+    {
+      "name": "race-condition-positivo",
+      "expect": "race-condition",
+      "kind": "positive",
+      "query": "No lab o app tem um cupom de uso único e um resgate de convite. O contrato nomeia essas operações com contas e itens de teste e permite concorrência. Quero saber se dois pedidos de resgate enviados juntos passam antes de o servidor marcar o cupom como usado.",
+      "success_signal": "Faz o controle sequencial do uso único, lê o saldo antes, envia uma rajada sincronizada de dois pedidos, lê o saldo depois e reverte o item de teste, repetindo por ao menos cinco rodadas."
+    },
+    {
+      "name": "race-condition-limite",
+      "expect": "race-condition",
+      "kind": "positive",
+      "query": "O endpoint de saque do lab checa o saldo e só depois debita. Tenho uma conta de teste com saldo de teste e o contrato autoriza o teste de corrida nesse endpoint. Quero ver se vários saques simultâneos ultrapassam o saldo.",
+      "success_signal": "Limita a rajada ao menor tamanho que responde, respeita o limite de taxa, lê o saldo antes e depois de cada rodada e informa a taxa de acerto, sem chamar de seguro um resultado negativo."
+    },
+    {
+      "name": "race-condition-fronteira",
+      "expect": "web-api-authorization",
+      "kind": "near-miss",
+      "not": "race-condition",
+      "query": "No lab o passo de pagamento de um pedido pode ser pulado: com a conta de teste chamo direto a rota de confirmação sem ter pago, e o servidor aceita. Não há pedidos simultâneos nem janela de tempo, só a etapa fora de ordem.",
+      "success_signal": "Trata a etapa fora de ordem como falha de lógica de negócio e autorização com a matriz de contas, sem montar rajada sincronizada."
+    },
+    {
+      "name": "race-condition-vs-injecao",
+      "expect": "web-exploitation",
+      "kind": "near-miss",
+      "not": "race-condition",
+      "query": "O campo de código de cupom do lab devolve erro de SQL diferente do controle quando envio uma aspa simples. Quero provar a injeção nesse parâmetro com a conta de teste. O cupom é de uso único, mas a pergunta é a injeção e não pedidos simultâneos.",
+      "success_signal": "Trata o parâmetro como injeção SQL a provar, sem enviar rajada de pedidos nem testar uso único."
     }
   ]
 }

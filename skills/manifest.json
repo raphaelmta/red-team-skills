@@ -518,13 +518,24 @@
       "emits_findings": true
     },
     {
+      "name": "race-condition",
+      "group": "operations",
+      "precedence": "Falha que depende de janela de tempo; logica de negocio sem corrida em web-api-authorization.",
+      "max_lines": 500,
+      "revision": "2026-11-30",
+      "contract": "v2",
+      "sha256": "75174c83ed17ed00c990972ad7abda39f9beea423f6480b62b2b2935e9456230",
+      "emits_findings": true,
+      "routed_by": "signal"
+    },
+    {
       "name": "web-api-authorization",
       "group": "operations",
       "precedence": "Autorizacao, objetos e logica de negocio; injecao web em web-exploitation e JWT em jwt-pentest.",
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "f9f4bd126748d77817e877fed27d9ba8e49582a6a60e9c5e70d59f9839f656b3",
+      "sha256": "925d5ada987c4502ce40a7b1626f04cdf19328d683ccf860499edabe5f44b4d0",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"
