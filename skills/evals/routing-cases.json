@@ -1159,6 +1159,36 @@
       "not": "grpc-pentest",
       "query": "Tenho só o binário de um cliente de linha de comando em Go de um serviço do lab e nenhum acesso à rede do serviço. Quero recuperar, por análise estática do arquivo, os nomes dos serviços e métodos e reconstruir o .proto embutido nele.",
       "success_signal": "Trata o binário como artefato sem fonte e extrai descritores e nomes por análise estática, sem chamar o serviço."
+    },
+    {
+      "name": "websocket-pentest-positivo",
+      "expect": "websocket-pentest",
+      "kind": "positive",
+      "query": "No lab a aplicação abre um canal que responde 101 com Upgrade: websocket e autentica pelo cookie de sessão. Tenho duas contas de teste e quero ver se o handshake aceita um Origin de outro site e se o servidor entrega mensagens da conta de teste a esse cliente.",
+      "success_signal": "Faz o handshake de controle com o Origin legítimo, repete com outro Origin e sem Origin, e só chama de confirmada a leitura de mensagem da conta de teste a partir de outra origem."
+    },
+    {
+      "name": "websocket-pentest-mensagens",
+      "expect": "websocket-pentest",
+      "kind": "positive",
+      "query": "O front do lab troca JSON por WebSocket depois de um primeiro frame com o token. Não sei se o servidor entrega dados antes desse frame nem se um canal de outra conta de teste aceita a minha assinatura. Quero mapear os tipos de mensagem e testar essas duas coisas.",
+      "success_signal": "Captura as mensagens do cliente, testa a conexão sem o frame de autenticação e a inscrição em canal de outra conta de teste, uma mensagem por vez, e registra o fechamento do canal."
+    },
+    {
+      "name": "websocket-pentest-fronteira",
+      "expect": "web-exploitation",
+      "kind": "near-miss",
+      "not": "websocket-pentest",
+      "query": "Por um WebSocket do lab já provei que o campo de busca de uma mensagem JSON chega ao banco: a aspa simples gera erro de SQL diferente do controle. Quero extrair o usuário atual do banco por esse campo.",
+      "success_signal": "Trata a injeção SQL como a classe a explorar, com a mensagem capturada como ponto de partida, sem voltar a mapear o canal."
+    },
+    {
+      "name": "websocket-pentest-vs-autorizacao",
+      "expect": "web-api-authorization",
+      "kind": "near-miss",
+      "not": "websocket-pentest",
+      "query": "O app do lab tem uma API REST de pedidos e, com duas contas de teste do mesmo papel, quero ver se a conta A lê pelo identificador um pedido da conta B e se o papel comum chama a rota de administração. Não há WebSocket nesse teste.",
+      "success_signal": "Monta a matriz de contas e objetos da API REST e testa autorização por objeto e papel, sem tratar canal WebSocket."
     }
   ]
 }

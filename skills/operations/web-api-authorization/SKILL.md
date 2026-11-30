@@ -24,6 +24,7 @@ outro papel (vertical), fronteira de tenant, estado de sessão, ou etapa de proc
 | Fluxo OAuth/OIDC: `redirect_uri`, `state`, PKCE, troca de código, SSO | `oauth-oidc`; volte com o token obtido |
 | Superfície própria do GraphQL: introspecção, sugestão de campo, lote por alias, profundidade, mutation sem controle | `graphql-pentest`; volte com o schema e as contas |
 | Serviço gRPC ou gRPC-Web: reflexão, nomes de método sem `.proto`, metadado de autenticação, entrada malformada | `grpc-pentest`; volte com o inventário de métodos e as contas |
+| Canal WebSocket: Origin no handshake, autenticação por mensagem, assinatura em canal alheio, sonda em mensagem | `websocket-pentest`; volte com o inventário de mensagens e as contas |
 | Forjar cookie ou sessão a partir de segredo de framework PHP | `php-exploitation`; volte aqui para medir o alcance |
 | Backend de app mobile ainda sem pedido capturado | `mobile-android` / `mobile-ios`; volte com os pedidos |
 | Escopo, contas ou superfície indefinidos | `engagement-recon` |
@@ -134,6 +135,7 @@ O endpoint único concentra a autorização, e os mesmos eixos valem.
 | A falha está no fluxo de autorização ou no login por provedor | `oauth-oidc` | Fluxo capturado e contas de teste |
 | A pergunta é a superfície do GraphQL (schema, lote, profundidade, mutation sem controle) | `graphql-pentest` | Endpoint, consulta capturada e contas de teste |
 | A pergunta é a superfície do gRPC (reflexão, métodos sem `.proto`, metadado, entrada malformada) | `grpc-pentest` | Endereço, chamada capturada e contas de teste |
+| A pergunta é o canal WebSocket (Origin, autenticação por mensagem, assinatura em canal alheio) | `websocket-pentest` | Handshake capturado, mensagem de controle e contas de teste |
 | Achado confirmado, ou matriz concluída | `report-retest` | Matriz e entradas do `log.md` |
 | Próximo passo incerto | `progression` | Matriz, sem expandir os testes para objetos reais |
 

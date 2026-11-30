@@ -139,6 +139,20 @@
    "phase": "exploracao"
   },
   {
+   "signal": "websocket-upgrade",
+   "observe": "Resposta 101 com Upgrade: websocket ao pedido de handshake de um endpoint da aplicação",
+   "skill": "websocket-pentest",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "websocket-cliente",
+   "observe": "O código do cliente web ou o tráfego capturado abre conexão com esquema ws:// ou wss:// e troca mensagens depois do handshake",
+   "skill": "websocket-pentest",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
    "signal": "porta-kerberos-ldap-aberta",
    "observe": "Portas 88, 389 ou 445 respondem em host que anuncia domínio Windows",
    "skill": "active-directory",

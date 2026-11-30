@@ -57,7 +57,7 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`mobile-android`](mobile/mobile-android/SKILL.md) | Avalie APK ou app Android autorizado: manifesto, DEX, IPC, deep links, armazenamento, proxy e execução em device de teste. Para hooks aprofundados use frida-instrumentation. |
 | [`mobile-ios`](mobile/mobile-ios/SKILL.md) | Avalie IPA ou app iOS autorizado: assinatura, plist, Keychain, armazenamento, proxy e comportamento em device de teste. Para hooks aprofundados use frida-instrumentation. |
 
-## operations (14)
+## operations (15)
 
 | Skill | Quando usar |
 |---|---|
@@ -75,3 +75,4 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`privesc-windows`](operations/privesc-windows/SKILL.md) | Avalie elevação local user→SYSTEM em Windows após foothold: tokens, serviços, ACLs, UAC, tarefas e AlwaysInstallElevated. Para domínio use active-directory; depois use post-exploitation. |
 | [`web-api-authorization`](operations/web-api-authorization/SKILL.md) | Teste autorização horizontal/vertical, IDOR/BOLA, papéis, tenants, sessão e lógica de negócio em web/API com contas e objetos de teste. Para injeção use web-exploitation; para assinatura JWT use jwt-pentest. |
 | [`web-exploitation`](operations/web-exploitation/SKILL.md) | Teste classes web como SQLi, XSS, LFI, SSRF, command injection, SSTI, deserialization e upload em escopo autorizado. Passo específico de PHP vai para php-exploitation; autorização para web-api-authorization; JWT para jwt-pentest. |
+| [`websocket-pentest`](operations/websocket-pentest/SKILL.md) | Teste WebSocket em escopo: handshake e Origin (CSWSH), autenticação por mensagem, autorização por canal e injeção em mensagens. Classe de injeção já identificada segue em web-exploitation. |
