@@ -592,7 +592,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "f6e2d7297b44cab612206c5b11069b3914e72ee4a05f2ddaacb8d5c4d4c50ccf",
+      "sha256": "335557c3021739f2dc84dd9f60884f6bd4c8e5618c3ca33b7fdfcceced0483b6",
       "emits_findings": true,
       "routed_by": "signal"
     }
