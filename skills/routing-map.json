@@ -249,6 +249,20 @@
    "skill": "spring-exploitation",
    "tier": "padrao",
    "phase": "exploracao"
+  },
+  {
+   "signal": "aspnet-viewstate",
+   "observe": "A resposta HTML de uma página traz o campo oculto __VIEWSTATE (e, em geral, __VIEWSTATEGENERATOR) dentro de um formulário",
+   "skill": "aspnet-exploitation",
+   "tier": "padrao",
+   "phase": "exploracao"
+  },
+  {
+   "signal": "iis-servidor",
+   "observe": "O cabeçalho de resposta Server traz Microsoft-IIS, com ou sem número de versão",
+   "skill": "aspnet-exploitation",
+   "tier": "padrao",
+   "phase": "exploracao"
   }
  ]
 }

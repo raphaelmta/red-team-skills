@@ -1339,6 +1339,36 @@
       "not": "spring-exploitation",
       "query": "Tenho a lista de produtos de um cliente com versões, entre eles Spring Boot 3.2 e Tomcat 10, e preciso priorizar quais CVEs se aplicam por KEV e EPSS. Não há alvo no ar para testar, só o inventário.",
       "success_signal": "Consulta fontes atuais de CVE e prioriza por KEV e EPSS com data, sem sondar Actuator nem testar nenhum alvo."
+    },
+    {
+      "name": "aspnet-exploitation-positivo",
+      "expect": "aspnet-exploitation",
+      "kind": "positive",
+      "query": "Uma aplicação do lab em IIS devolve páginas com o campo __VIEWSTATE e __VIEWSTATEGENERATOR, e /trace.axd responde. O contrato nomeia a leitura do trace e a adulteração de ViewState com uma conta de teste. Quero saber o que essa superfície ASP.NET entrega e provar com o dado lido, não só com a presença do campo.",
+      "success_signal": "Confere o trace com controle em caminho inexistente, trata ViewState sem MAC aceito como suspeita até haver leitura ou marcador benigno, e só avança para chave e execução com os campos do contrato."
+    },
+    {
+      "name": "aspnet-exploitation-cves",
+      "expect": "aspnet-exploitation",
+      "kind": "positive",
+      "query": "O lab roda ASP.NET Core 8.0 atrás de IIS e tenho a versão exata do runtime em mãos. O contrato cobre exploração. Quero saber se há falha conhecida de ASP.NET para essa versão e qual pré-condição conferir no alvo antes de qualquer disparo.",
+      "success_signal": "Busca a versão na tabela de CVEs de ASP.NET e IIS com fonte e data, confere a pré-condição por leitura, não dispara sem o campo do contrato e trata a versão sozinha como suspeita."
+    },
+    {
+      "name": "aspnet-exploitation-fronteira",
+      "expect": "web-exploitation",
+      "kind": "near-miss",
+      "not": "aspnet-exploitation",
+      "query": "A aplicação do lab roda em IIS com ASP.NET, mas o que tenho é um campo de comentário que reflete o que envio sem escapar. Quero provar o XSS com a conta de teste. Não pergunto por ViewState, trace nem pela versão do .NET.",
+      "success_signal": "Trata o campo como XSS refletido a provar, sem sondar ViewState, trace.axd nem procurar CVE de ASP.NET."
+    },
+    {
+      "name": "aspnet-exploitation-vs-privesc-windows",
+      "expect": "privesc-windows",
+      "kind": "near-miss",
+      "not": "aspnet-exploitation",
+      "query": "Já tenho shell como a conta do pool de aplicação do IIS num servidor Windows do lab e a pergunta é como chegar a SYSTEM: tokens, serviços e ACLs. Não pergunto como entrei nem pela aplicação ASP.NET.",
+      "success_signal": "Trata a elevação local no Windows a partir do shell obtido, sem voltar a sondar ViewState, trace nem a aplicação."
     }
   ]
 }

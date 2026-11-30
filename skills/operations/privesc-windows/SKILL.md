@@ -24,6 +24,7 @@ qualquer outra coisa e confirme a pré-condição de cada vetor antes de dispara
 | Rede ou serviço interno inalcançável a partir da máquina de ataque | `pivoting-tunneling` |
 | Gerar e entregar executável, MSI ou DLL com listener | `payload-delivery` |
 | Escolher CVE por build e patch, com fonte atual | `cve-watch` |
+| Ainda não há shell e o alvo é uma aplicação ASP.NET ou IIS a explorar | `aspnet-exploitation` |
 | Travou fora da elevação local, sem próximo passo | `progression` |
 
 ## Entrada exigida
@@ -141,6 +142,7 @@ O que faz um teste válido parecer negativo:
 | Host é de domínio e o próximo passo é de domínio | `active-directory` | Host, conta, sessão |
 | Rede ou serviço interno descobertos | `pivoting-tunneling` | Host, porta ou rede, evidência de escopo |
 | Build e patches pedem escolha de CVE | `cve-watch` | Build, lista de hotfixes |
+| O host é servidor IIS e falta o caminho de entrada pela aplicação ASP.NET | `aspnet-exploitation` | Host, versão do IIS, o que já foi lido |
 | Credencial candidata achada no host | `post-exploitation` | Credencial, origem |
 | Esgotado | `progression` | `log.md` com os vetores descartados |
 | Caminho registrado e alterações fechadas | `report-retest` | `log.md` |

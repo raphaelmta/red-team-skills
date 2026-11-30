@@ -111,7 +111,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "45dca32c2100b8998f825fea66d89fec1cadfca10c1adb84cb901951780769c6",
+      "sha256": "a88d3650a293cd9a22bc1e63c3e123e86e17b2ca0ce0275c39caea50c02c46f6",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -452,7 +452,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "dc762adf5d1a36648da8a9ab367e1715c2f756d588231881cd7944f3b989a6e8",
+      "sha256": "7f8a63518e799a674c51823024e05333ce4026dee6c8d996388c4a3dbd5d5e7f",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "artifact"
@@ -551,6 +551,17 @@
       "routed_by": "signal"
     },
     {
+      "name": "aspnet-exploitation",
+      "group": "operations",
+      "precedence": "Superficie propria de ASP.NET e IIS; classe generica em web-exploitation.",
+      "max_lines": 500,
+      "revision": "2026-11-30",
+      "contract": "v2",
+      "sha256": "458920940f62be1f0fffb3d686e641e8b4e300e3fda4b05911420602db523b2f",
+      "emits_findings": true,
+      "routed_by": "signal"
+    },
+    {
       "name": "web-api-authorization",
       "group": "operations",
       "precedence": "Autorizacao, objetos e logica de negocio; injecao web em web-exploitation e JWT em jwt-pentest.",
@@ -569,7 +580,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "2dd927490e47c9c6946be3f4abb8b9a462d2d5b47e37a474e894f0db1cc82b8e",
+      "sha256": "084e22b42e94e68969c3b8226f735b323ff53d7dcdfc3146c4b2e21fcf22e701",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"

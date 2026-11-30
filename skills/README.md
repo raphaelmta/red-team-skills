@@ -57,11 +57,12 @@ Fonte de verdade: `manifest.json` e `<grupo>/<slug>/SKILL.md`. Roteamento em
 | [`mobile-android`](mobile/mobile-android/SKILL.md) | Avalie APK ou app Android autorizado: manifesto, DEX, IPC, deep links, armazenamento, proxy e execução em device de teste. Para hooks aprofundados use frida-instrumentation. |
 | [`mobile-ios`](mobile/mobile-ios/SKILL.md) | Avalie IPA ou app iOS autorizado: assinatura, plist, Keychain, armazenamento, proxy e comportamento em device de teste. Para hooks aprofundados use frida-instrumentation. |
 
-## operations (20)
+## operations (21)
 
 | Skill | Quando usar |
 |---|---|
 | [`active-directory`](operations/active-directory/SKILL.md) | Use para pentest autorizado de domínio Windows: Kerberos, BloodHound, ACL, ADCS, trusts, DCSync e password spraying com contas/limites definidos. Para privilégio local use privesc-windows; para movimento lateral genérico use post-exploitation. |
+| [`aspnet-exploitation`](operations/aspnet-exploitation/SKILL.md) | Teste superfície específica de ASP.NET e IIS em escopo: ViewState e machineKey, trace e elmah, nomes curtos, deserialização .NET e CVEs por versão. Classe web genérica fica em web-exploitation. |
 | [`cache-poisoning`](operations/cache-poisoning/SKILL.md) | Teste envenenamento e engano de cache web em escopo: chaves de cache, cabeçalhos não chaveados, cache deception e parâmetros ocultos, sempre com cache buster próprio. Dessincronização HTTP é request-smuggling. |
 | [`graphql-pentest`](operations/graphql-pentest/SKILL.md) | Teste API GraphQL em escopo: introspecção, sugestões de campo, batching e aliases, profundidade, mutations sem controle e injeção via resolvers. Autorização por objeto fica em web-api-authorization. |
 | [`grpc-pentest`](operations/grpc-pentest/SKILL.md) | Teste serviço gRPC ou gRPC-Web em escopo: reflexão, descoberta de métodos sem .proto, metadados de autenticação, métodos sem controle e entrada malformada. Autorização por objeto: web-api-authorization. |
