@@ -78,7 +78,7 @@ Este repositório também é um plugin do Claude Code (`red-team-ops`) e seu pr�
 
 O primeiro comando registra este repositório como marketplace (clonando-o); o segundo instala o plugin `red-team-ops` dele. O plugin carrega as skills de `plugin/skills/` (links achatados para a fonte em `skills/`), os subagentes de `agents/` e o hook de escopo de `hooks/hooks.json`. O clone do marketplace é mantido pelo Claude Code, não por você: para atualizar, use `/plugin marketplace update red-team-ops`, e não `git pull`. Estado de verificação: **não verificado** — os comandos `/plugin` de instalação e atualização não foram executados no sistema de conferência; confira o `/plugin` da sua versão do Claude Code.
 
-Esse caminho é **aditivo** e não substitui o `sync`: quem trabalha dentro do clone ou usa o Codex continua pelos links de `.claude/skills` e `.agents/skills` descritos acima (o Codex não lê plugins do Claude Code). Use o plugin para ter o catálogo no Claude Code em qualquer projeto sem manter a instalação global por `sync`.
+Esse caminho é **aditivo** e não substitui o `sync`: quem trabalha dentro do clone ou usa o Codex continua pelos links de `.claude/skills` e `.agents/skills` descritos acima. Os comandos `/plugin` acima são do Claude Code; **no Codex, instale pelo `sync --global`**, não pelo `/plugin`. O instalador de plugin do Codex copia o pacote para um cache próprio, e aqui o plugin é uma *view* por links achatados sobre a fonte única em `skills/`, não um pacote autocontido copiável — por isso o Codex é servido pelos links de `.agents/skills`, que já carregam o `card.json` de cada skill. Use o plugin para ter o catálogo no Claude Code em qualquer projeto sem manter a instalação global por `sync`.
 
 ## Uso na prática
 
