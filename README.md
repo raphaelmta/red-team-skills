@@ -76,7 +76,7 @@ Este repositório também é um plugin do Claude Code (`red-team-ops`) e seu pr�
 /plugin install red-team-ops@red-team-ops
 ```
 
-O primeiro comando registra este repositório como marketplace (clonando-o); o segundo instala o plugin `red-team-ops` dele. O plugin carrega as skills de `plugin/skills/` (links achatados para a fonte em `skills/`), os subagentes de `agents/` e o hook de escopo de `hooks/hooks.json`. Um `git pull` do clone atualiza o plugin.
+O primeiro comando registra este repositório como marketplace (clonando-o); o segundo instala o plugin `red-team-ops` dele. O plugin carrega as skills de `plugin/skills/` (links achatados para a fonte em `skills/`), os subagentes de `agents/` e o hook de escopo de `hooks/hooks.json`. O clone do marketplace é mantido pelo Claude Code, não por você: para atualizar, use `/plugin marketplace update red-team-ops`, e não `git pull`. Estado de verificação: **não verificado** — os comandos `/plugin` de instalação e atualização não foram executados no sistema de conferência; confira o `/plugin` da sua versão do Claude Code.
 
 Esse caminho é **aditivo** e não substitui o `sync`: quem trabalha dentro do clone ou usa o Codex continua pelos links de `.claude/skills` e `.agents/skills` descritos acima (o Codex não lê plugins do Claude Code). Use o plugin para ter o catálogo no Claude Code em qualquer projeto sem manter a instalação global por `sync`.
 
@@ -158,7 +158,7 @@ Cada skill tem, além do `SKILL.md`, um cartão compacto `card.json` na mesma pa
 
 O cartão não pode divergir da fonte: ele guarda o `sha256` do `SKILL.md` e `tools/card_check.py` reprova qualquer cartão cujo hash não bata com o arquivo atual, além de conferir o esquema, o casamento com o manifesto e que cada sinal do cartão existe em `skills/routing-map.json`. `tools/card_eval.py` fecha a ida e volta entre cartões e mapa: todo sinal de um cartão roteia para a própria skill e todo sinal que o mapa roteia para uma skill está no cartão dela. Os dois rodam em `tools/verify.sh`.
 
-Dentro de um engajamento, o hook `PreToolUse` `hooks/scope-gate.py` bloqueia qualquer ação cujo alvo esteja fora do escopo do contrato; fora de um engajamento ele não faz nada, e sempre libera loopback e bind local.
+Dentro de um engajamento, o hook `PreToolUse` `hooks/scope-gate.py` bloqueia comandos Bash e ferramentas `mcp__kali__` cujo alvo esteja fora do escopo do contrato (outras ferramentas não passam por ele); fora de um engajamento ele não faz nada, e sempre libera loopback e bind local.
 
 ### Estado de verificação dos comandos
 
