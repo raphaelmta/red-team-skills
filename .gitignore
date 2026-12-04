@@ -7,6 +7,9 @@
 !/tools/
 !/agents/
 !/tests/
+!/hooks/
+!/plugin/
+!/.claude-plugin/
 !/.claude/
 /.claude/*
 !/.claude/skills/

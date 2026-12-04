@@ -571,6 +571,43 @@ class SkillFrameworkTests(unittest.TestCase):
         self.assertIn("edited by the other agent", (self.install / "one/SKILL.md").read_text())
         self.assertIn("edited by the other agent", self.one.read_text())
 
+    def test_sync_leaves_claude_and_agents_dirs_intact(self):
+        agents = self.root / ".agents/skills"
+        self.manifest.write_text(json.dumps({
+            "schema_version": 2, "install_dirs": [".claude/skills", ".agents/skills"], "skills": self.entries}))
+        self.assertEqual(self.run_cli("sync", install=False).returncode, 0)
+        self.assertFalse((self.root / skill_framework.PLUGIN_SKILLS).exists())
+
+        def links():
+            return {str(path.relative_to(self.root)): os.readlink(path)
+                    for folder in (self.install, agents) for path in folder.iterdir()}
+
+        before = links()
+        self.assertEqual(len(before), 4)
+        (self.root / ".claude-plugin").mkdir()
+        (self.root / ".claude-plugin/plugin.json").write_text(json.dumps({"name": "fixture"}))
+        missing = self.run_cli("check", install=False)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn(f"missing: {self.root / skill_framework.PLUGIN_SKILLS / 'one'}", missing.stdout)
+        self.assertEqual(self.run_cli("sync", install=False).returncode, 0)
+        self.assertEqual(links(), before)
+        plugin = self.root / skill_framework.PLUGIN_SKILLS
+        self.assertEqual(sorted(path.name for path in plugin.iterdir()), ["one", "two"])
+        self.assertEqual(os.readlink(plugin / "one"), "../../skills/analysis/one")
+        self.assertEqual(self.run_cli("check", install=False).returncode, 0)
+        self.assertNotIn("linked", self.run_cli("sync", install=False).stdout)
+
+    def test_install_dir_override_and_global_skip_the_plugin_dir(self):
+        (self.root / ".claude-plugin").mkdir()
+        (self.root / ".claude-plugin/plugin.json").write_text(json.dumps({"name": "fixture"}))
+        self.assertEqual(self.run_cli("sync").returncode, 0)
+        home = Path(self.tmp.name) / "home"
+        home.mkdir()
+        command = [sys.executable, str(SCRIPT), "--root", str(self.root), "--global", "sync"]
+        result = subprocess.run(command, text=True, capture_output=True, env={**os.environ, "HOME": str(home)})
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertFalse((self.root / skill_framework.PLUGIN_SKILLS).exists())
+
     def test_sync_refuses_to_replace_copy_without_flag(self):
         copy = self.install / "one"
         copy.mkdir(parents=True)

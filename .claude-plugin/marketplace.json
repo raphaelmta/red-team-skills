@@ -1,0 +1,14 @@
+{
+  "name": "red-team-ops",
+  "description": "Marketplace de um plugin só: o catálogo red-team-ops, servido deste mesmo repositório.",
+  "owner": {
+    "name": "raphaelmta"
+  },
+  "plugins": [
+    {
+      "name": "red-team-ops",
+      "source": "./",
+      "description": "Skills de pentest, análise e investigação, subagentes de onda e hook de escopo do contrato."
+    }
+  ]
+}

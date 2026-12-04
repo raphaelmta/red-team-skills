@@ -6,6 +6,8 @@ Install directories (.claude/skills, .agents/skills) hold one symlink per
 skill pointing at the source folder, so every agent reads the same files.
 Subagent definitions live in agents/<name>.md and are linked the same way
 into agent_install_dirs (.claude/agents).
+When .claude-plugin/plugin.json exists, check and sync also keep plugin/skills,
+the flat link folder the plugin manifest names.
 """
 
 import argparse
@@ -27,6 +29,8 @@ import routing_map
 INDEX = "skills/README.md"
 GLOBAL_INSTALL_DIRS = (".claude/skills", ".agents/skills")
 GLOBAL_AGENT_DIRS = (".claude/agents",)
+PLUGIN_MANIFEST = ".claude-plugin/plugin.json"
+PLUGIN_SKILLS = "plugin/skills"  # flat links the plugin manifest names; skills/ itself is nested by group
 AGENTS = "agents"
 ROUTING_DOC = "docs/skill-routing.md"
 EVALS = "skills/evals/routing-cases.json"
@@ -607,6 +611,8 @@ def main() -> int:
             Path(os.path.expanduser(item)) if item.startswith("~") else args.root / item
             for item in catalog.get("install_dirs", [])
         ]
+        if not (args.install_dir or args.user_scope) and (args.root / PLUGIN_MANIFEST).is_file():
+            install_dirs.append(args.root / PLUGIN_SKILLS)
         if not install_dirs:
             print("no install_dirs in manifest and no --install-dir")
             return 1

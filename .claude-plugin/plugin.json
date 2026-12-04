@@ -1,0 +1,13 @@
+{
+  "name": "red-team-ops",
+  "version": "0.1.0",
+  "description": "Catálogo de 60 skills de pentest, análise de código e binários, mobile, inteligência de vulnerabilidades e investigação em fontes abertas, com subagentes de onda e um hook que bloqueia alvo fora do escopo do contrato. Uso restrito a ambiente autorizado.",
+  "author": {
+    "name": "raphaelmta",
+    "url": "https://github.com/raphaelmta"
+  },
+  "homepage": "https://github.com/raphaelmta/red-team-skills",
+  "repository": "https://github.com/raphaelmta/red-team-skills",
+  "keywords": ["pentest", "red-team", "ctf", "security", "osint"],
+  "skills": "./plugin/skills"
+}
