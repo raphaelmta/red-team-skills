@@ -1,0 +1,119 @@
+{
+  "skill": "progression",
+  "group": "coordination",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "reconhecimento",
+  "gates": [
+    {
+      "contract_field": "Limite de taxa",
+      "applies_when": "Em toda reenumeração ativa (passo 3)",
+      "on_missing": "Faça só a revisão do log (passos 1, 2 e 7); nenhuma varredura ativa"
+    },
+    {
+      "contract_field": "Tentativas de autenticação",
+      "applies_when": "Para reusar, no passo 3, uma credencial já comprovada no próprio serviço em que foi comprovada (soma ao saldo)",
+      "on_missing": "Não reuse; registre o par plausível na fila (conta, serviço, host, motivo) sem testar"
+    },
+    {
+      "contract_field": "Ativos e contas em escopo",
+      "applies_when": "Host, rede ou conta que apareceu durante o trabalho",
+      "on_missing": "Entra no log como \"visto, fora do escopo\" e vai a `engagement-recon`; não entra na fila"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Reenumerar portas (passada parcial)",
+      "when": "Passo 3; a primeira varredura foi parcial",
+      "cmd": "nmap -p- -sV --max-rate <limite> -oA reenum/<alvo> <alvo>",
+      "rate_param": "--max-rate",
+      "produces": "Portas e serviços que a primeira passada não cobriu"
+    },
+    {
+      "name": "Conteúdo web com contexto novo",
+      "when": "Passo 3; extensão ou vhost agora conhecidos",
+      "cmd": "ffuf -u <url>/FUZZ -w <lista-de-contexto> -e <ext> -ac -rate <limite>\nffuf -u <url> -H 'Host: FUZZ.<dominio>' -w <lista-de-nomes> -ac -rate <limite>",
+      "rate_param": "-rate",
+      "produces": "Caminhos e vhosts que o contexto novo abriu (lista de contexto, não a maior)"
+    },
+    {
+      "name": "Leitura local no foothold",
+      "when": "Passo 3; serviço acessível com credencial já comprovada nele",
+      "cmd": "# no foothold: procurar credenciais, arquivos e superfície interna\nss -tlnp | grep 127.0.0.1          # portas em loopback\nip -br addr                        # outras interfaces/redes",
+      "rate_param": "",
+      "produces": "Superfície interna (loopback, segunda interface) e arquivos/credenciais"
+    }
+  ],
+  "finding": {
+    "emits": false,
+    "reviewer_requires": "n/a — não emite achado; prioriza e registra. Entrega a fila de hipóteses no log.md (cada uma com artefato de origem, entrada→efeito, evidência, skill dona, custo e estado) e os pares plausíveis de credencial. Não autentica (reúso é de `post-exploitation`) nem explora."
+  },
+  "exit": "Pedido completo: o log.md em dia, todo artefato novo passou pelas quatro perguntas e há um veredito da tabela. Pedido parcial: os artefatos pedidos passaram pelas quatro perguntas, os outros marcados \"não revisto\". Em qualquer caso: a hipótese entregue tem skill dona, evidência e o artefato que a skill pede; o saldo de tentativas atualizado; nada foi criado no alvo por esta skill (arquivo de saída no foothold removido). Pare antes disso numa condição de parada do contrato. Travamento legítimo (raro) escala ao operador com o log e a lista do que foi percorrido.",
+  "next": [
+    {
+      "when": "Vetor de elevação local em Linux",
+      "skill": "privesc-linux"
+    },
+    {
+      "when": "Vetor de elevação local em Windows",
+      "skill": "privesc-windows"
+    },
+    {
+      "when": "Porta em loopback ou rede interna",
+      "skill": "pivoting-tunneling"
+    },
+    {
+      "when": "Credencial com pares plausíveis, ou acesso confirmado a outro host",
+      "skill": "post-exploitation"
+    },
+    {
+      "when": "Trabalho de domínio ou uma senha para várias contas",
+      "skill": "active-directory"
+    },
+    {
+      "when": "Vetor web de injeção/upload/inclusão",
+      "skill": "web-exploitation"
+    },
+    {
+      "when": "Objeto de outro usuário, papel ou fluxo de negócio",
+      "skill": "web-api-authorization"
+    },
+    {
+      "when": "Produto e versão exatos conhecidos",
+      "skill": "cve-watch"
+    },
+    {
+      "when": "Código-fonte ou binário obtido",
+      "skill": "reverse-engineering"
+    },
+    {
+      "when": "Ativo ou técnica fora do contrato",
+      "skill": "engagement-recon"
+    },
+    {
+      "when": "Operador pede para conduzir o restante em ondas de subagentes",
+      "skill": "engagement-orchestrator"
+    },
+    {
+      "when": "Objetivo atingido",
+      "skill": "report-retest"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "Fila de hipóteses",
+      "Para onde cada achado vai",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "936a44c8dc67b007f90f6a041ba91338813c3b2ab6d0a5e2a85cb4e66bb9c470"
+}

@@ -1,0 +1,115 @@
+{
+  "skill": "sca-supply-chain",
+  "group": "intelligence",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "analise",
+  "gates": [
+    {
+      "contract_field": "Dados e credenciais",
+      "applies_when": "Antes de consultar registries/OSV com nomes de pacotes internos (a consulta envia nome e versão)",
+      "on_missing": "Nome interno que não pode sair fica como lacuna de cobertura; não o envie"
+    },
+    {
+      "contract_field": "Persistência e modificações",
+      "applies_when": "Para aplicar a correção (escrita em manifests/lockfiles do projeto)",
+      "on_missing": "A correção sai só como proposta; não edite o projeto"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Inventário e SBOM",
+      "when": "Passo 2; projeto ou imagem",
+      "cmd": "syft scan dir:. -o cyclonedx-json=sbom.cdx.json\nsyft scan <imagem>:<tag> -o cyclonedx-json=sbom-img.cdx.json\nrg -n 'FROM |image:|uses:|pip install|npm i ' --hidden",
+      "rate_param": "",
+      "produces": "Inventário por coordenada (ecossistema, nome, versão resolvida) e SBOM"
+    },
+    {
+      "name": "Consulta de advisories (duas fontes)",
+      "when": "Passo 3; pela versão resolvida do lockfile",
+      "cmd": "osv-scanner scan source -L package-lock.json --format json > osv.json\ngrype sbom:./sbom.cdx.json -o json > grype.json\ncurl -s https://api.osv.dev/v1/query \\\n  -d '{\"package\":{\"ecosystem\":\"npm\",\"name\":\"<pkg>\"},\"version\":\"<v>\"}' | jq '.vulns[]?.id'",
+      "rate_param": "",
+      "produces": "Achados por coordenada; contagem de checados e indisponíveis; união das duas fontes"
+    },
+    {
+      "name": "Alcançabilidade: imports",
+      "when": "Passo 4; separar presente de usado",
+      "cmd": "rg -n \"import .*<nome-de-importacao>|require\\(['\\\"]<pkg>\" --hidden -g '!**/tests/**' -g '!**/fixtures/**'\nunzip -p <pkg>.whl '*/RECORD' | head   # nome de importação do wheel, sem instalar",
+      "rate_param": "",
+      "produces": "Rótulo de alcançabilidade com arquivo e símbolo"
+    },
+    {
+      "name": "Sinais de supply chain (sem executar)",
+      "when": "Passo 5; metadados e inspeção do pacote",
+      "cmd": "npm view <pkg> time maintainers repository.url scripts deprecated\ncurl -s https://pypi.org/pypi/<pkg>/json | jq '{info:(.info|{summary,project_urls,yanked}), versoes:(.releases|keys|length)}'\nnpm pack <pkg>@<v> && tar tzf <pkg>-<v>.tgz   # baixa sem rodar scripts",
+      "rate_param": "",
+      "produces": "Typosquat, hook de instalação, troca de mantenedor, pin/integridade"
+    },
+    {
+      "name": "Pin de Actions e binários de CI",
+      "when": "Passo 5; bloco de CI",
+      "cmd": "rg -n 'uses:\\s*[^./][^@\\s]+@' .github/workflows | rg -v '@[0-9a-f]{40}\\b'\nrg -n 'pull_request_target|\\$\\{\\{\\s*github\\.event\\.' .github/workflows\ngh attestation verify <arquivo> --repo <dono/repo>",
+      "rate_param": "",
+      "produces": "Actions sem SHA, gatilho perigoso, attestation do artefato"
+    },
+    {
+      "name": "Correção e reconsulta",
+      "when": "Passos 7-8; menor versão corrigida, reconstrução isolada",
+      "cmd": "npm ci --ignore-scripts\nsyft scan dir:. -o cyclonedx-json=sbom-depois.cdx.json\nosv-scanner scan source -L package-lock.json --format json > osv-depois.json\n# compara antes/depois: resolvidos, remanescentes, introduzidos",
+      "rate_param": "",
+      "produces": "Exposição antes/depois (resolvido só com o pacote ainda listado e a consulta respondida)"
+    }
+  ],
+  "finding": {
+    "emits": true,
+    "reviewer_requires": "Coordenada completa (ecossistema, nome, versão do lockfile/resolvida) com o arquivo e a linha de origem; ID do advisory com a faixa afetada contendo essa versão, colado da consulta respondida; contagem de pacotes checados contra os sem coordenada; o rótulo de alcançabilidade com arquivo e símbolo. `Block`: advisory de malware na versão presente ou hook malicioso lido no arquivo do pacote, citado — nome parecido sozinho não basta. Falsos positivos: faixa do manifest avaliada em vez da versão resolvida, advisory de outro ecossistema/versão fora da faixa, pacote de distribuição já corrigido, casamento por CPE/nome parecido, manifest de tests/fixtures, \"zero vulnerabilidades\" sem a contagem, ou consulta que falhou lida como limpo. `importado`/`chamada provável` não provam alcance pelo atacante; achado que afirme exploração fica `inconclusiva`."
+  },
+  "exit": "Auditoria completa: inventário e SBOM gravados com cada lacuna anotada; contagem de checados e indisponíveis, achados deduplicados por alias; todo achado com rótulo de alcançabilidade e arquivo/linha, ou `não avaliado` com motivo; sinais de supply chain examinados com veredito por pacote; lista ordenada com a razão de cada posição; se a correção foi pedida, versão-alvo por achado, o que muda de major e a reconsulta do resultado reconstruído. Saída reduzida (alerta/pacote a aprovar/só SBOM): o veredito daquele escopo com a cobertura declarada e o que não foi refeito. Consulta que falhou é `Indisponível`, nunca limpo.",
+  "next": [
+    {
+      "when": "Um achado merece o patch lido ou a versão vulnerável reproduzida",
+      "skill": "cve-patch-analysis"
+    },
+    {
+      "when": "Achado `chamada provável` ou `importado` a provar",
+      "skill": "exploitability-validation"
+    },
+    {
+      "when": "Mapear as chamadas antes de validar",
+      "skill": "code-understanding"
+    },
+    {
+      "when": "Sinal de comprometimento no repositório upstream (mantenedor trocado, commit fora de branch, release divergente)",
+      "skill": "oss-forensics"
+    },
+    {
+      "when": "Pacote com hook malicioso, a analisar como amostra",
+      "skill": "malware-analysis"
+    },
+    {
+      "when": "A pergunta passou a ser o pipeline (gatilho, segredo, runner), não a versão",
+      "skill": "ci-cd-pentest"
+    },
+    {
+      "when": "Achados e correções verificados",
+      "skill": "report-retest"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "O que o revisor exige",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "70d09daab127b4c933bc9b65dd467b71203f53b1904fede995b766baea29042b"
+}

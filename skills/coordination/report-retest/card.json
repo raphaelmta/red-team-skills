@@ -1,0 +1,63 @@
+{
+  "skill": "report-retest",
+  "group": "coordination",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "analise",
+  "gates": [
+    {
+      "contract_field": "Relatório e reteste",
+      "applies_when": "Sempre; define destino, prazo, regra de severidade e janela de reteste",
+      "on_missing": "Pare e peça; se o operador confirmar que o dado não existe, o relatório o declara como limitação"
+    },
+    {
+      "contract_field": "Janela de reteste",
+      "applies_when": "No reteste, que toca o alvo (mesmos limites de taxa e de tentativas, somando ao saldo)",
+      "on_missing": "Fora da janela ou sem rota: não toque o alvo"
+    },
+    {
+      "contract_field": "Dados e credenciais",
+      "applies_when": "Para guardar e descartar artefatos com segredo, hash ou token",
+      "on_missing": "Preserve o mínimo que prova a condição e registre o prazo de descarte no relatório"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Reteste: repetir a prova com controle positivo",
+      "when": "Passo 10; dentro da janela, prova que é só reenviar o pedido registrado",
+      "cmd": "# repete a condição de prova registrada no relatório original\ncurl -s -i <requisição-registrada> --rate <limite>\n# controle positivo: um pedido legítimo equivalente que deve funcionar\ncurl -s -i <requisição-legítima-equivalente>",
+      "rate_param": "--rate (Limite de taxa do contrato)",
+      "produces": "Veredito do reteste (corrigido/parcial/persistente/inconclusivo) com o controle positivo"
+    }
+  ],
+  "finding": {
+    "emits": false,
+    "reviewer_requires": "n/a — não emite achado; consolida o log.md em relatório reproduzível. Cada afirmação técnica aponta uma entrada do log.md e um artefato; só `confirmada` vira achado; severidade pela regra do contrato com vetor/justificativa; segredos redigidos; tabela de alterações fechada. No reteste, cada achado recebe um dos quatro vereditos com o controle positivo registrado."
+  },
+  "exit": "Relatório completo: cada afirmação técnica aponta evidência do log.md e cada passo é reproduzível no escopo; cada severidade tem vetor ou regra e justificativa; segredos redigidos; tabela de alterações fechada e pendências na conclusão; nenhuma seção declara fase não executada; arquivo salvo no destino do contrato (na falta dele, `engagements/<id>/report.md`). Reteste: cada achado com um dos quatro vereditos e o controle positivo registrado, Anexo B preenchido, e o que o reteste criou no alvo removido. Pedido parcial: a parte pedida cumpre os itens que se aplicam e o texto diz o que não foi feito. Pare se a tabela de alterações tiver item aberto sem justificativa ou se o reteste cair fora da janela.",
+  "next": [
+    {
+      "when": "Hipótese inconclusiva que o cliente quer fechar, candidato de código",
+      "skill": "exploitability-validation"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "Do log.md ao modelo",
+      "Cada achado",
+      "Narrativa e sumário",
+      "Reteste",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "cb2e24c967f4c2c168bbc774dc6b7649108eb0eb73355049c786acc26f748495"
+}

@@ -1,0 +1,132 @@
+{
+  "skill": "mobile-android",
+  "group": "mobile",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "exploracao",
+  "gates": [
+    {
+      "contract_field": "Ativos e contas em escopo",
+      "applies_when": "Antes de qualquer requisição a host, URL ou chave extraído do app (passo 4)",
+      "on_missing": "Só host em escopo recebe teste; chave de serviço de terceiro não é testada contra o serviço, fica `candidato`"
+    },
+    {
+      "contract_field": "Dados e credenciais",
+      "applies_when": "Para copiar/guardar o sandbox do app, segredos ou loot do armazenamento",
+      "on_missing": "Não copie nem guarde; segredos e dados pessoais entram redigidos no registro"
+    },
+    {
+      "contract_field": "Técnicas permitidas",
+      "applies_when": "Para MITM de rede (`arp.spoof`), só em laboratório com um IP alvo",
+      "on_missing": "Redirecione o tráfego no próprio device de teste; não faça MITM de rede"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Estática: desempacotar e manifesto",
+      "when": "Passo 3; ler manifesto, rede e assinatura",
+      "cmd": "apktool d -o out app.apk\njadx -d jadx-out app.apk\naapt dump badging app.apk | grep -E 'package|sdkVersion'\napksigner verify --print-certs app.apk",
+      "rate_param": "",
+      "produces": "Componentes expostos, debuggable, allowBackup, deep links, network_security_config, SHA-256 do certificado"
+    },
+    {
+      "name": "Segredos no APK",
+      "when": "Passo 3; buscar chaves e endpoints (cada um classificado por escopo)",
+      "cmd": "rg -n 'api[_-]?key|secret|token|https?://' out/res out/assets\nstrings -n 8 out/lib/*/*.so | rg -i 'http|key|token'",
+      "rate_param": "",
+      "produces": "Chaves e hosts (candidato até classificar em escopo/terceiro)"
+    },
+    {
+      "name": "Proxy e CA no device de teste",
+      "when": "Passo 6; interceptar tráfego",
+      "cmd": "adb -s <serial> shell settings put global http_proxy <ip>:8080\n# CA de sistema: empurrar o cert e registrar a remoção no log.md\nadb -s <serial> shell dumpsys package <pkg> | grep -i exported",
+      "rate_param": "",
+      "produces": "Tráfego no proxy; confirmar CA confiada antes de concluir pinning"
+    },
+    {
+      "name": "IPC e deep links",
+      "when": "Passo 8; disparar um componente/link por vez",
+      "cmd": "adb -s <serial> shell am start -n <pkg>/<activity> -d '<deep-link>'\nadb -s <serial> shell content query --uri content://<authority>/<path>\ndrozer console connect -c 'run app.provider.query content://<authority>/'",
+      "rate_param": "",
+      "produces": "Efeito observado: função protegida aberta, dado de outra conta, conteúdo controlado carregado"
+    },
+    {
+      "name": "Armazenamento (sandbox)",
+      "when": "Passo 9; com root ou run-as",
+      "cmd": "adb -s <serial> shell run-as <pkg> ls -la /data/data/<pkg>/shared_prefs\nadb -s <serial> shell run-as <pkg> cat /data/data/<pkg>/databases/<db>\nsqlite3 <db-copiado> '.tables'",
+      "rate_param": "",
+      "produces": "Token, credencial ou dado pessoal em claro em shared_prefs/SQLite/arquivos"
+    },
+    {
+      "name": "Restauração",
+      "when": "Passo 12; desfazer o que o log.md lista",
+      "cmd": "adb -s <serial> shell settings delete global http_proxy\n# remover CA, agent do drozer, frida-server, adb forward, apps instalados (cada um do log.md)",
+      "rate_param": "",
+      "produces": "Device devolvido ao estado inicial, confirmado"
+    }
+  ],
+  "finding": {
+    "emits": true,
+    "reviewer_requires": "Efeito observado no device de teste (não a leitura do manifesto): dado de outra conta de teste devolvido pelo provider, activity protegida aberta, conteúdo controlado carregado pelo deep link, ou segredo lido em claro do armazenamento, com o comando e a saída guardados. Componente exposto só conta com `android:exported=\"true\"` literal, ou implícito confirmado por `dumpsys package`; exposto por permissão `signature` não é vetor. Falsos positivos: chave pública (mapa, analytics), identificador sem poder, componente exportado só em build de depuração, segredo em recurso morto, deep link que valida a origem. Pinning/detecção de root/validação local não são o achado — vale o que protegiam, mostrado no backend em escopo. Chave de terceiro testada contra o serviço, ou requisição a host fora de escopo, invalida o artefato."
+  },
+  "exit": "Avaliação completa: hash do APK e de cada split, versão do Android, target SDK e device registrados; manifesto lido com componentes expostos, debuggable, allowBackup, deep links e configuração de rede; hosts e chaves classificados (escopo/terceiro/desconhecido) sem requisição a terceiro; cada vetor da tabela com veredito e estado, comando e evidência, o não testado como `desconhecido` com motivo; armazenamento inventariado com segredos redigidos; toda alteração do log.md com remoção confirmada ou pendência justificada. Pedido parcial: hash e versões, o recorte com veredito por item, os demais vetores como `desconhecido` (fora do pedido) e a restauração confirmada.",
+  "next": [
+    {
+      "when": "Hook, bypass que o atalho não resolveu, ou confirmação de chamada nativa",
+      "skill": "frida-instrumentation"
+    },
+    {
+      "when": "Backend em escopo revelado; autorização ou IDOR (leva endpoints e o token da conta de teste)",
+      "skill": "web-api-authorization"
+    },
+    {
+      "when": "O artefato central é um token JWT",
+      "skill": "jwt-pentest"
+    },
+    {
+      "when": "Backend em escopo com classe de injeção",
+      "skill": "web-exploitation"
+    },
+    {
+      "when": "Lógica ou chave em `lib/*.so`, ofuscação",
+      "skill": "reverse-engineering"
+    },
+    {
+      "when": "Aparelho físico, broker MQTT ou servidor CoAP em escopo revelado pelo app",
+      "skill": "iot-pentest"
+    },
+    {
+      "when": "SDK ou biblioteca com versão identificada",
+      "skill": "cve-watch"
+    },
+    {
+      "when": "Credencial achada que apontaria para outro host ou serviço",
+      "skill": "progression"
+    },
+    {
+      "when": "Tentar a credencial/token em outro serviço (reúso)",
+      "skill": "post-exploitation"
+    },
+    {
+      "when": "Vetores com veredito e restauração confirmada",
+      "skill": "report-retest"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "O que o revisor exige",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "9537bc7b55ec6b3cde73a2378aed069e1abac3d4beacf6313c205013bd36396b"
+}

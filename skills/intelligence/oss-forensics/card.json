@@ -1,0 +1,102 @@
+{
+  "skill": "oss-forensics",
+  "group": "intelligence",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "analise",
+  "gates": [
+    {
+      "contract_field": "Item nominal autorizando testar segredo de terceiro",
+      "applies_when": "Para testar qualquer segredo recuperado (a varredura roda sempre com `--no-verification`)",
+      "on_missing": "Não teste o segredo; registre que existe e onde, sem autenticar no provedor"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "GH Archive (BigQuery) com dry-run",
+      "when": "Passo 4; linha do tempo de eventos, começa aqui",
+      "cmd": "SQL=\"SELECT type,created_at,payload,actor.login,repo.name FROM \\`githubarchive.day.2025*\\` WHERE repo.name='<org/repo>' AND _TABLE_SUFFIX BETWEEN '0713' AND '0714'\"\nbq query --dry_run --use_legacy_sql=false \"$SQL\"                 # estima bytes antes\nbq query --maximum_bytes_billed=<bytes> --use_legacy_sql=false \"$SQL\"",
+      "rate_param": "--maximum_bytes_billed (teto de custo; estimativa +20%)",
+      "produces": "Eventos com type, minuto, ator e discriminante, não alterados por deleção posterior"
+    },
+    {
+      "name": "GitHub API: commit e forks",
+      "when": "Passo 5; estado atual e conteúdo por SHA",
+      "cmd": "gh api repos/<org>/<repo>/commits/<sha> --jq '{sha,message:.commit.message,author:.commit.author}'\ngh api repos/<org>/<repo>/forks --jq '.[].full_name'        # em 404, tente o mesmo SHA nos forks\ncurl -sL https://github.com/<org>/<repo>/commit/<sha>.patch -o evd.patch",
+      "rate_param": "",
+      "produces": "Commit servido por SHA (mesmo após force-push) e forks acessíveis"
+    },
+    {
+      "name": "Wayback: CDX e snapshot",
+      "when": "Passo 6; páginas arquivadas",
+      "cmd": "curl -s \"http://web.archive.org/cdx/search/cdx?url=<url>&output=json&fl=timestamp,digest,statuscode\"\ncurl -s \"https://web.archive.org/web/<timestamp>/<url>\"      # snapshot 200 + digest do CDX",
+      "rate_param": "",
+      "produces": "Snapshot arquivado com digest para reconferir"
+    },
+    {
+      "name": "git local (só leitura)",
+      "when": "Passo 7; só rende em clone anterior ao incidente",
+      "cmd": "git clone --mirror <repo-url> espelho.git\ngit -C espelho.git fetch origin --end-of-options <sha>      # recupera SHA apagado\ngit -C espelho.git fsck --unreachable\ngit -C espelho.git merge-base --is-ancestor <sha-a> <sha-b> && echo ancestral",
+      "rate_param": "",
+      "produces": "Objetos recuperados (Não conferida, salvo se a API confirmar o SHA)"
+    },
+    {
+      "name": "Varredura de segredos (sem verificar)",
+      "when": "Passo 8; IOC em conteúdo recuperado",
+      "cmd": "trufflehog git file://espelho.git --no-verification --json",
+      "rate_param": "",
+      "produces": "Segredos presentes no histórico, sem autenticar no provedor"
+    }
+  ],
+  "finding": {
+    "emits": false,
+    "reviewer_requires": "n/a — não emite achado; entrega `relatorio-forense.md` em que toda afirmação cita `[EVD-NNN]`, com `verificacao.md` dando status a cada item (Verificada/Não conferida/Falhou), e Não conferidas, limitações e tentativas de injeção explícitas. Deleção só se verifica por reconsulta no GH Archive, nunca por 404 da API."
+  },
+  "exit": "Investigação completa: `pergunta.md` com pergunta, alvos e premissas; toda frente cabível rodou ou tem a falha registrada e toda evidência tem \"como reconferir\"; `verificacao.md` dá status a todo item e lista os IDs não citáveis; hipótese aceita ou limite de revisões atingido e declarado; `relatorio-forense.md` com toda afirmação citando `[EVD-NNN]`, nenhum item que Falhou citado, e Não conferidas/limitações/injeções explícitas; nada recuperado foi executado e nenhum segredo de terceiro foi testado. Recorte: `pergunta.md`, as linhas de evidência que respondem ao pedido com status, o veredito da tabela e \"sem hipótese nem atribuição: fora do pedido\".",
+  "next": [
+    {
+      "when": "A pergunta virou quais versões e dependências foram afetadas",
+      "skill": "sca-supply-chain"
+    },
+    {
+      "when": "Script, binário ou pacote malicioso recuperado, a classificar",
+      "skill": "malware-analysis"
+    },
+    {
+      "when": "O incidente introduziu ou escondeu uma vulnerabilidade",
+      "skill": "cve-patch-analysis"
+    },
+    {
+      "when": "Código recuperado a entender, sem executar",
+      "skill": "code-understanding"
+    },
+    {
+      "when": "O repositório está em escopo de teste e a pergunta é o pipeline dele",
+      "skill": "ci-cd-pentest"
+    },
+    {
+      "when": "Pedido de identificar a pessoa por trás de um login",
+      "skill": "investigation-intake"
+    },
+    {
+      "when": "Relatório forense que entra num relatório de engajamento",
+      "skill": "report-retest"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "377e7b00cf1da60a550fe81c0aae09673fcf9bbb44603ab3dab6ac404459726d"
+}
