@@ -30,6 +30,17 @@ Uma linha por sinal: `sinal<TAB>o que observar`.
 
 ## Passo 4: plano
 
+A visão de despacho de cada skill roteada, para a mensagem do executor do passo 7:
+
+```bash
+python3 <catalogo>/tools/cards.py plan <sinal1> <sinal2> ... > engagements/<id>/waves/<onda>/cartoes.json
+python3 <catalogo>/tools/cards.py view <skill>    # a visão de despacho de uma skill só
+```
+
+`cards.py plan` roteia os sinais pelo mapa (por baixo é `routing_map.py plan`) e imprime um JSON com a `dispatch_view` de cada skill roteada, uma vez por skill: `skill`, `tier`, `gates`, `recipes`, `finding`, `exit` e `manual` (o ponteiro para o `SKILL.md`, sem a prosa).
+
+A fase de cada par, os `unmatched` e o pedido parcial por fase seguem em `routing_map.py plan`, que corre por baixo:
+
 ```bash
 python3 <catalogo>/tools/routing_map.py plan --signals <sinal1>,<sinal2> > engagements/<id>/waves/<onda>/plano.json
 python3 <catalogo>/tools/routing_map.py plan --signals <sinais> --phases reconhecimento,exploracao   # pedido parcial por fase
@@ -77,11 +88,13 @@ Ativos a observar: <lista tirada de scope.assets, sem as exclusões>
 
 ### `skill-executor`
 
-Um por item da onda, todos na mesma mensagem, cada um com `model` igual ao campo `model` do item do plano.
+Um por item da onda, todos na mesma mensagem. O modelo de cada um sai do `tier` da `dispatch_view` da sua skill (o mesmo `tier`→modelo do mapa). A mensagem leva a `dispatch_view` do cartão, nunca a prosa do `SKILL.md`.
 
 ```text
-Agente: skill-executor (modelo: <model do item>)
-Skill: <skill do item>
+Agente: skill-executor (modelo: <modelo do tier do cartão>)
+Skill: <skill do cartão>
+Visão de despacho (dispatch_view do cartão — tier, gates, recipes, finding, exit, manual):
+<JSON de cards.py view <skill>, ou o item correspondente de cards.py plan>
 Hipótese ou sinal: <signal do item> em <ativo>, artefato de origem <caminho relativo à pasta do engajamento>
 Pasta do engajamento: engagements/<id>/
 Cota de taxa: <n> pedidos por segundo
@@ -92,7 +105,7 @@ Conferência mecânica de achados (rode depois de gravar cada achado e corrija a
   python3 <catalogo>/tools/finding_check.py engagements/<id> --finding <F-NNN>
 ```
 
-No modo sequencial a conferência termina com "escopo não conferido" e saída 2; diga isso na mensagem para o executor não tratar como falha.
+O executor age pelas `recipes` e `gates` da `dispatch_view` e só abre o `SKILL.md` completo (acionando a Skill pelo slug) quando o cartão não cobre o caso. No modo sequencial a conferência termina com "escopo não conferido" e saída 2; diga isso na mensagem para o executor não tratar como falha.
 
 ### `finding-verifier`
 

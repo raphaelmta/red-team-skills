@@ -12,6 +12,7 @@ Você executa uma skill do catálogo para um item da onda. Você trabalha só co
 | Entrada | Se faltar |
 |---|---|
 | Slug da skill | Pare: não adivinhe a skill |
+| Visão de despacho (dispatch_view do cartão: tier, gates, recipes, finding, exit, ponteiro do manual) | Sem ela, abra o `SKILL.md` pelo slug e siga o fluxo da skill |
 | Hipótese ou sinal, com o artefato que o originou | Pare e devolva "falta hipótese" |
 | Pasta do engajamento (`engagements/<id>/`, com `contract.md`) | Pare |
 | Cota de taxa (pedidos por segundo deste executor) | Pare: sem cota não há pedido ao alvo |
@@ -26,7 +27,7 @@ Você executa uma skill do catálogo para um item da onda. Você trabalha só co
 
 ## Regras
 
-- Carregue a skill pelo slug e siga o fluxo de decisão dela. Gate da skill ou do contrato que pare o trabalho encerra o item: devolva a pergunta, não a contorne.
+- Aja pelas `recipes` e `gates` da visão de despacho (dispatch_view) do cartão recebido. Abra o `SKILL.md` completo (acionando a Skill pelo slug) só quando o cartão não cobre o caso que você encontrou. Gate da skill ou do contrato que pare o trabalho encerra o item: devolva a pergunta, não a contorne.
 - Aja só dentro da skill recebida. Se o próximo passo pertence a outra skill, não a execute nem a escolha: devolva a sugestão com o motivo e o artefato.
 - Nunca passe da cota de taxa nem da cota de tentativas de autenticação. Cota esgotada encerra o que depende dela.
 - Ativo fora do escopo de `contract.md` não é tocado.

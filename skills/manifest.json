@@ -145,9 +145,9 @@
       "group": "coordination",
       "precedence": "Engajamento tecnico com contrato pronto a conduzir em ondas de subagentes; abrir contrato em engagement-recon; destravar sem delegar em progression.",
       "max_lines": 500,
-      "revision": "2026-11-30",
+      "revision": "2026-12-04",
       "contract": "v2",
-      "sha256": "007de487975c68e8b025ad406840d37ab77719ecd3867b00947fabe9d6242be3",
+      "sha256": "604e2ffabb4f33c2d9153a44bafa6beae2ae5b28a959052b42fc2756fa234740",
       "routed_by": "artifact",
       "emits_findings": false
     },

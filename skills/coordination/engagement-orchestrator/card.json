@@ -31,11 +31,11 @@
       "produces": "Lista sinal<TAB>observe para o despacho do recon-scout"
     },
     {
-      "name": "Plano por tabela",
+      "name": "Plano e visão de despacho por cartão",
       "when": "Passo 4; a partir dos sinais gravados no log.md",
-      "cmd": "python3 tools/routing_map.py plan <sinal> <sinal> ...",
+      "cmd": "python3 tools/cards.py plan <sinal> <sinal> ...   # routing_map.py plan corre por baixo e dá unmatched/fase",
       "rate_param": "",
-      "produces": "Plano skill-a-despachar e `unmatched` para levar ao operador"
+      "produces": "Visão de despacho (tier, gates, recipes, finding, exit, ponteiro do manual) por skill roteada; `unmatched` e fase via `routing_map.py plan`"
     },
     {
       "name": "Escopo estruturado e cota",
@@ -84,5 +84,5 @@
       "Referências"
     ]
   },
-  "sha256_skill": "3bc49e57729937aa238f9067ad6e8b8ed729e49a911f0a8870d514fe46f0cd9c"
+  "sha256_skill": "83effbbbe2da0dfd9f38cb1e2eeeb5b70af15ca99e875a257e944841ec8de965"
 }
