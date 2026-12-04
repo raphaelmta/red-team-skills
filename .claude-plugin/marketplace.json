@@ -2,7 +2,8 @@
   "name": "red-team-ops",
   "description": "Marketplace de um plugin só: o catálogo red-team-ops, servido deste mesmo repositório.",
   "owner": {
-    "name": "raphaelmta"
+    "name": "raphaelmta",
+    "url": "https://github.com/raphaelmta"
   },
   "plugins": [
     {

@@ -67,6 +67,19 @@ Dois ajustes valem a pena na instalação global:
 - **Codex com muitos plugins:** a lista de skills tem orçamento de contexto e as descrições podem ser cortadas. Em `~/.codex/config.toml`, acrescente `[skills]` com `max_context_tokens = 10000`. Com a instalação global, dentro do próprio clone o Codex recebe cada skill duas vezes (a do projeto e a global), o que gasta esse orçamento em dobro.
 - **Modelos de `docs/` fora do clone:** as skills citam `docs/engagement-contract.md` e afins por caminho relativo. Na instrução global do agente (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`), diga onde está o clone e mande copiar o modelo para o projeto atual antes de preencher.
 
+**Instalar como plugin do Claude Code:**
+
+Este repositório também é um plugin do Claude Code (`red-team-ops`) e seu próprio marketplace de um plugin só: os manifestos `.claude-plugin/plugin.json` e `.claude-plugin/marketplace.json` na raiz. Instalar um plugin de marketplace é um `git clone` do repositório feito pelo Claude Code; no próprio Claude Code:
+
+```
+/plugin marketplace add raphaelmta/red-team-skills
+/plugin install red-team-ops@red-team-ops
+```
+
+O primeiro comando registra este repositório como marketplace (clonando-o); o segundo instala o plugin `red-team-ops` dele. O plugin carrega as skills de `plugin/skills/` (links achatados para a fonte em `skills/`), os subagentes de `agents/` e o hook de escopo de `hooks/hooks.json`. Um `git pull` do clone atualiza o plugin.
+
+Esse caminho é **aditivo** e não substitui o `sync`: quem trabalha dentro do clone ou usa o Codex continua pelos links de `.claude/skills` e `.agents/skills` descritos acima (o Codex não lê plugins do Claude Code). Use o plugin para ter o catálogo no Claude Code em qualquer projeto sem manter a instalação global por `sync`.
+
 ## Uso na prática
 
 ### Como uma skill é acionada
@@ -139,6 +152,14 @@ O orquestrador não autoriza nada: ele só distribui o que o contrato já permit
 
 Sem o bloco estruturado não há onda paralela: o orquestrador roda um executor por vez. Sem ferramenta de subagente (Codex), a skill executa as mesmas etapas em sequência e marca os achados com "revisão independente: não". O relatório de `report-retest` traz essa coluna para todo achado.
 
+### Camada de card e custo de token
+
+Cada skill tem, além do `SKILL.md`, um cartão compacto `card.json` na mesma pasta (`skills/<grupo>/<skill>/card.json`), com os campos que o despacho usa: sinais que a acionam, faixa de modelo, fase, gates, receitas, formato de achado, critério de saída, próximas skills e o hash do `SKILL.md`. O orquestrador e o executor agem a partir do cartão, não da prosa de até 500 linhas: `tools/cards.py plan <sinais>` devolve a visão de despacho só das skills roteadas, e `tools/cards.py view <skill>` a de uma. A prosa do `SKILL.md` é o **manual** — puxada sob demanda, quando o executor precisa do procedimento detalhado, não em todo despacho. Assim o roteamento e o enquadramento de uma onda custam uma fração dos tokens que custaria reler o corpo inteiro de cada skill candidata.
+
+O cartão não pode divergir da fonte: ele guarda o `sha256` do `SKILL.md` e `tools/card_check.py` reprova qualquer cartão cujo hash não bata com o arquivo atual, além de conferir o esquema, o casamento com o manifesto e que cada sinal do cartão existe em `skills/routing-map.json`. `tools/card_eval.py` fecha a ida e volta entre cartões e mapa: todo sinal de um cartão roteia para a própria skill e todo sinal que o mapa roteia para uma skill está no cartão dela. Os dois rodam em `tools/verify.sh`.
+
+Dentro de um engajamento, o hook `PreToolUse` `hooks/scope-gate.py` bloqueia qualquer ação cujo alvo esteja fora do escopo do contrato; fora de um engajamento ele não faz nada, e sempre libera loopback e bind local.
+
 ### Estado de verificação dos comandos
 
 Cada skill com comandos declara contra qual sistema e versão eles foram conferidos, em três níveis que não são equivalentes:
@@ -153,8 +174,12 @@ Em outra versão ou distribuição, confira o `--help` antes de confiar. Tabelas
 
 ```
 skills/<grupo>/<skill>/SKILL.md   fonte única de cada skill; recursos sob demanda na mesma pasta
+skills/<grupo>/<skill>/card.json  cartão compacto de despacho; hash preso ao SKILL.md da mesma pasta
 skills/manifest.json              grupo, precedência, contrato, revisão e hash de cada skill
 skills/routing-map.json           sinal observado → skill → faixa de modelo → fase
+.claude-plugin/plugin.json        manifesto do plugin red-team-ops do Claude Code
+.claude-plugin/marketplace.json   marketplace de um plugin só, servido deste repositório
+hooks/hooks.json, hooks/scope-gate.py  hook PreToolUse que bloqueia alvo fora do escopo do contrato
 skills/evals/routing-cases.json   casos de roteamento (positivo e quase colisão por skill)
 skills/evals/verifier-cases/      achados verdadeiros e armadilhas para avaliar o revisor
 .claude/skills, .agents/skills    links para a fonte (Claude Code e Codex)
@@ -166,7 +191,7 @@ docs/investigation-case.md        modelo de contrato de caso de investigação
 docs/report-template.md           modelo de relatório
 docs/skill-routing.md             qual skill abre cada situação
 docs/skill-maintenance.md         como alterar, validar e revisar o catálogo
-tools/                            validador, escopo, mapa de sinais, conferência de achado, avaliações e verify.sh
+tools/                            validador, escopo, mapa de sinais, cartões, conferência de achado, avaliações e verify.sh
 tests/                            testes das ferramentas
 ```
 
