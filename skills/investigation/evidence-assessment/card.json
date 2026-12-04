@@ -1,0 +1,70 @@
+{
+  "skill": "evidence-assessment",
+  "group": "investigation",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "analise",
+  "gates": [
+    {
+      "contract_field": "cases/<id>/case.md: Como o solicitante foi verificado, Tipo de caso, Finalidade, Base legal e consentimento",
+      "applies_when": "Antes de qualquer ação da skill; a lista de afirmações sai da finalidade do contrato",
+      "on_missing": "Pare: volte a `investigation-intake`"
+    }
+  ],
+  "recipes": [],
+  "finding": {
+    "emits": false,
+    "reviewer_requires": "n/a — não emite achado; entrega código Admiralty por evidência, grupos de origem e confiança 0–5 por afirmação com a regra."
+  },
+  "exit": "Toda evidência citada com código Admiralty; nenhuma `rejeitada` ou `possível homônimo` sustenta afirmação. Grupos de origem comum registrados. Toda afirmação e toda aresta com confiança 0–5 e a regra aplicada, ou devolvidas como `a avaliar` com o motivo. Confiança 0 e fontes que falharam estão nas lacunas. Toda rejeição com o recálculo registrado. Pedido parcial: o que segue `a avaliar` está escrito.",
+  "next": [
+    {
+      "when": "Afirmações avaliadas",
+      "skill": "investigation-report"
+    },
+    {
+      "when": "Achado com atribuição em dúvida (depois volta aqui)",
+      "skill": "identity-resolution"
+    },
+    {
+      "when": "Aresta mal formada (sem data, sem `EVD`)",
+      "skill": "connection-mapping"
+    },
+    {
+      "when": "Lacuna que a finalidade exige preencher, dentro do contrato, em fonte de breach-exposure",
+      "skill": "breach-exposure"
+    },
+    {
+      "when": "Lacuna que a finalidade exige preencher, dentro do contrato, em fonte de digital-footprint",
+      "skill": "digital-footprint"
+    },
+    {
+      "when": "Lacuna que a finalidade exige preencher, dentro do contrato, em fonte de person-records",
+      "skill": "person-records"
+    },
+    {
+      "when": "Lacuna que a finalidade exige preencher, dentro do contrato, em fonte de company-records",
+      "skill": "company-records"
+    },
+    {
+      "when": "Lacuna cujo preenchimento amplia o caso",
+      "skill": "investigation-intake"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "8fe1073e7f8809e17e48f065cf4a6adc6fb6c8253f9c6b543f5ab0c2474835b6"
+}

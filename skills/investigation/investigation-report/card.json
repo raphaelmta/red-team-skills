@@ -1,0 +1,75 @@
+{
+  "skill": "investigation-report",
+  "group": "investigation",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "analise",
+  "gates": [
+    {
+      "contract_field": "cases/<id>/case.md: Como o solicitante foi verificado, Tipo de caso, Finalidade, Base legal e consentimento",
+      "applies_when": "Antes de qualquer ação da skill; o tipo de caso define o formato do relatório",
+      "on_missing": "Pare: volte a `investigation-intake`"
+    },
+    {
+      "contract_field": "Destino do relatório",
+      "applies_when": "Antes da entrega",
+      "on_missing": "Pare: volte a `investigation-intake`; o relatório não é entregue com campo vazio"
+    },
+    {
+      "contract_field": "Prazo de retenção e descarte",
+      "applies_when": "Antes da entrega e no encerramento",
+      "on_missing": "Pare: volte a `investigation-intake`; o relatório não é entregue com campo vazio"
+    }
+  ],
+  "recipes": [],
+  "finding": {
+    "emits": false,
+    "reviewer_requires": "n/a — não emite achado; entrega `report.md` com citação e confiança por afirmação, lacunas, checagem final e registro de entrega e descarte."
+  },
+  "exit": "Checagem final sem bloqueio e registrada. Toda afirmação com citação e confiança; observado, inferido e desconhecido separados; lacunas e itens não coletados listados. Em `exposicao-equipe`, ninguém nomeado. Entrega feita ao destino do contrato; descarte cumprido com confirmação ou pendente com data prevista. Relatório entregue encerra o fluxo (sem próxima skill). Pedido parcial: parte entregue marcada como parcial e checada.",
+  "next": [
+    {
+      "when": "Evidência rejeitada ou nota a refazer (depois volta aqui)",
+      "skill": "evidence-assessment"
+    },
+    {
+      "when": "Lacuna que a finalidade exige preencher, em fonte de breach-exposure",
+      "skill": "breach-exposure"
+    },
+    {
+      "when": "Lacuna que a finalidade exige preencher, em fonte de digital-footprint",
+      "skill": "digital-footprint"
+    },
+    {
+      "when": "Lacuna que a finalidade exige preencher, em fonte de person-records",
+      "skill": "person-records"
+    },
+    {
+      "when": "Lacuna que a finalidade exige preencher, em fonte de company-records",
+      "skill": "company-records"
+    },
+    {
+      "when": "Lacuna cujo preenchimento amplia o caso",
+      "skill": "investigation-intake"
+    },
+    {
+      "when": "Relatório de pentest ou reteste",
+      "skill": "report-retest"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "45e7773be5e5cd9ab313dffcb5c4f823840810f627b5c9fe261cb912f890904e"
+}

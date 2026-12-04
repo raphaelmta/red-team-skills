@@ -1,0 +1,101 @@
+{
+  "skill": "investigation-intake",
+  "group": "investigation",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "forte",
+  "phase": "reconhecimento",
+  "gates": [
+    {
+      "contract_field": "Como o solicitante foi verificado",
+      "applies_when": "Sempre; prova mínima do tipo, conferida pelo operador fora do agente",
+      "on_missing": "Pare: a coleta não é liberada"
+    },
+    {
+      "contract_field": "Solicitante e relação com o alvo",
+      "applies_when": "Sempre; em `conexoes`, com o documento da relação comercial",
+      "on_missing": "Pare e pergunte"
+    },
+    {
+      "contract_field": "Tipo de caso",
+      "applies_when": "Sempre; tipo único, com os testes de desvio aplicados",
+      "on_missing": "Pare; pedido fora dos quatro tipos ou de monitoramento é recusado"
+    },
+    {
+      "contract_field": "Finalidade e decisão que o resultado sustenta",
+      "applies_when": "Sempre",
+      "on_missing": "Pare e pergunte"
+    },
+    {
+      "contract_field": "Base legal e consentimento",
+      "applies_when": "Sempre; consentimento do titular quando o tipo exige (`pre-contratacao`)",
+      "on_missing": "Pare e peça"
+    },
+    {
+      "contract_field": "Limite de saída",
+      "applies_when": "Ao fechar o contrato; padrão `consulta-oficial`, acima disso com justificativa e aceite",
+      "on_missing": "Fique em `consulta-oficial`; subir exige justificativa e aceite do solicitante"
+    },
+    {
+      "contract_field": "Aviso aos funcionários",
+      "applies_when": "`exposicao-equipe` e `exposicao` corporativa com lista nominal",
+      "on_missing": "Pare: sem o aviso, o caso não abre"
+    },
+    {
+      "contract_field": "Alvo informado",
+      "applies_when": "`conexoes` com alvo pessoa física",
+      "on_missing": "Pare e pergunte"
+    },
+    {
+      "contract_field": "Aviso de processamento",
+      "applies_when": "Sempre (o agente é um modelo hospedado)",
+      "on_missing": "Sem aceite, o caso não é conduzido pelo agente"
+    }
+  ],
+  "recipes": [],
+  "finding": {
+    "emits": false,
+    "reviewer_requires": "n/a — não emite achado; entrega `cases/<id>/case.md` aberto, recusado ou suspenso."
+  },
+  "exit": "Caso aberto: todos os campos de `cases/<id>/case.md` preenchidos, solicitante verificado com a prova registrada, tipo único com testes de desvio, \"o que não coletar\", limite de saída, prévia e plano aprovados, aviso de processamento aceito. Recusado ou suspenso: motivo registrado, alternativa oferecida, nenhuma consulta. Pedido parcial: estado e passo em que parou escritos; nada consultado.",
+  "next": [
+    {
+      "when": "Caso aberto",
+      "skill": "identity-resolution"
+    },
+    {
+      "when": "Depois da primeira passagem de `identity-resolution`, se o plano de coleta apontar breach-exposure",
+      "skill": "breach-exposure"
+    },
+    {
+      "when": "Depois da primeira passagem de `identity-resolution`, se o plano de coleta apontar digital-footprint",
+      "skill": "digital-footprint"
+    },
+    {
+      "when": "Depois da primeira passagem de `identity-resolution`, se o plano de coleta apontar person-records",
+      "skill": "person-records"
+    },
+    {
+      "when": "Depois da primeira passagem de `identity-resolution`, se o plano de coleta apontar company-records",
+      "skill": "company-records"
+    },
+    {
+      "when": "Ativo técnico (IP, domínio, aplicação), sem caso aberto",
+      "skill": "engagement-recon"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "2cc1ec4887d82df960ebbba3952f73b54f1e76ca83ddbc1e37bf0e7cab9869b3"
+}

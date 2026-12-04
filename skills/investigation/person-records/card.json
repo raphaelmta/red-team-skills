@@ -1,0 +1,81 @@
+{
+  "skill": "person-records",
+  "group": "investigation",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "reconhecimento",
+  "gates": [
+    {
+      "contract_field": "cases/<id>/case.md: Como o solicitante foi verificado, Tipo de caso, Finalidade, Base legal e consentimento",
+      "applies_when": "Antes de qualquer ação da skill; em `pre-contratacao`, com consentimento do candidato e função da vaga",
+      "on_missing": "Pare: volte a `investigation-intake`"
+    },
+    {
+      "contract_field": "Limite de saída",
+      "applies_when": "Antes de cada consulta: a classe da fonte não passa do limite",
+      "on_missing": "Pare: campo vazio não autoriza coleta"
+    },
+    {
+      "contract_field": "O que não coletar",
+      "applies_when": "Antes de cada consulta",
+      "on_missing": "Pare: campo vazio não autoriza coleta"
+    },
+    {
+      "contract_field": "Justificativas registradas",
+      "applies_when": "Antecedentes, crédito, candidatura, doação eleitoral ou lista de pessoa exposta politicamente",
+      "on_missing": "Não colete esse registro"
+    },
+    {
+      "contract_field": "Prévia de envio aprovada",
+      "applies_when": "Antes de cada consulta: a fonte está na prévia",
+      "on_missing": "Pare: volte a `investigation-intake`"
+    }
+  ],
+  "recipes": [],
+  "finding": {
+    "emits": false,
+    "reviewer_requires": "n/a — não emite achado; entrega entradas `EVD` com \"Atribuição\" e estado e o registro de consultas."
+  },
+  "exit": "Cada tipo de registro permitido consultado, dispensado pelo pedido ou registrado como lacuna com o motivo. Todo achado com \"Atribuição\" e estado. Nada de segredo de justiça, sensível, de menor ou de terceiro nos autos gravado; capturas com terceiros cobertos. Antecedentes, crédito, candidatura e doação só com justificativa no caso. Registro de consultas inclui as sem resultado e as que falharam. Pedido parcial: o que não foi levantado está escrito.",
+  "next": [
+    {
+      "when": "Achado a atribuir, ou identificador novo",
+      "skill": "identity-resolution"
+    },
+    {
+      "when": "`conexoes`: empresas atribuídas ao alvo (depois `connection-mapping`)",
+      "skill": "company-records"
+    },
+    {
+      "when": "`conexoes`: coleta concluída",
+      "skill": "connection-mapping"
+    },
+    {
+      "when": "`pre-contratacao` com limite `busca-web`",
+      "skill": "digital-footprint"
+    },
+    {
+      "when": "Coleta concluída, sem grafo",
+      "skill": "evidence-assessment"
+    },
+    {
+      "when": "Pedido de ampliação ou achado fora do tipo (só a existência)",
+      "skill": "investigation-intake"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "7dc9e976c72c5d576234eb5730184b2a14e60571e1de728083b0a505e8abeebf"
+}

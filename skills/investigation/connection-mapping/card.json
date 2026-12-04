@@ -1,0 +1,72 @@
+{
+  "skill": "connection-mapping",
+  "group": "investigation",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "analise",
+  "gates": [
+    {
+      "contract_field": "cases/<id>/case.md: Como o solicitante foi verificado, Tipo de caso, Finalidade, Base legal e consentimento",
+      "applies_when": "Antes de qualquer ação da skill; o tipo de caso é `conexoes`",
+      "on_missing": "Pare: volte a `investigation-intake`"
+    },
+    {
+      "contract_field": "Vínculos e nós autorizados",
+      "applies_when": "Antes de criar qualquer aresta; nó além do primeiro salto exige linha própria",
+      "on_missing": "Pare: sem a lista de vínculos do caso não há aresta"
+    },
+    {
+      "contract_field": "Alvo informado",
+      "applies_when": "Alvo pessoa física",
+      "on_missing": "Pare e peça ao solicitante"
+    }
+  ],
+  "recipes": [],
+  "finding": {
+    "emits": false,
+    "reviewer_requires": "n/a — não emite achado; entrega tabela de arestas com `EVD`, período e confiança `a avaliar`, lista de nós e lacunas."
+  },
+  "exit": "Toda aresta é de tipo permitido e autorizado, com origem, destino, período, situação e `EVD`, e confiança `a avaliar`. Nenhum nó `possível homônimo`; nenhum vínculo de rede social; nada consultado por esta skill. Segundo salto e vínculos recusados anotados; vínculos não examináveis como lacuna. Vigentes e encerrados separados, com data de consulta; tabela e diagrama conferem. Pedido parcial: o que não foi examinado está escrito.",
+  "next": [
+    {
+      "when": "Grafo montado (depois `investigation-report`)",
+      "skill": "evidence-assessment"
+    },
+    {
+      "when": "Nó que pede levantamento próprio: linha por nó no contrato",
+      "skill": "investigation-intake"
+    },
+    {
+      "when": "Nó pessoa com a linha autorizada",
+      "skill": "person-records"
+    },
+    {
+      "when": "Nó empresa com a linha autorizada",
+      "skill": "company-records"
+    },
+    {
+      "when": "Atribuição em dúvida",
+      "skill": "identity-resolution"
+    },
+    {
+      "when": "Achado fora do tipo, dado sensível ou de menor (só a existência)",
+      "skill": "investigation-intake"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "db00e0e1a9063a079d755ac192e89618acfdcd3239286fd64ec1751ff70fc482"
+}

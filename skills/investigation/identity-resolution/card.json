@@ -1,0 +1,66 @@
+{
+  "skill": "identity-resolution",
+  "group": "investigation",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "analise",
+  "gates": [
+    {
+      "contract_field": "cases/<id>/case.md: Como o solicitante foi verificado, Tipo de caso, Finalidade, Base legal e consentimento",
+      "applies_when": "Antes de qualquer ação da skill; a verificação do solicitante tem de estar registrada",
+      "on_missing": "Pare: volte a `investigation-intake`"
+    }
+  ],
+  "recipes": [],
+  "finding": {
+    "emits": false,
+    "reviewer_requires": "n/a — não emite achado; entrega a lista de identificadores confirmados e \"Atribuição\" em cada `EVD`, com a regra e o que bateu."
+  },
+  "exit": "Primeira passagem: todo identificador normalizado, classificado e, se CPF ou CNPJ, conferido ou com lacuna; lista gravada em `case.md`. Atribuição: todo achado recebido com \"Atribuição\", a regra e o que bateu. Nenhum `possível homônimo` passado adiante como fato; mudanças de rótulo com data e motivo. Pedido parcial: o que ficou sem rótulo está escrito.",
+  "next": [
+    {
+      "when": "Primeira passagem concluída, ou achados rotulados com coleta pendente: plano de coleta aponta breach-exposure",
+      "skill": "breach-exposure"
+    },
+    {
+      "when": "Primeira passagem concluída, ou achados rotulados com coleta pendente: plano de coleta aponta digital-footprint",
+      "skill": "digital-footprint"
+    },
+    {
+      "when": "Primeira passagem concluída, ou achados rotulados com coleta pendente: plano de coleta aponta person-records",
+      "skill": "person-records"
+    },
+    {
+      "when": "Primeira passagem concluída, ou achados rotulados com coleta pendente: plano de coleta aponta company-records",
+      "skill": "company-records"
+    },
+    {
+      "when": "Achados rotulados e coleta do plano encerrada",
+      "skill": "evidence-assessment"
+    },
+    {
+      "when": "Achados de `conexoes` rotulados",
+      "skill": "connection-mapping"
+    },
+    {
+      "when": "Identificador novo que a finalidade pede consultar (prévia antes da coleta), ou pedido de ampliação",
+      "skill": "investigation-intake"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "d8a2c3b15cc1b5b9b53aef5849817792285332fef2135c3639ee92baed417296"
+}

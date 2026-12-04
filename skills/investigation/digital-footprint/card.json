@@ -1,0 +1,103 @@
+{
+  "skill": "digital-footprint",
+  "group": "investigation",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "reconhecimento",
+  "gates": [
+    {
+      "contract_field": "cases/<id>/case.md: Como o solicitante foi verificado, Tipo de caso, Finalidade, Base legal e consentimento",
+      "applies_when": "Antes de qualquer ação da skill; em `exposicao` do titular, só identificador com controle demonstrado",
+      "on_missing": "Pare: volte a `investigation-intake`"
+    },
+    {
+      "contract_field": "Limite de saída",
+      "applies_when": "Antes de cada busca: `busca-web`, ou `agregador` para verificador de cadastro",
+      "on_missing": "Pare: volte a `investigation-intake`"
+    },
+    {
+      "contract_field": "Prévia de envio aprovada",
+      "applies_when": "Antes de cada busca; com as plataformas quando o tipo as limita",
+      "on_missing": "Pare: volte a `investigation-intake`"
+    },
+    {
+      "contract_field": "O que não coletar",
+      "applies_when": "Antes de cada busca",
+      "on_missing": "Pare: campo vazio não autoriza coleta"
+    },
+    {
+      "contract_field": "Aviso aos funcionários",
+      "applies_when": "`exposicao-equipe`",
+      "on_missing": "Pare: sem o aviso, não conduza"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "sherlock por plataforma",
+      "when": "Username confirmado; uma execução por plataforma da prévia",
+      "cmd": "sherlock --print-found --timeout <s> --site <plataforma> <username>",
+      "rate_param": "--timeout; --site limita a uma plataforma",
+      "produces": "Perfis achados na plataforma (conta a atribuir)"
+    },
+    {
+      "name": "maigret sem recursão",
+      "when": "Username confirmado; alcance limitado à prévia",
+      "cmd": "maigret --no-recursion --site <plataforma> --timeout <s> <username>",
+      "rate_param": "--timeout; --site ou --top-sites limitam o alcance",
+      "produces": "Perfis achados, sem seguir outros identificadores"
+    },
+    {
+      "name": "holehe sem recuperação de senha",
+      "when": "Só `exposicao` pedida pelo titular; classe `agregador`",
+      "cmd": "holehe -NP --only-used <e-mail>",
+      "rate_param": "",
+      "produces": "Serviços em que o e-mail tem cadastro"
+    },
+    {
+      "name": "phoneinfoga só scanner local",
+      "when": "Telefone confirmado; nada enviado a terceiros",
+      "cmd": "phoneinfoga scan -n <E.164> -D numverify -D googlesearch -D ovh -D googlecse",
+      "rate_param": "local; não sai da máquina",
+      "produces": "Dados offline do número (país, operadora, formato)"
+    }
+  ],
+  "finding": {
+    "emits": false,
+    "reviewer_requires": "n/a — não emite achado; entrega contas e perfis com consulta, captura, SHA-256, estado e \"Atribuição\"; em `exposicao-equipe`, quatro categorias com contagem."
+  },
+  "exit": "Cada conta ou perfil com consulta registrada, captura e SHA-256, estado e \"Atribuição\", ou lacuna registrada (ferramenta ausente, falha, login). Nenhum login, contato, perfil falso, paste ou dump usado ou aberto. Em `exposicao-equipe`: as quatro categorias com contagem e fonte, sem nome de pessoa. Pedido parcial: o que não foi buscado está escrito.",
+  "next": [
+    {
+      "when": "Conta a atribuir, ou identificador novo",
+      "skill": "identity-resolution"
+    },
+    {
+      "when": "`exposicao-equipe` (depois `evidence-assessment`)",
+      "skill": "breach-exposure"
+    },
+    {
+      "when": "Coleta concluída nos outros tipos",
+      "skill": "evidence-assessment"
+    },
+    {
+      "when": "Pedido de vazamentos que o plano não previa (sem consulta)",
+      "skill": "investigation-intake"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "36f0969e41f2507209e271eedb7625c0cec71bcf7bf9b6662ac910901618bf3b"
+}
