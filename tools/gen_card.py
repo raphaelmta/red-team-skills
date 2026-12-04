@@ -15,7 +15,7 @@ from routing_map import load_map
 PROJECT = Path(__file__).resolve().parents[1]
 TODO = "TODO"
 RATE_FLAGS = ("--delay", "--rate-limit", "--rate", "--threads", "--wait", "--max-rate")
-_FENCE = re.compile(r"^```(bash|sh)\s*$")
+_FENCE = re.compile(r"^```(bash|sh|shell|console|cmd|powershell)\s*$")
 _QUOTED = re.compile(r'"([^"]+)"')
 _BACKTICK = re.compile(r"`([^`]+)`")
 
@@ -64,39 +64,44 @@ def _parse_table(lines: list[str]) -> tuple[list[str], list[list[str]]]:
     return headers, body
 
 
-def _contract_field(text: str) -> str | None:
-    """Nome de campo do contrato citado numa célula: aspas duplas, senão crase."""
-    quoted = _QUOTED.search(text)
+def _contract_fields(text: str) -> list[str]:
+    """Campos do contrato citados numa célula: todos os entre aspas duplas; sem aspas,
+    a única crase. Lista vazia quando não há campo ou a crase é ambígua."""
+    quoted = _QUOTED.findall(text)
     if quoted:
-        return quoted.group(1)
-    tick = _BACKTICK.search(text)
-    if tick:
-        return tick.group(1)
-    return None
+        return list(dict.fromkeys(quoted))
+    ticks = _BACKTICK.findall(text)
+    return ticks if len(ticks) == 1 else []
 
 
 def _seed_gates(skill_text: str) -> list:
     """Da tabela 'Entrada exigida': um gate por linha, TODO quando não dá para extrair."""
-    headers, body = _parse_table(_section_lines(skill_text, "Entrada exigida"))
+    _, body = _parse_table(_section_lines(skill_text, "Entrada exigida"))
+    if not body:
+        return [f"{TODO}: seção 'Entrada exigida' ausente ou sem tabela; extrair gates à mão"]
     gates: list = []
     for row in body:
         entrada = row[0] if row else ""
         on_missing = row[1] if len(row) > 1 else ""
-        field = _contract_field(entrada)
-        if field is None:
+        fields = _contract_fields(entrada)
+        if not fields:
             gates.append(f"{TODO}: gate não extraído | entrada={entrada!r} se_faltar={on_missing!r}")
             continue
-        gates.append({
-            "contract_field": field,
-            "applies_when": f"{TODO}: revisar quando o gate se aplica",
-            "on_missing": on_missing or TODO,
-        })
+        # Um gate por campo citado: nenhum campo da linha se perde.
+        for field in fields:
+            gates.append({
+                "contract_field": field,
+                "applies_when": f"{TODO}: revisar quando o gate se aplica | entrada={entrada!r}",
+                "on_missing": on_missing or TODO,
+            })
     return gates
 
 
 def _seed_next(skill_text: str) -> list:
     """Da tabela 'Próxima skill': destino por linha, TODO quando a skill não é única."""
     headers, body = _parse_table(_section_lines(skill_text, "Próxima skill"))
+    if not body:
+        return [f"{TODO}: seção 'Próxima skill' ausente ou sem tabela; extrair próximas skills à mão"]
     skill_col = next((i for i, h in enumerate(headers) if "vai para" in h.lower()), None)
     steps: list = []
     for row in body:
@@ -118,7 +123,8 @@ def _rate_param(cmd: str) -> str:
 
 
 def _seed_recipes(skill_dir: Path) -> list:
-    """Uma receita por bloco ```bash/```sh dos recursos .md (fora o SKILL.md)."""
+    """Uma receita por bloco de comando (bash, sh, shell, console, cmd, powershell)
+    dos recursos .md (fora o SKILL.md)."""
     recipes = []
     for md in sorted(skill_dir.glob("*.md")):
         if md.name == "SKILL.md":
