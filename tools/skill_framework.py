@@ -20,6 +20,7 @@ from urllib.parse import unquote
 
 import yaml
 
+import card_check
 import routing_map
 
 
@@ -30,6 +31,7 @@ AGENTS = "agents"
 ROUTING_DOC = "docs/skill-routing.md"
 EVALS = "skills/evals/routing-cases.json"
 ROUTING_MAP = "skills/routing-map.json"
+CARD = "card.json"
 NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 LEGACY_REFERENCE = re.compile(r"`(?:[a-z0-9/-]*/)?([a-z0-9-]+-skill\.md)`")
@@ -187,6 +189,37 @@ def content_hash(folder: Path) -> str:
     return digest.hexdigest()
 
 
+def card_issues(name: str, folder: Path, entry: dict, names: set[str], routing: dict | None) -> list[str]:
+    """Problems of a skill's card.json, judged by card_check; a skill without a card is one of them."""
+    path = folder / CARD
+    if not path.is_file():
+        return [f"{name}: missing {CARD}"]
+    try:
+        card = card_check.read_card(path)
+    except (OSError, ValueError) as exc:
+        return [f"{name}: {CARD} ilegível: {exc}"]
+    if routing is None:  # catalog without a routing map: the tier is bound by the card schema alone
+        routing = {"tiers": dict.fromkeys(card_check.read_card(card_check.SCHEMA_PATH)["properties"]["tier"]["enum"])}
+    issues = [f"{name}: {CARD}: {error}" for error in card_check.validate_card(card, folder / "SKILL.md", routing, entry)]
+    for step in card.get("next", []) if isinstance(card, dict) and isinstance(card.get("next"), list) else []:
+        if isinstance(step, dict) and isinstance(step.get("skill"), str) and step["skill"] not in names:
+            issues.append(f"{name}: {CARD}: next: skill desconhecida {step['skill']!r}")
+    return issues
+
+
+def stamp_card(folder: Path) -> None:
+    """Refresh card.json's sha256_skill from the current SKILL.md; a missing or broken card is left to validate."""
+    path = folder / CARD
+    try:
+        card = card_check.read_card(path)
+    except (OSError, ValueError):
+        return
+    digest = card_check.card_sha256_of_skill(folder / "SKILL.md")
+    if isinstance(card, dict) and card.get("sha256_skill") != digest:
+        card["sha256_skill"] = digest
+        path.write_text(json.dumps(card, ensure_ascii=False, indent=2) + "\n")
+
+
 def read_description(path: Path) -> str:
     frontmatter = yaml.safe_load(path.read_text().split("---", 2)[1])
     return " ".join(frontmatter["description"].split())
@@ -255,6 +288,10 @@ def validate(
     all_names = {entry["name"] for entry in entries if isinstance(entry, dict) and isinstance(entry.get("name"), str)}
     passages = routing_passages(routing, all_names)
     forbidden = origin_terms(root)
+    try:
+        card_routing = json.loads((root / ROUTING_MAP).read_text()) if (root / ROUTING_MAP).exists() else None
+    except ValueError:
+        card_routing = {}  # reported below as routing-map: invalid JSON
     description_total = 0
     for entry in entries:
         if not isinstance(entry, dict):
@@ -304,6 +341,7 @@ def validate(
             issues.append(f"{name}: source must be skills/{group}/{name}/SKILL.md")
             continue
         valid_entries.append(entry)
+        issues += card_issues(name, folder, entry, all_names, card_routing)
         parts = body.split("---", 2)
         if len(parts) != 3 or parts[0].strip():
             issues.append(f"{name}: invalid frontmatter delimiters")
@@ -542,6 +580,7 @@ def main() -> int:
         for entry in entries:
             if args.names and entry["name"] not in args.names:
                 continue
+            stamp_card(skill_dir(args.root, entry))  # before the folder hash, which covers card.json
             digest = content_hash(skill_dir(args.root, entry))
             if entry.get("sha256") != digest:
                 entry["sha256"] = digest

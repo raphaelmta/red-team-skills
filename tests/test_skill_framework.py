@@ -11,6 +11,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import card_check  # noqa: E402
 import skill_framework  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -52,13 +53,34 @@ class SkillFrameworkTests(unittest.TestCase):
             {"name": "two", "group": "operations", "precedence": "two after one", "max_lines": 60,
              "revision": "2026-11-25", "contract": "legacy"},
         ]
+        for entry in self.entries:
+            self.write_card(entry)
         self.write_manifest()
+
+    def write_card(self, entry):
+        folder = self.source / entry["group"] / entry["name"]
+        card = {
+            "skill": entry["name"], "group": entry["group"], "routed_by": "artifact", "signals": [],
+            "tier": "padrao", "phase": "exploracao", "gates": [], "recipes": [],
+            "finding": {"emits": False, "reviewer_requires": ""}, "exit": "x", "next": [],
+            "manual": {"path": f"skills/{entry['group']}/{entry['name']}/SKILL.md", "sections": []},
+            "sha256_skill": card_check.card_sha256_of_skill(folder / "SKILL.md"),
+        }
+        (folder / "card.json").write_text(json.dumps(card))
+
+    def refresh_card(self, folder):
+        path = folder / "card.json"
+        if path.is_file() and (folder / "SKILL.md").is_file():
+            card = json.loads(path.read_text())
+            card["sha256_skill"] = card_check.card_sha256_of_skill(folder / "SKILL.md")
+            path.write_text(json.dumps(card))
 
     def write_manifest(self, stamp=True):
         if stamp:
             for entry in self.entries:
                 folder = self.source / entry["group"] / entry["name"]
                 if folder.is_dir():
+                    self.refresh_card(folder)
                     entry["sha256"] = skill_framework.content_hash(folder)
         self.manifest.write_text(json.dumps({"schema_version": 2, "skills": self.entries}))
 
@@ -213,6 +235,85 @@ class SkillFrameworkTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("stale: two (revision 2026-11-25)", result.stdout)
         self.assertNotIn("stale: one", result.stdout)
+
+    # --- skill card -------------------------------------------------------
+
+    def card_of(self, skill):
+        return json.loads((skill.parent / "card.json").read_text())
+
+    def test_validate_flags_missing_card(self):
+        (self.one.parent / "card.json").unlink()
+        self.write_manifest()
+        for args in (("validate",), ("validate", "--target")):
+            result = self.run_cli(*args)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("one: missing card.json", result.stdout)
+            self.assertNotIn("two: missing card.json", result.stdout)
+
+    def test_stamp_refreshes_card_hash(self):
+        before = self.card_of(self.one)["sha256_skill"]
+        self.one.write_text(self.one.read_text() + "\nmore\n")
+        result = self.run_cli("stamp", "one")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        after = self.card_of(self.one)["sha256_skill"]
+        self.assertNotEqual(after, before)
+        self.assertEqual(after, card_check.card_sha256_of_skill(self.one))
+        entries = {e["name"]: e for e in json.loads(self.manifest.read_text())["skills"]}
+        self.assertEqual(entries["one"]["sha256"], skill_framework.content_hash(self.one.parent))
+        self.assertEqual(self.run_cli("validate").returncode, 0)
+
+    def test_stamp_leaves_card_of_unnamed_skill_alone(self):
+        self.two.write_text(self.two.read_text() + "\nmore\n")
+        before = self.card_of(self.two)
+        self.run_cli("stamp", "one")
+        self.assertEqual(self.card_of(self.two), before)
+
+    def test_validate_flags_card_hash_mismatch(self):
+        self.one.write_text(self.one.read_text() + "\nmore\n")
+        self.assertEqual(self.run_cli("stamp", "one").returncode, 0)
+        self.one.write_text(self.one.read_text() + "\nedited after stamp\n")
+        result = self.run_cli("validate")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertRegex(result.stdout, r"one: card\.json: .*hash")
+        self.assertNotIn("two: card.json", result.stdout)
+
+    def test_validate_reports_card_errors_from_card_check(self):
+        card = self.card_of(self.one)
+        del card["gates"]
+        card["next"] = [{"when": "x", "skill": "ghost"}]
+        (self.one.parent / "card.json").write_text(json.dumps(card))
+        self.write_manifest()
+        out = self.issues()
+        self.assertIn("one: card.json: gates", out)
+        self.assertIn("one: card.json: next: skill desconhecida 'ghost'", out)
+        (self.one.parent / "card.json").write_text("{")
+        self.assertIn("one: card.json ilegível", self.issues())
+
+    def run_verify(self, failing=""):
+        """Run a copy of verify.sh against a python3 stand-in that records each call."""
+        tools, fake = self.root / "tools", Path(self.tmp.name) / "bin"
+        tools.mkdir()
+        fake.mkdir()
+        (tools / "verify.sh").write_text((PROJECT / "tools/verify.sh").read_text())
+        log = fake / "calls.log"
+        stub = fake / "python3"
+        stub.write_text(f'#!/bin/sh\necho "$*" >> "{log}"\ncase "$*" in *"{failing or "@none@"}"*) exit 3;; esac\n')
+        stub.chmod(0o755)
+        env = {**os.environ, "PATH": f"{fake}{os.pathsep}{os.environ['PATH']}"}
+        result = subprocess.run(["bash", str(tools / "verify.sh")], text=True, capture_output=True, env=env)
+        return result, log.read_text().splitlines()
+
+    def test_verify_script_runs_card_check_and_ends_with_ok_line(self):
+        result, calls = self.run_verify()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("tools/card_check.py", calls)
+        self.assertEqual(result.stdout.splitlines()[-1], "OK: catálogo verificado")
+
+    def test_verify_script_fails_when_card_check_fails(self):
+        result, calls = self.run_verify(failing="card_check.py")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(calls[-1], "tools/card_check.py")
+        self.assertNotIn("OK: catálogo verificado", result.stdout)
 
     # --- section contract -------------------------------------------------
 
