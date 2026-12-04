@@ -1,0 +1,76 @@
+{
+  "skill": "company-records",
+  "group": "investigation",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "reconhecimento",
+  "gates": [
+    {
+      "contract_field": "cases/<id>/case.md: Como o solicitante foi verificado, Tipo de caso, Finalidade, Base legal e consentimento",
+      "applies_when": "Antes de qualquer ação da skill; o tipo de caso é `conexoes`",
+      "on_missing": "Pare: volte a `investigation-intake`"
+    },
+    {
+      "contract_field": "Limite de saída",
+      "applies_when": "Antes de cada consulta: a classe da fonte não passa do limite",
+      "on_missing": "Pare: campo vazio não autoriza coleta"
+    },
+    {
+      "contract_field": "O que não coletar",
+      "applies_when": "Antes de cada consulta",
+      "on_missing": "Pare: campo vazio não autoriza coleta"
+    },
+    {
+      "contract_field": "Prévia de envio aprovada",
+      "applies_when": "Antes de cada consulta: a prévia cobre as classes usadas",
+      "on_missing": "Pare: volte a `investigation-intake`; não monte a prévia do zero aqui"
+    }
+  ],
+  "recipes": [],
+  "finding": {
+    "emits": false,
+    "reviewer_requires": "n/a — não emite achado; entrega entradas `EVD` com data, hash, estado e \"Atribuição\", e a lista de segundo salto."
+  },
+  "exit": "Cada fonte da tabela consultada, dispensada pelo limite ou pelo pedido, ou registrada como lacuna com o motivo. Cadastro, quadro societário, sanções e processos com evidência (data, hash, estado) ou lacuna. Cada sinal com fonte e ressalva, ou \"sem fonte conferida\". Participações consultadas em um salto ou lacuna; nenhuma consulta sobre a pessoa do sócio. Todo achado com \"Atribuição\". Pedido parcial: o que não foi levantado está escrito.",
+  "next": [
+    {
+      "when": "CNPJ achado a atribuir, ou identificador novo",
+      "skill": "identity-resolution"
+    },
+    {
+      "when": "Coleta de `conexoes` concluída",
+      "skill": "connection-mapping"
+    },
+    {
+      "when": "Pedido parcial, sem grafo",
+      "skill": "evidence-assessment"
+    },
+    {
+      "when": "Sócio que precisa de registros próprios: linha por nó em \"Vínculos e nós autorizados\"",
+      "skill": "investigation-intake"
+    },
+    {
+      "when": "Sócio com a linha por nó já autorizada",
+      "skill": "person-records"
+    },
+    {
+      "when": "Achado fora do tipo ou dado sensível (só a existência)",
+      "skill": "investigation-intake"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "5a213555fff69da3e4c4d5ab77a9b1b23907c5186c4c024bd6f820f95ceb30e3"
+}

@@ -1,0 +1,125 @@
+{
+  "skill": "engagement-recon",
+  "group": "coordination",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "reconhecimento",
+  "gates": [
+    {
+      "contract_field": "Autorização e objetivo",
+      "applies_when": "Sempre, antes da primeira requisição ao alvo",
+      "on_missing": "Pare e peça; sem autorização não há primeira requisição. Em CTF, o regulamento da plataforma e a máquina alvo"
+    },
+    {
+      "contract_field": "Ativos e contas em escopo",
+      "applies_when": "Antes de tocar qualquer ativo; host/rede/domínio novo não entra por ter sido visto",
+      "on_missing": "Fica no log como \"visto, fora do escopo\"; não é testado até o operador confirmar"
+    },
+    {
+      "contract_field": "Limite de taxa",
+      "applies_when": "Em todo reconhecimento ativo (varredura de portas, web, DNS)",
+      "on_missing": "Faça só observação passiva; nenhuma varredura ativa"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Confirmar caminho de rede",
+      "when": "Passo 4; antes de qualquer varredura",
+      "cmd": "ip -br addr | grep -E 'tun|wg'       # perfil de VPN ativo\nip route get <alvo>                   # sai pela interface autorizada\ncurl -s ifconfig.me                   # origem que o alvo público verá",
+      "rate_param": "",
+      "produces": "Interface, IP de origem e rota registrados no log.md"
+    },
+    {
+      "name": "Portas, serviços e versões",
+      "when": "Passo 5; superfície de rede dentro do escopo",
+      "cmd": "nmap -sV -p- --max-rate <limite> -oA recon/<alvo> <alvo>\nnmap -sC -sV -p <portas> --max-rate <limite> <alvo>",
+      "rate_param": "--max-rate",
+      "produces": "Portas, serviços e versões (banner/inferida/confirmada) no inventário"
+    },
+    {
+      "name": "Superfície web",
+      "when": "Passo 5; alvo web",
+      "cmd": "whatweb -a 1 <url>\ncurl -sI <url> | grep -iE '^server:|^x-powered-by:'\nffuf -u <url>/FUZZ -w <lista> -ac -rate <limite>",
+      "rate_param": "-rate (ffuf)",
+      "produces": "Tecnologia, cabeçalhos e caminhos expostos"
+    },
+    {
+      "name": "DNS e nomes",
+      "when": "Passo 5; identidade do ativo (observação passiva)",
+      "cmd": "dig +short <dominio> ANY\ndig +short -x <ip>\ndig +short NS <dominio>",
+      "rate_param": "",
+      "produces": "Registros, CNAME/NS e nomes para o inventário"
+    }
+  ],
+  "finding": {
+    "emits": false,
+    "reviewer_requires": "n/a — não emite achado; entrega `contract.md` com os catorze campos preenchidos ou com lacuna escrita, `log.md` com as quatro partes, caminho de rede, inventário com horário/fonte/confiança e um bloco de modelagem por hipótese priorizada, com um veredito. Reconhecimento não explora."
+  },
+  "exit": "Início de engajamento: `engagements/<id>/contract.md` com os catorze campos preenchidos ou com lacuna escrita; `log.md` aberto com as quatro partes; caminho de rede registrado; inventário com horário, fonte e confiança; um bloco de modelagem por hipótese priorizada; um veredito. Lacuna no meio do engajamento: o campo atualizado e datado (ou a recusa do operador registrada) e a skill de origem recebeu a resposta, sem reabrir o contrato inteiro. Pedido parcial: o pedido feito e o restante listado como não feito. Pare se a autorização não for confirmada ou se o alvo não for o que responde no endereço dado.",
+  "next": [
+    {
+      "when": "Produto e versão confirmados",
+      "skill": "cve-watch"
+    },
+    {
+      "when": "Aplicação web, conforme a hipótese",
+      "skill": "web-exploitation"
+    },
+    {
+      "when": "Falha de autorização, IDOR ou lógica em web/API",
+      "skill": "web-api-authorization"
+    },
+    {
+      "when": "Domínio Windows",
+      "skill": "active-directory"
+    },
+    {
+      "when": "App Android no escopo",
+      "skill": "mobile-android"
+    },
+    {
+      "when": "App iOS no escopo",
+      "skill": "mobile-ios"
+    },
+    {
+      "when": "Binário ou artefato sem fonte no escopo",
+      "skill": "reverse-engineering"
+    },
+    {
+      "when": "Subdomínio nomeado do escopo com registro pendente para provedor",
+      "skill": "subdomain-takeover"
+    },
+    {
+      "when": "Rede Wi-Fi em escopo com SSID e BSSID nomeados e adaptador em modo monitor",
+      "skill": "wireless-pentest"
+    },
+    {
+      "when": "Contrato pronto, com o bloco estruturado, e pedido de conduzir o engajamento em ondas de subagentes",
+      "skill": "engagement-orchestrator"
+    },
+    {
+      "when": "Superfície mapeada, sem hipótese, e a enumeração já foi suficiente",
+      "skill": "progression"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "Campos do contrato",
+      "O que o log.md contém",
+      "Caminho de rede",
+      "Reconhecimento",
+      "Modelagem",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "4786eaf10bf1b56b94766a87982410b67c169c7f09fba5b4bf4886479ea1f0d8"
+}

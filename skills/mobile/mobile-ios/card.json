@@ -1,0 +1,132 @@
+{
+  "skill": "mobile-ios",
+  "group": "mobile",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "exploracao",
+  "gates": [
+    {
+      "contract_field": "Ativos e contas em escopo",
+      "applies_when": "Antes de qualquer requisição a host, URL ou chave extraído do bundle (passo 6)",
+      "on_missing": "Só host em escopo recebe teste; chave de serviço de terceiro não é testada contra o serviço, fica `candidato`"
+    },
+    {
+      "contract_field": "Item autorizando decifrar o binário",
+      "applies_when": "Para decifrar o IPA da loja (`cryptid` = 1), em device de teste com jailbreak",
+      "on_missing": "Binário cifrado fica `desconhecido`; só Info.plist, entitlements e recursos são legíveis"
+    },
+    {
+      "contract_field": "Dados e credenciais",
+      "applies_when": "Para copiar/guardar o container do app, itens de Keychain ou loot",
+      "on_missing": "Não copie nem guarde; segredos e dados pessoais entram redigidos no registro"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Estática: abrir IPA e cryptid",
+      "when": "Passos 2-4; antes de qualquer strings/class-dump",
+      "cmd": "unzip -d ipa app.ipa\nBIN=Payload/<App>.app/$(plutil -extract CFBundleExecutable raw ipa/Payload/<App>.app/Info.plist)\nllvm-otool -l \"ipa/$BIN\" | grep -A4 LC_ENCRYPTION_INFO   # cryptid 1 = cifrado\nplutil -p ipa/Payload/<App>.app/Info.plist",
+      "rate_param": "",
+      "produces": "SHA-256, cryptid, URL schemes, ATS, entitlements da assinatura"
+    },
+    {
+      "name": "Strings e cabeçalhos (cryptid 0)",
+      "when": "Passo 4; só com código legível ou binário decifrado",
+      "cmd": "strings -n 8 \"ipa/$BIN\" | rg -i 'http|key|token|secret'\nclass-dump -H \"ipa/$BIN\" -o headers/   # Objective-C; Swift vai para reverse-engineering",
+      "rate_param": "",
+      "produces": "Segredos e cabeçalhos (candidato até classificar por escopo)"
+    },
+    {
+      "name": "Proxy e CA no device de teste",
+      "when": "Passo 8; interceptar tráfego",
+      "cmd": "iproxy 2222 22 &            # túnel USB para o device\n# instalar perfil de CA e ATIVAR confiança total; registrar remoção no log.md\n# confirmar CA confiada antes de concluir pinning",
+      "rate_param": "",
+      "produces": "Tráfego no proxy; base para distinguir ATS/pinning"
+    },
+    {
+      "name": "Dinâmica: objection e URL schemes",
+      "when": "Passo 9; observar métodos e disparar schemes",
+      "cmd": "objection -g <bundle-id> explore\n# ios keychain dump ; ios nsurlsession ; env\nssh -p 2222 root@localhost 'uiopen \"<scheme>://<payload>\"'",
+      "rate_param": "",
+      "produces": "Efeito observado: dado controlado a um sink via hook, tráfego lido/alterado"
+    },
+    {
+      "name": "Keychain e armazenamento",
+      "when": "Passo 10; só itens do app",
+      "cmd": "objection -g <bundle-id> run ios keychain dump   # classe de acessibilidade por item\nscp -P 2222 -r root@localhost:/var/mobile/Containers/Data/Application/<uuid>/ container/\nsqlite3 container/Library/<db> '.tables'",
+      "rate_param": "",
+      "produces": "Item de Keychain com acessibilidade fraca, segredo em claro no container"
+    },
+    {
+      "name": "Restauração",
+      "when": "Passo 12; desfazer o que o log.md lista",
+      "cmd": "# remover perfil de CA e confiança, app reassinado, frida-server, túnel iproxy, arquivos copiados\nssh -p 2222 root@localhost 'rm -f /tmp/<arquivos-copiados>'",
+      "rate_param": "",
+      "produces": "Device devolvido ao estado inicial, confirmado"
+    }
+  ],
+  "finding": {
+    "emits": true,
+    "reviewer_requires": "Efeito observado no device de teste: segredo lido do Keychain ou do armazenamento com proteção fraca, URL scheme que entregou dado controlado a um sink visto por hook, ou tráfego lido/alterado, com o comando e a saída guardados — Info.plist ou string só mostram a condição. Falsos positivos: item de Keychain com acessibilidade adequada, handler de URL scheme que valida a origem, comportamento causado pelo jailbreak e não pelo app, entitlement lido do Info.plist em vez da assinatura, chave pública de SDK, dump global que traz itens de outros apps. Pinning/detecção de jailbreak/`LAContext` como única barreira são lógica de cliente — vale o que protegiam, no backend em escopo. Zero eventos ou armazenamento vazio é `inconclusiva`, não \"não explorável\". Chave de terceiro testada contra o serviço, host fora do escopo ou itens de Keychain de grupos alheios invalidam a prova."
+  },
+  "exit": "Avaliação completa: hash do IPA e do binário, `cryptid`, versão do iOS e modo do device (jailbreak/gadget) registrados; Info.plist, entitlements e assinatura lidos; hosts e chaves classificados sem requisição a terceiro; cada vetor da tabela com veredito e estado, comando, saída e caminho, o não testado como `desconhecido` com o que falta (jailbreak, decifrar, hook); Keychain do app, NSUserDefaults, SQLite e cookies inventariados com segredos redigidos; toda alteração do log.md com remoção confirmada ou pendência justificada. Pedido parcial: hashes, `cryptid` e versões, o recorte com veredito por item, os demais vetores como `desconhecido` (fora do pedido) e a restauração confirmada.",
+  "next": [
+    {
+      "when": "Hook dirigido, unpin que o atalho não resolveu, verificação em runtime",
+      "skill": "frida-instrumentation"
+    },
+    {
+      "when": "Backend em escopo revelado; autorização ou IDOR (leva endpoints e o token da conta de teste)",
+      "skill": "web-api-authorization"
+    },
+    {
+      "when": "O artefato central é um token JWT",
+      "skill": "jwt-pentest"
+    },
+    {
+      "when": "Backend em escopo com classe de injeção",
+      "skill": "web-exploitation"
+    },
+    {
+      "when": "Mach-O decifrado a analisar, Swift, mitigações",
+      "skill": "reverse-engineering"
+    },
+    {
+      "when": "Aparelho físico, broker MQTT ou servidor CoAP em escopo revelado pelo app",
+      "skill": "iot-pentest"
+    },
+    {
+      "when": "Framework com versão identificada",
+      "skill": "cve-watch"
+    },
+    {
+      "when": "Credencial achada que apontaria para outro host ou serviço",
+      "skill": "progression"
+    },
+    {
+      "when": "Tentar a credencial/token em outro serviço (reúso)",
+      "skill": "post-exploitation"
+    },
+    {
+      "when": "Vetores com veredito e restauração confirmada",
+      "skill": "report-retest"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "O que o revisor exige",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "e6b1baa53189e26759597f4651ea28354d2c4d74ec284fcbecd4256d0079ea75"
+}

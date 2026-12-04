@@ -1,0 +1,73 @@
+{
+  "skill": "breach-exposure",
+  "group": "investigation",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "reconhecimento",
+  "gates": [
+    {
+      "contract_field": "cases/<id>/case.md: Como o solicitante foi verificado, Tipo de caso, Finalidade, Base legal e consentimento",
+      "applies_when": "Antes de qualquer ação da skill; só e-mail ou domínio com controle ou verificação demonstrados",
+      "on_missing": "Pare: volte a `investigation-intake`"
+    },
+    {
+      "contract_field": "Limite de saída",
+      "applies_when": "Antes de cada consulta: precisa ser `agregador`",
+      "on_missing": "Pare: volte a `investigation-intake`"
+    },
+    {
+      "contract_field": "Prévia de envio aprovada",
+      "applies_when": "Antes de cada consulta: o serviço está na prévia",
+      "on_missing": "Pare: volte a `investigation-intake`"
+    },
+    {
+      "contract_field": "Aviso aos funcionários",
+      "applies_when": "Lista nominal ou `exposicao-equipe`",
+      "on_missing": "Pare: volte a `investigation-intake`"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Conferência do HIBP sem dado real",
+      "when": "Antes da primeira consulta do caso; só chave e conta de teste",
+      "cmd": "curl -s -H 'hibp-api-key: 00000000000000000000000000000000' -H 'user-agent: verificador-de-exposicao' \\\n  'https://haveibeenpwned.com/api/v3/breachedaccount/account-exists@hibp-integration-tests.com'",
+      "rate_param": "manual: em 429 espere o retry-after e tente uma vez",
+      "produces": "HTTP 200 com um vazamento, só `Name`"
+    }
+  ],
+  "finding": {
+    "emits": false,
+    "reviewer_requires": "n/a — não emite achado; entrega por vazamento nome, data, tipos de dado e marcadores, sem conteúdo; contagem quando sensível ou `exposicao-equipe`."
+  },
+  "exit": "Cada identificador consultado tinha controle ou verificação demonstrados e consulta registrada antes do resultado. Cada vazamento com nome, data e tipos de dado, sem conteúdo, ou lacuna registrada (chave ausente, falha, campo não verificado). Vazamento sensível e `exposicao-equipe` reduzidos a contagem; nenhuma lista de endereços fora da lista nominal. Infostealer destacado se o marcador foi conferido. Recomendação por tipo de dado entregue; nenhum pedido de teste, base ou paste atendido. Pedido parcial: o que não foi consultado está escrito.",
+  "next": [
+    {
+      "when": "Vazamento a atribuir ao identificador",
+      "skill": "identity-resolution"
+    },
+    {
+      "when": "`exposicao` pedida pela própria pessoa",
+      "skill": "digital-footprint"
+    },
+    {
+      "when": "`exposicao` corporativa e `exposicao-equipe` (sem passar por `digital-footprint`)",
+      "skill": "evidence-assessment"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "c2c8bc87e3fe82aaa26af5c6609d133987381e060c34beb02f81628125d67646"
+}

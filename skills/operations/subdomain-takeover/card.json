@@ -1,0 +1,99 @@
+{
+  "skill": "subdomain-takeover",
+  "group": "operations",
+  "routed_by": "signal",
+  "signals": [
+    "cname-para-terceiro",
+    "ns-delegado-sem-zona"
+  ],
+  "tier": "rapido",
+  "phase": "reconhecimento",
+  "gates": [
+    {
+      "contract_field": "Técnicas permitidas",
+      "applies_when": "sempre; nomeando verificação de registro DNS pendente",
+      "on_missing": "Pare: volte a `engagement-recon`; `inconclusiva`"
+    },
+    {
+      "contract_field": "Limite de taxa",
+      "applies_when": "sempre; leitura em série, no máximo 20 subdomínios por rodada",
+      "on_missing": "Pare: volte a `engagement-recon`; `inconclusiva`"
+    },
+    {
+      "contract_field": "Persistência e modificações",
+      "applies_when": "Para reivindicar: provedor, conta do operador (nunca a do cliente), tipo e nome do recurso, arquivo de prova, janela e remoção (inclui a emissão de certificado quando o provedor a faz)",
+      "on_missing": "Só os passos de leitura (1 a 5); sem prova, o veredito é `em validação`"
+    },
+    {
+      "contract_field": "Contato de deconfliction",
+      "applies_when": "Para o aviso do passo 9, com o subdomínio devolvido ao estado pendente",
+      "on_missing": "Sem canal, o aviso vai só no log.md"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Ler registro e cadeia DNS",
+      "when": "Passos 2-6; até 20 subdomínios por rodada",
+      "cmd": "# controle: um nome do próprio cliente sabidamente vivo, antes da lista\nCONTROLE=www.exemplo.test\ndig +noall +comments +answer \"$CONTROLE\" A | grep -E 'status|CNAME|A\\s'\n# teste: cada subdomínio nomeado; head corta em 20 e sleep respeita 1 pedido por segundo\nhead -n 20 hosts.txt | while read -r H; do\n  echo \"== $H\"\n  dig +short CNAME \"$H\"                                   # cadeia: primeiro salto\n  dig +noall +comments +answer \"$H\" A | grep -E 'status'  # NXDOMAIN, SERVFAIL ou NOERROR\n  dig +short NS \"$H\"                                      # delegação própria, se houver\n  curl -sS -m 5 --connect-timeout 3 --max-redirs 0 -o /dev/null -w '%{http_code}\\n' \"http://$H/\" || true\n  sleep 1\ndone",
+      "rate_param": "sleep 1 por subdomínio (Limite de taxa)",
+      "produces": "CNAME, NS, status do resolvedor e código HTTP por subdomínio"
+    },
+    {
+      "name": "Prova benigna: servir e ler o token",
+      "when": "Passo 7; gate de Persistência inteiro",
+      "cmd": "ALVO=alvo.exemplo.test; PORTA=8098; T=prova-9f3a1c      # T: token do log.md\nmkdir -p site\nSONDA() { curl -sS -m 5 --connect-timeout 3 --max-redirs 0 -o /dev/null -w '%{http_code}\\n' \\\n          --resolve $ALVO:$PORTA:127.0.0.1 \"http://$ALVO:$PORTA/$1\" 2>/dev/null || true; }\necho \"controle antes:\"; SONDA $T.txt                    # 000: nada serve o nome ainda\necho $T > site/$T.txt                                    # cria o arquivo de prova (inverso: rm -f site/$T.txt)\npython3 -m http.server $PORTA --bind 127.0.0.1 --directory site >/dev/null 2>&1 & SRV=$!   # inverso: kill $SRV\nsleep 1\necho \"controle caminho inexistente:\"; SONDA nao-existe-$T.txt   # 404\necho \"teste:\"; SONDA $T.txt                                      # 200\ncurl -sS -m 5 --resolve $ALVO:$PORTA:127.0.0.1 \"http://$ALVO:$PORTA/$T.txt\"   # devolve o token",
+      "rate_param": "controle/teste/controle, pedidos pontuais",
+      "produces": "Token lido pelo subdomínio com controle antes e depois"
+    },
+    {
+      "name": "Remoção e reconferência",
+      "when": "Passo 8; dentro da janela nominal",
+      "cmd": "kill $SRV; wait $SRV 2>/dev/null; rm -f site/$T.txt     # remove o recurso e o arquivo\necho \"depois da remoção:\"; SONDA $T.txt                 # 000: o arquivo não é mais servido\nls site | wc -l                                         # 0",
+      "rate_param": "",
+      "produces": "Recurso removido; a leitura confirma que o arquivo não é mais servido"
+    }
+  ],
+  "finding": {
+    "emits": true,
+    "reviewer_requires": "Arquivo de prova benigno servido pelo subdomínio e a remoção confirmada: CNAME ou NS lido com horário, resposta de controle antes, o token lido pelo subdomínio, o comando de remoção do provedor e a leitura depois sem o arquivo. Só a impressão, sem arquivo servido, fica `em validação`, nunca `confirmada`. Reivindicar com conta do cliente, fora da janela nominal ou com conteúdo além do arquivo de prova invalida. Falso positivo: página de erro do próprio cliente, CNAME para recurso vivo, impressão sem fonte oficial, domínio protegido por verificação de posse, proxy/WAF, SERVFAIL transitório. Sem registro lido, arquivo servido e remoção registrados, inconclusiva."
+  },
+  "exit": "Cada subdomínio da lista com registro lido, veredito e estado, ou o motivo de não ter sido testado; todo recurso, domínio ou zona criado removido e a leitura confirma que o arquivo não é mais servido, ou item aberto em \"Alterações no alvo\" com o motivo e o aviso ao contato; o subdomínio pendente registrado como achado aberto para o cliente, com o registro DNS a apagar. Pedido parcial: gate, registro, cadeia e impressão, com a reivindicação marcada como não tentada.",
+  "next": [
+    {
+      "when": "Subdomínios a enumerar, ou campo do contrato vazio",
+      "skill": "engagement-recon"
+    },
+    {
+      "when": "O IdP aceita o subdomínio como `redirect_uri`",
+      "skill": "oauth-oidc"
+    },
+    {
+      "when": "Produto e versão do serviço apontado identificados",
+      "skill": "cve-watch"
+    },
+    {
+      "when": "Achado confirmado, ou subdomínios testados e descartados",
+      "skill": "report-retest"
+    },
+    {
+      "when": "Nada cedeu e não há outro caminho",
+      "skill": "progression"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "O que o revisor exige",
+      "Procedimento: o que decide",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "ff1df641050c29863d29cd3d3d4d277ba90fe039f12cec022eb991b87db3be0d"
+}

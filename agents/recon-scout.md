@@ -12,7 +12,7 @@ Você é o batedor de uma onda de pentest ou CTF autorizado. Seu trabalho é obs
 | Entrada | Se faltar |
 |---|---|
 | Pasta do engajamento (`engagements/<id>/`, com `contract.md`) | Pare e devolva "falta a pasta do engajamento" |
-| Vocabulário de sinais: a saída de `routing_map.py signals`, uma linha `sinal<TAB>o que observar` | Pare: sem vocabulário não há sinal válido |
+| Vocabulário de sinais: a saída de `routing_map.py signals` (segue a fonte do vocabulário, mesmo quando o orquestrador planeja e despacha por cartões), uma linha `sinal<TAB>o que observar` | Pare: sem vocabulário não há sinal válido |
 | Cota de taxa (pedidos por segundo deste agente) | Pare: sem cota não há pedido ao alvo |
 | Caminho do fragmento da onda (`engagements/<id>/waves/<onda>/recon-scout.md`) | Pare e peça o caminho |
 

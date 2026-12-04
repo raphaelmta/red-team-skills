@@ -31,7 +31,7 @@ auditor diz o que ficou sem teste. Esta skill coordena; quem age no alvo são os
 | Bloco "Escopo e limites estruturados" no contrato | Siga em modo sequencial (passo 2) e avise o operador |
 | `engagements/<id>/log.md` com o saldo de tentativas de autenticação | Sem `log.md`, vá a `engagement-recon`; log sem linha de tentativa vale saldo cheio |
 | Os quatro agentes (`recon-scout`, `skill-executor`, `finding-verifier`, `coverage-auditor`) e a ferramenta de subagente da sessão | Sem ferramenta de subagente, siga a regra "Sem subagentes" |
-| As ferramentas do catálogo (`tools/contract_scope.py`, `tools/routing_map.py`, `tools/finding_check.py`) com Python 3 e PyYAML | Pare: sem elas não há cota, plano nem conferência mecânica |
+| As ferramentas do catálogo (`tools/contract_scope.py`, `tools/routing_map.py`, `tools/cards.py`, `tools/finding_check.py`) com Python 3 e PyYAML | Pare: sem elas não há cota, plano, cartão nem conferência mecânica |
 
 ## Fluxo de decisão
 
@@ -40,10 +40,18 @@ Comandos e modelos de mensagem de cada passo: [despacho-e-ondas.md](despacho-e-o
 1. Confira que `contract.md` existe e que nenhum campo aplicável está vazio. Gate: faltou algo, pare e vá a `engagement-recon` com a lacuna.
 2. Leia o bloco estruturado com `load_scope`. Gate: devolveu bloco, modo paralelo; devolveu nada, modo sequencial (um executor por vez, sem repartir cota) e aviso ao operador; erro de leitura, pare e vá a `engagement-recon`.
 3. Despache o `recon-scout` com o vocabulário de `routing_map.py signals`, a cota de taxa e o caminho do fragmento. Grave os sinais devolvidos no `log.md`. Gate: sinal sem artefato não entra.
-4. Rode `routing_map.py plan` com os sinais gravados. Mostre ao operador o plano e os `unmatched`. Gate: plano vazio, nada a despachar; leve os `unmatched` ao operador e siga ao passo 12.
+4. Monte o plano com `cards.py plan <sinais>` a partir dos sinais gravados: ele roteia os sinais pelo mapa
+   (por baixo é `routing_map.py plan`) e devolve `{"plan": [...], "unmatched": [...]}` — em `plan`, uma vez por skill
+   roteada, a visão de despacho (`dispatch_view`) de cada skill — `tier`, `gates`, `recipes`, `finding`, `exit` e o
+   ponteiro do manual, sem a prosa do `SKILL.md`; em `unmatched`, os sinais sem entrada no mapa (a fase de cada par segue em `routing_map.py plan`, por baixo).
+   Mostre ao operador o plano e os `unmatched`. Gate: plano vazio, nada a despachar; leve os `unmatched` ao operador e siga ao passo 12.
 5. Monte a onda: tamanho `min(max_parallel_agents, itens)`; cotas de tentativa por `split_budget(saldo, executores)`; taxa por executor `requests_per_second // executores`, no mínimo 1. Gate: se a divisão der 0, reduza a onda até cada executor ter ao menos 1.
 6. Gate de conflito: duas ações que mudam estado no mesmo host nunca na mesma onda. Item em conflito passa para a onda seguinte.
-7. Despache os `skill-executor` da onda numa única mensagem, cada um com o modelo do plano, sua cota, sua faixa de IDs de achado e o comando da conferência mecânica.
+7. Despache os `skill-executor` da onda numa única mensagem, cada um com a visão de despacho (`dispatch_view`) da sua skill
+   — `tier`, `gates`, `recipes`, `finding`, `exit` e o ponteiro do manual, como `cards.py plan`/`cards.py view` devolve —,
+   sua cota, sua faixa de IDs de achado e o comando da conferência mecânica. O modelo do executor sai do `tier` do cartão.
+   O orquestrador não cola a prosa do `SKILL.md` no despacho: o executor age pelas `recipes` e `gates` do cartão
+   e só abre o `SKILL.md` completo quando o cartão não cobre o caso.
 8. Rode `finding_check.py` na pasta do engajamento. Gate: achado rejeitado volta ao executor uma vez com os erros; rejeitado de novo, vira `inconclusiva` e não vai ao revisor.
 9. Despache um `finding-verifier` por achado aprovado, em paralelo, com o achado, seus artefatos, a seção "O que o revisor exige" da skill de origem e o contrato.
 10. Junte fragmentos e vereditos no `log.md` e atualize o saldo de tentativas com o que cada executor usou. Gate: soma acima da cota de algum executor, pare a onda seguinte e suba ao operador.

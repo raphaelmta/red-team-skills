@@ -1,0 +1,115 @@
+{
+  "skill": "race-condition",
+  "group": "operations",
+  "routed_by": "signal",
+  "signals": [
+    "operacao-de-uso-unico",
+    "checagem-e-gravacao-separadas"
+  ],
+  "tier": "padrao",
+  "phase": "exploracao",
+  "gates": [
+    {
+      "contract_field": "Técnicas permitidas",
+      "applies_when": "sempre; nomeando teste de concorrência e a operação (endpoint e objeto)",
+      "on_missing": "Pare: volte a `engagement-recon`; `inconclusiva`"
+    },
+    {
+      "contract_field": "Limite de taxa",
+      "applies_when": "sempre; rajada, reverso e leituras somam ao limite (a rajada é a exceção nomeada)",
+      "on_missing": "Pare: volte a `engagement-recon`; `inconclusiva`"
+    },
+    {
+      "contract_field": "Persistência e modificações",
+      "applies_when": "Para enviar rajada; exige o reverso nominal da operação (devolver, cancelar, reiniciar)",
+      "on_missing": "Não envie rajada: sem reverso o teste muda o alvo sem volta"
+    },
+    {
+      "contract_field": "Dados e credenciais",
+      "applies_when": "sempre; conta e item de teste de valor fictício (cupom/saldo de teste)",
+      "on_missing": "Peça. Item, saldo ou voto reais não se usam; `inconclusiva`"
+    },
+    {
+      "contract_field": "Tentativas de autenticação",
+      "applies_when": "Para a segunda sessão da mesma conta (passo 7)",
+      "on_missing": "O login extra conta no saldo; sem saldo, pule o passo e fique na sessão única"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Helpers: ler e reverter o estado",
+      "when": "Passo 2; mapear a leitura e o reverso nominal",
+      "cmd": "B=http://127.0.0.1:8099          # alvo em escopo; sem TLS neste exemplo\nLER()      { curl -sS \"$B/saldo\" | python3 -c 'import json,sys;print(json.load(sys.stdin)[\"saldo\"])'; }\nREVERTER() { curl -sS -X POST -d '{}' \"$B/reset\" >/dev/null; }   # reverso nominal do contrato",
+      "rate_param": "",
+      "produces": "Funções LER e REVERTER do item de teste"
+    },
+    {
+      "name": "Controle sequencial",
+      "when": "Passo 4; a segunda execução tem de ser recusada",
+      "cmd": "REVERTER; echo \"antes=$(LER)\"\ncurl -sS -X POST -d '{\"cupom\":\"T1\"}' -w ' status=%{http_code}\\n' \"$B/resgatar\"    # esperado: aceito\ncurl -sS -X POST -d '{\"cupom\":\"T1\"}' -w ' status=%{http_code}\\n' \"$B/resgatar\"    # esperado: recusado\necho \"depois=$(LER)\"; REVERTER",
+      "rate_param": "manual: 2 pedidos em sequência (Limite de taxa)",
+      "produces": "Segunda execução recusada (corrida) ou aceita (lógica)"
+    },
+    {
+      "name": "Série de rodadas sincronizadas",
+      "when": "Passos 6 e 9; rajada 2->5->10, 5 a 10 rodadas",
+      "cmd": "rodadas() {   # uso: rodadas N ESPERADO [RODADAS] [PAUSA_EM_SEGUNDOS]\n  local n=$1 esp=$2 r=${3:-5} pausa=${4:-2} acertos=0 a d g st i\n  { [ \"$n\" -ge 2 ] && [ \"$n\" -le 10 ] && [ \"$r\" -ge 5 ] && [ \"$r\" -le 10 ]; } || { echo \"N de 2 a 10 e rodadas de 5 a 10\"; return 1; }\n  for i in $(seq \"$r\"); do\n    REVERTER; a=$(LER)\n    python3 rajada.py \"$n\" 127.0.0.1 8099 /resgatar '{\"cupom\":\"T1\"}' > \"rodada_$i.txt\"\n    d=$(LER); g=$((d-a)); st=$(awk '$1 ~ /^[0-9]+$/ {printf \"%s \",$3}' \"rodada_$i.txt\")\n    [ \"$g\" -gt \"$esp\" ] && acertos=$((acertos+1))\n    echo \"rodada $i antes=$a depois=$d ganho=$g esperado=$esp respostas=$st\"\n    [ \"$i\" -lt \"$r\" ] && sleep \"$pausa\"\n  done\n  REVERTER; echo \"reverso: estado=$(LER)\"; echo \"taxa_de_acerto=$acertos/$r\"\n}\nrodadas 2 10 5 2    # começa em 2; só depois 5 e 10 se não houve ganho; pausa de 2 s entre rodadas",
+      "rate_param": "rajada é a exceção; pausa entre rodadas mantém a média no Limite de taxa",
+      "produces": "Ganho por rodada e taxa de acerto"
+    },
+    {
+      "name": "Calibrar no laboratório local",
+      "when": "Passo 3; antes de tocar o alvo",
+      "cmd": "python3 lab_corrida.py vulneravel & LAB=$!    # troque por travado para o controle sem corrida\nsleep 1\n# ... controle sequencial e \"rodadas 2 10 5\" de envio-sincronizado.md ...\nkill $LAB",
+      "rate_param": "local; não conta no alvo",
+      "produces": "Envio sincronizado com e sem trava"
+    }
+  ],
+  "finding": {
+    "emits": true,
+    "reviewer_requires": "Estado final lido depois da corrida (saldo, contagem, status) mais a taxa de acerto em ao menos cinco rodadas: estado antes, respostas de cada pedido da rajada e estado depois por rodada, o controle sequencial recusado e o item revertido. Item e conta de teste designados; saldo/cupom real invalida. Taxa baixa ainda é prova se o estado excedeu; taxa zero em 5+ rodadas é descartada por configuração, não ausência. Falso positivo: vários 200 com estado igual ao esperado, ganho de rodada anterior sem reverso, leitura antes da gravação, repetição que o controle sequencial já aceita (lógica), resposta por idempotência/cache. Sem estado antes, depois e reverso registrados, inconclusiva."
+  },
+  "exit": "Controle sequencial, estado antes, respostas e estado depois de cada rodada no log.md, com a taxa de acerto por tamanho de rajada; cada configuração testada com veredito e estado (o que não rodou diz o motivo); todo item revertido e a leitura confirma o estado inicial, ou item aberto em \"Alterações no alvo\" com o motivo. Pedido parcial: gate, controle sequencial, estado antes/depois da menor rajada e o veredito dela.",
+  "next": [
+    {
+      "when": "O controle sequencial já aceita, ou a falha é etapa fora de ordem, papel ou objeto",
+      "skill": "web-api-authorization"
+    },
+    {
+      "when": "O parâmetro do pedido chega a injeção, SSRF ou comando",
+      "skill": "web-exploitation"
+    },
+    {
+      "when": "O token é o assunto",
+      "skill": "jwt-pentest"
+    },
+    {
+      "when": "Produto e versão do servidor identificados",
+      "skill": "cve-watch"
+    },
+    {
+      "when": "Achado confirmado, ou configurações testadas e descartadas",
+      "skill": "report-retest"
+    },
+    {
+      "when": "Nada cedeu e não há outro caminho",
+      "skill": "progression"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "O que o revisor exige",
+      "Procedimento: o que decide",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "f883dea301ddec3e5cf1435937d99de06dec69adc24f5ff61cd3b70d49017f7f"
+}

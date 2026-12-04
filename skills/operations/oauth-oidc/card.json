@@ -1,0 +1,131 @@
+{
+  "skill": "oauth-oidc",
+  "group": "operations",
+  "routed_by": "signal",
+  "signals": [
+    "oauth-authorize-endpoint",
+    "oidc-discovery"
+  ],
+  "tier": "padrao",
+  "phase": "exploracao",
+  "gates": [
+    {
+      "contract_field": "Técnicas permitidas",
+      "applies_when": "sempre; teste de autenticação",
+      "on_missing": "Pare: volte a `engagement-recon`"
+    },
+    {
+      "contract_field": "Limite de taxa",
+      "applies_when": "sempre",
+      "on_missing": "Pare: volte a `engagement-recon`"
+    },
+    {
+      "contract_field": "Provas OOB e cloud",
+      "applies_when": "Para redirect_uri apontando fora do cliente (listener)",
+      "on_missing": "Teste só a aceitação/rejeição pelo IdP, sem completar o consentimento; inconclusiva para a entrega"
+    },
+    {
+      "contract_field": "Persistência e modificações",
+      "applies_when": "Para registro dinâmico de cliente, consentimento, conta no IdP ou vínculo de conta",
+      "on_missing": "Não registre, não conceda, não crie conta; registre a lacuna"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "PKCE: downgrade e verifier",
+      "when": "Testar code_challenge ausente/plain/S256",
+      "cmd": "# 1. Pedido de autorização sem code_challenge; depois, a troca sem code_verifier (código da conta atacante).\n# 2. Pedido com code_challenge_method=plain e verifier igual ao challenge.\n# 3. Pedido com S256, e troca com verifier errado (deve ser rejeitada).",
+      "rate_param": "manual (Limite de taxa)",
+      "produces": "Aceitação/rejeição da troca por variação de PKCE"
+    },
+    {
+      "name": "Registro dinâmico de cliente (com inverso)",
+      "when": "Persistência e modificações; registro dinâmico habilitado",
+      "cmd": "curl -s -X POST \"https://<idp>/register\" -H 'Content-Type: application/json' \\\n  -d '{\"redirect_uris\":[\"https://<listener>/cb\"],\"client_name\":\"teste-<id>\"}'\n# Desfaz (guarde registration_client_uri e registration_access_token da resposta):\ncurl -s -X DELETE \"<registration_client_uri>\" -H \"Authorization: Bearer <registration_access_token>\"",
+      "rate_param": "manual (Limite de taxa)",
+      "produces": "Cliente registrado e removido"
+    },
+    {
+      "name": "Leitura com o token obtido",
+      "when": "Provar acesso a dado da vítima de teste",
+      "cmd": "curl -s -D - \"https://<api>/<recurso-de-leitura>\" -H \"Authorization: Bearer <ACCESS_TOKEN>\"",
+      "rate_param": "manual (Limite de taxa)",
+      "produces": "Dado da vítima de teste na resposta"
+    },
+    {
+      "name": "Revogar tokens (limpeza)",
+      "when": "Encerrar tokens obtidos",
+      "cmd": "# Revogar token obtido (RFC 7009); repita para o refresh token.\ncurl -s -X POST \"https://<idp>/revoke\" --data-urlencode \"token=<TOKEN>\" --data-urlencode \"client_id=<client_id>\"",
+      "rate_param": "",
+      "produces": "Token e refresh revogados"
+    },
+    {
+      "name": "Descoberta (.well-known)",
+      "when": "Obter endpoints de autorização e token",
+      "cmd": "# Um pedido por caminho, dentro do \"Limite de taxa\".\ncurl -s -D - \"https://<idp>/.well-known/openid-configuration\" -o oidc.json\ncurl -s -D - \"https://<idp>/.well-known/oauth-authorization-server\" -o as.json",
+      "rate_param": "manual (Limite de taxa)",
+      "produces": "openid-configuration e metadata do AS"
+    },
+    {
+      "name": "Troca de código (uma vez)",
+      "when": "Trocar o código da conta atacante",
+      "cmd": "# Gasta o código: use o do fluxo da própria conta atacante, uma vez por teste.\ncurl -s -D - -X POST \"https://<idp>/token\" \\\n  --data-urlencode \"grant_type=authorization_code\" \\\n  --data-urlencode \"code=<CODE>\" \\\n  --data-urlencode \"redirect_uri=<redirect_uri do pedido original>\" \\\n  --data-urlencode \"client_id=<client_id>\" \\\n  --data-urlencode \"code_verifier=<VERIFIER>\"",
+      "rate_param": "manual; código gasto, uma vez por teste",
+      "produces": "access/refresh token ou erro"
+    },
+    {
+      "name": "Gerar verifier e challenge (offline)",
+      "when": "Calcular PKCE localmente",
+      "cmd": "v=$(openssl rand -base64 48 | tr '+/' '-_' | tr -d '=\\n' | cut -c1-64)\nprintf %s \"$v\" | openssl dgst -sha256 -binary | openssl base64 -A | tr '+/' '-_' | tr -d '='",
+      "rate_param": "",
+      "produces": "code_verifier e code_challenge S256"
+    }
+  ],
+  "finding": {
+    "emits": true,
+    "reviewer_requires": "O código ou o token obtido pela conta de teste atacante dando acesso à conta vítima de teste: pedido de autorização, entrega ao listener, troca e um pedido de leitura que devolve dado da vítima, todos redigidos. Redirecionamento aberto sozinho não basta; rejeitado só descarta com o controle positivo aceito no mesmo momento; sem o pedido de autorização e a entrega guardados, inconclusiva."
+  },
+  "exit": "Fluxo legítimo capturado como controle positivo (tipo, PKCE, state, nonce); cada teste com veredito (aceito/rejeitado/não testado); uma prova mínima por falha aceita entre as duas contas; tokens revogados, consentimentos/clientes/contas de teste do IdP/vínculos removidos, listener encerrado. Pedido parcial: fluxo, controle e o veredito pedido.",
+  "next": [
+    {
+      "when": "Token obtido é JWT e a pergunta passa a ser assinatura, `alg`, `kid` ou claims",
+      "skill": "jwt-pentest"
+    },
+    {
+      "when": "Token trocado aceito; falta medir o alcance do papel, objeto ou tenant",
+      "skill": "web-api-authorization"
+    },
+    {
+      "when": "`redirect_uri` ou outro parâmetro vira injeção, XSS ou SSRF",
+      "skill": "web-exploitation"
+    },
+    {
+      "when": "Produto de IdP e versão identificados",
+      "skill": "cve-watch"
+    },
+    {
+      "when": "Achado confirmado, ou todos os testes rejeitados e registrados",
+      "skill": "report-retest"
+    },
+    {
+      "when": "Nada cedeu e não há outro caminho",
+      "skill": "progression"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "O que o revisor exige",
+      "Procedimento: o que decide",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "e968e42127de83a42c5c0d864facbd3c27b0d7645ce7170575c3f6f99c1c608b"
+}

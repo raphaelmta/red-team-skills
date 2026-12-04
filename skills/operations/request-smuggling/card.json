@@ -1,0 +1,99 @@
+{
+  "skill": "request-smuggling",
+  "group": "operations",
+  "routed_by": "signal",
+  "signals": [
+    "proxy-reverso-na-frente",
+    "front-http2-origem-http1"
+  ],
+  "tier": "forte",
+  "phase": "exploracao",
+  "gates": [
+    {
+      "contract_field": "Técnicas permitidas",
+      "applies_when": "sempre; nomeando desincronização/request smuggling, e aceitando pelo nome o risco de conexão compartilhada (ou conexão sabidamente não compartilhada)",
+      "on_missing": "Pare: volte a `engagement-recon`. Sem isso nenhuma sonda sai; `suspeita`"
+    },
+    {
+      "contract_field": "Limite de taxa",
+      "applies_when": "sempre; uma sonda por conexão nova, em série",
+      "on_missing": "Pare: volte a `engagement-recon`"
+    },
+    {
+      "contract_field": "Contato de deconfliction",
+      "applies_when": "Para passar da detecção por tempo e acionar as Condições de parada",
+      "on_missing": "Registre a lacuna e fique só na detecção por tempo"
+    },
+    {
+      "contract_field": "Persistência e modificações",
+      "applies_when": "Para a prova que alcança pedido de terceiro (Exclusões e terceiros)",
+      "on_missing": "Não execute. Fica `suspeita` ou `em validação` com o que já foi provado"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Identificar o front",
+      "when": "Passo 2",
+      "cmd": "# Dois GET à rota própria. -m 10 limita cada um; -v mostra versão e cabeçalhos (em stderr).\ncurl -sS -v -m 10 -o /dev/null --http1.1 http://127.0.0.1:18080/rota-propria\ncurl -sS -v -m 10 -o /dev/null --http2 https://<host>/rota-propria",
+      "rate_param": "manual: em série (Limite de taxa)",
+      "produces": "Via, X-Cache, Server e versão HTTP negociada"
+    },
+    {
+      "name": "Controle de tempo e sonda CL.TE",
+      "when": "Passos 3-5",
+      "cmd": "python3 sonda.py 127.0.0.1 18080 controle 3   # controle: 3 amostras, uma por vez\npython3 sonda.py 127.0.0.1 18080 clte 3       # sonda CL.TE, uma por conexão nova",
+      "rate_param": "uma amostra por conexão nova, em série (Limite de taxa)",
+      "produces": "Linha de base e atraso diferencial da sonda"
+    },
+    {
+      "name": "Prova do segundo pedido",
+      "when": "Passo 10; gate autorizado e controle estável",
+      "cmd": "python3 prova.py 127.0.0.1 18080",
+      "rate_param": "duas requisições em uma conexão do testador",
+      "produces": "Resposta alterada do segundo pedido vs controle"
+    }
+  ],
+  "finding": {
+    "emits": true,
+    "reviewer_requires": "Par de pedidos em que o segundo, do próprio testador e com marcador único, recebe a resposta alterada, contra um controle de dois pedidos normais na mesma conexão; atraso isolado é `suspeita`, nunca `confirmada`. No log.md: linha de base do controle, tempo da sonda reproduzida e os dois pedidos da prova com as respostas. Alcance sobre pedido de terceiro sem item nominal invalida essa parte. Falso positivo: atraso por lentidão da origem/rede, conexão fechada pelo front por política de tamanho, 400 do front tomado como resposta alterada, resposta de cache confundida com a do segundo pedido. Sem o pedido bruto exato (bytes com CRLF), inconclusiva."
+  },
+  "exit": "Front e versão HTTP no log.md com a linha de base do controle; cada variante aplicável com veredito, estado e os tempos de controle e de sonda (não aplicável diz por quê); toda conexão do testador fechada e o tempo de ociosidade anotado; para a variante confirmada, exatamente uma prova com o segundo pedido, ou a lacuna do contrato; nenhum teste que alcança terceiro sem item nominal. Pedido parcial: gate, linha de base e veredito do ramo pedido.",
+  "next": [
+    {
+      "when": "A dessincronização leva a resposta alterada que pode ser guardada em cache",
+      "skill": "cache-poisoning"
+    },
+    {
+      "when": "A falha virou injeção de cabeçalho ou de parâmetro, sem diferença front e origem",
+      "skill": "web-exploitation"
+    },
+    {
+      "when": "Proxy e versão identificados",
+      "skill": "cve-watch"
+    },
+    {
+      "when": "Achado confirmado, ou todas as variantes descartadas e registradas",
+      "skill": "report-retest"
+    },
+    {
+      "when": "Nada atrasou e não há outro caminho",
+      "skill": "progression"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "O que o revisor exige",
+      "Procedimento: o que decide",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "3f8b6c36ed96bd7e32ed31d0afc89eff0804cf4e44afbc9eedfcb2dbe9d601d4"
+}

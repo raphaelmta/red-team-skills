@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cartão de skill (card.json)",
+  "description": "Resumo compacto de uma skill, gravado ao lado do SKILL.md, para o orquestrador agir sem reler o manual. Conferido por tools/card_check.py, que lê este arquivo com verificações próprias (subconjunto: type, required, enum, pattern, items, properties, additionalProperties) e ainda confere o hash do SKILL.md, os sinais contra skills/routing-map.json e os campos contra skills/manifest.json.",
+  "type": "object",
+  "required": [
+    "skill",
+    "group",
+    "routed_by",
+    "signals",
+    "tier",
+    "phase",
+    "gates",
+    "recipes",
+    "finding",
+    "exit",
+    "next",
+    "manual",
+    "sha256_skill"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "skill": {
+      "type": "string",
+      "description": "Nome da skill, igual ao do manifesto."
+    },
+    "group": {
+      "type": "string",
+      "description": "Grupo da skill, igual ao do manifesto."
+    },
+    "routed_by": {
+      "type": "string",
+      "enum": [
+        "signal",
+        "artifact"
+      ]
+    },
+    "signals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Sinais do routing-map que levam a esta skill. Pode ser vazio só com routed_by artifact."
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "rapido",
+        "padrao",
+        "forte"
+      ],
+      "description": "Faixa de modelo; chaves de tiers no routing-map."
+    },
+    "phase": {
+      "type": "string"
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "contract_field",
+          "applies_when",
+          "on_missing"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "contract_field": {
+            "type": "string"
+          },
+          "applies_when": {
+            "type": "string"
+          },
+          "on_missing": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Campos do contrato que a skill exige antes de agir."
+    },
+    "recipes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "when",
+          "cmd",
+          "rate_param",
+          "produces"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "when": {
+            "type": "string"
+          },
+          "cmd": {
+            "type": "string"
+          },
+          "rate_param": {
+            "type": "string"
+          },
+          "produces": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "emits",
+        "reviewer_requires"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "emits": {
+          "type": "boolean"
+        },
+        "reviewer_requires": {
+          "type": "string"
+        }
+      }
+    },
+    "exit": {
+      "type": "string",
+      "description": "Critério de saída da skill."
+    },
+    "next": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "when",
+          "skill"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "when": {
+            "type": "string"
+          },
+          "skill": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "manual": {
+      "type": "object",
+      "required": [
+        "path",
+        "sections"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "sha256_skill": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 em hexadecimal dos bytes do SKILL.md resumido."
+    }
+  }
+}

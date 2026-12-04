@@ -1,0 +1,155 @@
+{
+  "skill": "frida-instrumentation",
+  "group": "analysis",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "analise",
+  "gates": [
+    {
+      "contract_field": "Persistência e modificações",
+      "applies_when": "Quando a sessão altera host ou device; o processo, app ou device de teste em escopo e a instrumentação permitida",
+      "on_missing": "Pare e peça; sem o item de modificações, só modos que não alteram host nem device"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Instalar frida-tools",
+      "when": "Preparar o cliente",
+      "cmd": "pipx install frida-tools        # alternativa: uv tool install frida-tools\nfrida --version                 # versão do cliente",
+      "rate_param": "",
+      "produces": "Versão do cliente"
+    },
+    {
+      "name": "Listar processos/apps e identidade",
+      "when": "Passo 3: achar o alvo",
+      "cmd": "frida-ps                        # processos locais\nfrida-ps -Uai                   # apps instalados no device USB, com identificador\nfrida-ps -H 127.0.0.1           # frida-server alcançado por túnel\nsha256sum /proc/<PID>/exe       # identidade do binário antes de um attach por PID (Linux)",
+      "rate_param": "",
+      "produces": "PIDs/identificadores e hash do binário"
+    },
+    {
+      "name": "frida-trace (nativo/Java/ObjC)",
+      "when": "Observar chamadas por padrão",
+      "cmd": "# spawn, 30 s\ntimeout 30 frida-trace -f ./app -i 'open*' -i 'read' -i 'write' -i 'recv*' -i 'send*' -i 'connect' -i 'execve' -o trace.log\nfrida-trace -p <PID> -i 'open*' -i 'recv*'             # attach por PID\nfrida-trace -U -f com.exemplo.app -i 'open*'           # USB, spawn pelo identificador\nfrida-trace -U -f com.exemplo.app -j 'com.exemplo.crypto.*!*'    # métodos Java por padrão classe!método\nfrida-trace -U -f com.exemplo.app -m '-[SignerService *]'        # métodos Objective-C",
+      "rate_param": "-t (janela, ex. 30 s)",
+      "produces": "trace.log das funções casadas"
+    },
+    {
+      "name": "Script de sinks (spawn/attach)",
+      "when": "Rodar a hipótese com janela",
+      "cmd": "frida -f ./app -l sinks.js -q -t 30 --kill-on-exit -o run.log -- <args>   # spawn, 30 s\nfrida -p <PID> -l sinks.js -q -t 30 -o run.log                            # attach por PID",
+      "rate_param": "-t (janela)",
+      "produces": "run.log do script, janela limitada"
+    },
+    {
+      "name": "Verificação de patch (antes/depois)",
+      "when": "Comparar binário original e corrigido",
+      "cmd": "sha256sum ./build-orig/app ./build-patched/app\nfrida -f ./build-orig/app    -l sinks.js -q -t 30 --kill-on-exit -o before.log -- poc.txt\nfrida -f ./build-patched/app -l sinks.js -q -t 30 --kill-on-exit -o after.log  -- poc.txt",
+      "rate_param": "-t (janela)",
+      "produces": "before.log e after.log pela mesma entrada"
+    },
+    {
+      "name": "Spawn/attach em app mobile (USB)",
+      "when": "Instrumentar o app de teste",
+      "cmd": "frida-ps -Uai                                   # identificadores dos apps instalados\nfrida -U -f com.exemplo.app -l hook.js -o run.log      # spawn pelo identificador (hooks desde o início)\nfrida -U -p <PID> -l hook.js -o run.log                # attach ao processo já aberto\nfrida -U -F -l hook.js                                 # app em primeiro plano",
+      "rate_param": "",
+      "produces": "run.log do app"
+    },
+    {
+      "name": "Baixar/restaurar ptrace_scope",
+      "when": "Permitir o attach no Linux",
+      "cmd": "(\n  original=$(cat /proc/sys/kernel/yama/ptrace_scope)\n  [ \"$original\" = 3 ] && { echo \"ptrace_scope=3: não dá para baixar\"; exit 1; }\n  trap 'sudo sysctl -w kernel.yama.ptrace_scope=\"$original\"' EXIT     # restauração\n  sudo sysctl -w kernel.yama.ptrace_scope=0\n  frida -p <PID> -l hook.js\n)\ncat /proc/sys/kernel/yama/ptrace_scope      # confirme que voltou ao valor original",
+      "rate_param": "",
+      "produces": "ptrace_scope ajustado e revertido"
+    },
+    {
+      "name": "frida-server por túnel (remoto)",
+      "when": "Alcançar alvo remoto em localhost",
+      "cmd": "# no alvo: escutar só em localhost\n./frida-server -l 127.0.0.1:27042 &\n# no host: túnel e uso\nssh -L 27042:127.0.0.1:27042 <usuário>@<host-do-escopo>\nfrida-ps -H 127.0.0.1\n# remoção, no alvo\npkill frida-server; rm ./frida-server",
+      "rate_param": "",
+      "produces": "Sessão via SSH, server removido ao fim"
+    },
+    {
+      "name": "frida-server no device Android",
+      "when": "Preparar o device de teste",
+      "cmd": "adb push frida-server /data/local/tmp/ && adb shell chmod 755 /data/local/tmp/frida-server\nadb shell su -c '/data/local/tmp/frida-server &'           # device de teste com root\n# remoção\nadb shell su -c 'pkill frida-server'; adb shell rm /data/local/tmp/frida-server",
+      "rate_param": "",
+      "produces": "Server rodando, removido ao fim"
+    },
+    {
+      "name": "Baixar/restaurar SELinux (device)",
+      "when": "Device: permitir a sessão",
+      "cmd": "adb shell su -c getenforce          # anote (Enforcing)\nadb shell su -c 'setenforce 0'\n# ... sessão ...\nadb shell su -c 'setenforce 1'      # restauração; confirme com getenforce",
+      "rate_param": "",
+      "produces": "getenforce revertido"
+    },
+    {
+      "name": "Filtrar eventos de sink no log",
+      "when": "Confirmar o ponto observado",
+      "cmd": "grep -F '\"category\":\"sink\"' run.log | grep -F -- '<trecho recebido>'",
+      "rate_param": "",
+      "produces": "Linhas de sink com o trecho recebido"
+    },
+    {
+      "name": "Extrair sementes do log",
+      "when": "Colher o corpus observado",
+      "cmd": "python3 -I - run.log seeds/ <<'EOF'\nimport sys, json, hashlib, os, re\nlog, out = sys.argv[1], sys.argv[2]\nos.makedirs(out, exist_ok=True)\nfor line in open(log, errors='replace'):\n    m = re.search(r'\\{\"category\":\"ingest\".*\\}', line)\n    if not m: continue\n    try: ev = json.loads(m.group(0))\n    except ValueError: continue\n    data = bytes.fromhex(ev['hex'])\n    open(os.path.join(out, hashlib.sha256(data).hexdigest()[:16]), 'wb').write(data)\nEOF",
+      "rate_param": "",
+      "produces": "Arquivos de entrada por sha256"
+    }
+  ],
+  "finding": {
+    "emits": false,
+    "reviewer_requires": "Não emite finding; entrega observação de runtime com o nível de atribuição, o log da sessão e o script, para a skill dona (validação, mobile ou reteste)."
+  },
+  "exit": "Conferência da coleta cumprida e os itens guardados; cada observação classificada (verificação ou detecção) com o nível de atribuição, veredito da tabela e estado no log.md; zero eventos registrado como 'nada disparou nesta janela, com esta entrada, neste modo'; verificação de patch entregue como Closed, Still Fires ou Inconclusive com os dois logs. Alterações de host e device revertidas e anotadas, frida-server encerrado e removido, hooks que alteram comportamento encerrados. Pedido parcial: o trace ou o script pedido, a identidade do alvo e as alterações revertidas, sem veredito.",
+  "next": [
+    {
+      "when": "O hook mostrou algo que pede avaliação ampla do app Android",
+      "skill": "mobile-android"
+    },
+    {
+      "when": "O mesmo, em app iOS",
+      "skill": "mobile-ios"
+    },
+    {
+      "when": "É preciso entender o código por trás do ponto observado",
+      "skill": "reverse-engineering"
+    },
+    {
+      "when": "Sink verificado e atribuído ao alvo",
+      "skill": "exploitability-validation"
+    },
+    {
+      "when": "Sementes colhidas",
+      "skill": "fuzzing"
+    },
+    {
+      "when": "Crash a explicar, ou anomalia de heap com a entrada que a dispara",
+      "skill": "crash-analysis"
+    },
+    {
+      "when": "Descarte de \"código morto\" refutado",
+      "skill": "static-analysis-triage"
+    },
+    {
+      "when": "Evidência dinâmica de patch, para o reteste",
+      "skill": "report-retest"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "382c546685380d42c87738c5e4948db70a82ae3b1152079d1ee8ef43d3b6854b"
+}

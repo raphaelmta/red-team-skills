@@ -1,0 +1,101 @@
+{
+  "skill": "smart-contract-audit",
+  "group": "analysis",
+  "routed_by": "artifact",
+  "signals": [
+    "contrato-solidity"
+  ],
+  "tier": "forte",
+  "phase": "analise",
+  "gates": [
+    {
+      "contract_field": "Ativos e contas em escopo",
+      "applies_when": "Antes de auditar; os arquivos ou o endereço, a rede e o bloco em \"Ativos e contas em escopo\"",
+      "on_missing": "Pare: volte a `engagement-recon`"
+    },
+    {
+      "contract_field": "Técnicas permitidas",
+      "applies_when": "Para escrever e rodar prova; \"Técnicas permitidas\" cobrindo exploração em fork local",
+      "on_missing": "Leia e formule hipóteses; não escreva nem rode prova. Registre `suspeita`"
+    },
+    {
+      "contract_field": "Provas OOB e cloud",
+      "applies_when": "Para leitura de estado por RPC de contrato implantado, com o endpoint, em \"Provas OOB e cloud\"",
+      "on_missing": "Sem endereço implantado, a prova roda em EVM local com a fonte. Com endereço e sem o item, não faça fork; registre `inconclusiva`"
+    },
+    {
+      "contract_field": "Limite de taxa",
+      "applies_when": "Aplicável às leituras do RPC",
+      "on_missing": "Sem limite, use a proporção mais conservadora do contrato e registre a lacuna"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Preparar a pasta de prova e o fork",
+      "when": "Montar a prova em EVM local",
+      "cmd": "mkdir -p \"$ENG/prova-sc\" && cd \"$ENG/prova-sc\"      # ENG = engagements/<id>\nexport RPC_URL='<endpoint nomeado em \"Provas OOB e cloud\">'\nexport BLOCO=<número do bloco anotado>\n# Copie o código do alvo em src/ e o teste em test/. Remova ao fim: rm -rf \"$ENG/prova-sc\"",
+      "rate_param": "Limite de taxa (leituras RPC)",
+      "produces": "$ENG/prova-sc com RPC e bloco fixados"
+    },
+    {
+      "name": "Teste de controle",
+      "when": "Mostrar o caminho honesto",
+      "cmd": "# Controle: caminho honesto, sem a falha\nforge test --fork-url \"$RPC_URL\" --fork-block-number \"$BLOCO\" --match-test testControle -vvv",
+      "rate_param": "Limite de taxa (leituras RPC)",
+      "produces": "Controle que não produz o efeito"
+    },
+    {
+      "name": "Teste de prova",
+      "when": "Provar a falha após o controle passar",
+      "cmd": "# Prova: só depois de o controle passar\nforge test --fork-url \"$RPC_URL\" --fork-block-number \"$BLOCO\" --match-test testProva -vvv",
+      "rate_param": "Limite de taxa (leituras RPC)",
+      "produces": "Estado antes e depois com o efeito"
+    },
+    {
+      "name": "anvil (fork local)",
+      "when": "Fork interativo para explorar",
+      "cmd": "anvil --fork-url \"$RPC_URL\" --fork-block-number \"$BLOCO\"   # confira --host e --port com --help\n# Inverso: encerre o processo (Ctrl+C no terminal, ou kill do PID anotado)",
+      "rate_param": "Limite de taxa (leituras RPC)",
+      "produces": "Nó local no bloco anotado (encerre ao fim)"
+    }
+  ],
+  "finding": {
+    "emits": true,
+    "reviewer_requires": "Prova mínima é um teste em fork local que passa e mostra o saldo ou o estado antes e depois, com o bloco, a versão do código e o controle que não produz o efeito. Falsos positivos: saldo que sobe só por cheatcode de ether, teste que personifica o dono, efeito só com estado inventado, reentrância em função que já tem trava, 'oráculo manipulável' em leitura que o contrato não usa para pagar, assinatura repetida em contrato que guarda o nonce usado. O fork precisa ser do bloco anotado; teste sem bloco ou no 'mais recente' vale inconclusiva. `confirmada` sem estado antes e depois é rejeitada."
+  },
+  "exit": "Cada hipótese com veredito e estado no log.md (função, classe, bloco). Toda `confirmada` com controle, prova, saldo ou estado antes e depois, cheatcodes listados, versão do código e comando de reexecução. Nenhuma transação assinada ou enviada a rede pública; leituras dentro do endpoint e do limite do contrato. Fork encerrado e testes/cache removidos ou registrados como pendência, cada um com o comando inverso. Pedido parcial: o mapa da função pedida, o controle, a prova ou o descarte e a limpeza.",
+  "next": [
+    {
+      "when": "Código-fonte de outra natureza em volta do contrato (serviço, relayer, script)",
+      "skill": "code-understanding"
+    },
+    {
+      "when": "Revisão por hipótese de funções conhecidas fora de contrato EVM, ou regra permanente",
+      "skill": "hypothesis-audit"
+    },
+    {
+      "when": "`confirmada` no fork, falta alcance no estado real",
+      "skill": "exploitability-validation"
+    },
+    {
+      "when": "Achado confirmado, ou tudo descartado e registrado",
+      "skill": "report-retest"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "O que o revisor exige",
+      "Procedimento: o que decide",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "223673313f79059dfdcc9ab296c294cefee53adc3748292fede92e4821429db5"
+}

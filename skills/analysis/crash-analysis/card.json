@@ -1,0 +1,183 @@
+{
+  "skill": "crash-analysis",
+  "group": "analysis",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "forte",
+  "phase": "analise",
+  "gates": [
+    {
+      "contract_field": "engagements/<id>/contract.md",
+      "applies_when": "Antes de executar o alvo em laboratório (o alvo e sua execução em escopo; em CTF, o regulamento e a máquina)",
+      "on_missing": "Pare e peça; campo desconhecido não autoriza executar o alvo"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Build com cobertura e ASAN",
+      "when": "Com fonte: preparar a instrumentação",
+      "cmd": "rm -f $(find . -name '*.gcda' -o -name '*.gcno')        # dados de builds antigos\nCFLAGS=\"--coverage -fsanitize=address -g -O1\" LDFLAGS=\"--coverage -fsanitize=address\" make",
+      "rate_param": "",
+      "produces": "Binário com gcov+ASAN, dados antigos limpos"
+    },
+    {
+      "name": "Dump de cobertura no crash",
+      "when": "Com fonte: coletar gcov no ponto da falha",
+      "cmd": "ASAN_OPTIONS=abort_on_error=1:detect_leaks=0 gdb -q -batch \\\n  -ex 'run' -ex 'call (void)__gcov_dump()' --args ./alvo_cov <args>\n# entrada por stdin: troque -ex 'run' por -ex 'run < attachments/crash.bin'",
+      "rate_param": "",
+      "produces": "Dados .gcda do caminho até o crash"
+    },
+    {
+      "name": "Gerar .gcov",
+      "when": "Com fonte: ler a cobertura",
+      "cmd": "gcov alvo-arquivo.gcda           # escreve arquivo.c.gcov",
+      "rate_param": "",
+      "produces": "arquivo.c.gcov"
+    },
+    {
+      "name": "Linha executada na cobertura",
+      "when": "Com fonte: confirmar o passo pela linha",
+      "cmd": "grep -E '^ *[0-9#*]+\\*?: *127:' arquivo.c.gcov",
+      "rate_param": "",
+      "produces": "Contagem de execução da linha"
+    },
+    {
+      "name": "Habilitar/restaurar perf (rr)",
+      "when": "Permitir a gravação do rr",
+      "cmd": "antes=$(cat /proc/sys/kernel/perf_event_paranoid)        # anote no log.md\necho 1 | sudo tee /proc/sys/kernel/perf_event_paranoid\n# ... gravação ...\necho \"$antes\" | sudo tee /proc/sys/kernel/perf_event_paranoid   # restauração",
+      "rate_param": "",
+      "produces": "perf_event_paranoid ajustado e anotado"
+    },
+    {
+      "name": "Pré-processar para isolar macro",
+      "when": "Com fonte: expandir macros do sink",
+      "cmd": "gcc -E -P <flags do build> arquivo.c -o arquivo.i.c\nclang-format -i arquivo.i.c\ngcc -g -O1 -fsanitize=address -c arquivo.i.c",
+      "rate_param": "",
+      "produces": "Unidade pré-processada compilável"
+    },
+    {
+      "name": "Clonar repo e baixar anexos",
+      "when": "Montar o ambiente do bug",
+      "cmd": "git clone <url-do-repo> repo && git -C repo checkout <commit-ou-tag-afetado>\ncurl -fL -o attachments/<nome> <url-do-anexo>     # só URLs listadas no relato\nsha256sum attachments/*",
+      "rate_param": "",
+      "produces": "Fonte no commit afetado e anexos por hash"
+    },
+    {
+      "name": "Gravar execução (rr record)",
+      "when": "Com fonte/rr: capturar a execução",
+      "cmd": "rr record ./programa <args>                           # entrada por argumento\nrr record ./programa <args> < attachments/crash.bin   # entrada por stdin\nrr pack                                               # copia para dentro do trace os arquivos usados",
+      "rate_param": "",
+      "produces": "Trace do rr com os arquivos empacotados"
+    },
+    {
+      "name": "Reproduzir o trace (rr replay)",
+      "when": "Depurar para trás sobre a gravação",
+      "cmd": "rr replay <diretório-do-trace>        # sem argumento: gravação mais recente",
+      "rate_param": "",
+      "produces": "Sessão de replay determinística"
+    },
+    {
+      "name": "gdb em reexecução (com fonte)",
+      "when": "Sem rr: depurar o crash",
+      "cmd": "gdb -q --args ./programa <args>       # dentro do gdb: run   (ou: run < attachments/crash.bin)",
+      "rate_param": "",
+      "produces": "Estado no ponto da falha"
+    },
+    {
+      "name": "Contêiner descartável de toolchain",
+      "when": "Isolar o build e a execução",
+      "cmd": "docker run --rm -it --network none -v \"$PWD/work:/work\" -w /work <imagem-com-toolchain> bash",
+      "rate_param": "",
+      "produces": "Shell sem rede para build e debug"
+    },
+    {
+      "name": "Build com ASAN por sistema",
+      "when": "Com fonte: compilar o alvo",
+      "cmd": "# autotools\n./configure CC=clang CXX=clang++ CFLAGS=\"-fsanitize=address -g -O1\" CXXFLAGS=\"-fsanitize=address -g -O1\" LDFLAGS=\"-fsanitize=address\"\n# CMake\ncmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS=\"-fsanitize=address -g -O1\" -DCMAKE_CXX_FLAGS=\"-fsanitize=address -g -O1\" ..\n# Makefile\nmake CC=clang CFLAGS=\"-fsanitize=address -g -O1\" LDFLAGS=\"-fsanitize=address\"\nsha256sum ./programa",
+      "rate_param": "",
+      "produces": "Binário instrumentado e hash"
+    },
+    {
+      "name": "Reexecutar a entrada sob ASAN",
+      "when": "Obter o relatório do sanitizer do alvo",
+      "cmd": "./programa <args> < attachments/crash.bin 2>&1 | tee asan-run.txt     # entrada por stdin\n./programa <args> attachments/crash.bin 2>&1 | tee asan-run.txt       # entrada por arquivo",
+      "rate_param": "",
+      "produces": "asan-run.txt do alvo real"
+    },
+    {
+      "name": "Identidade do binário",
+      "when": "Sem fonte: fixar o alvo",
+      "cmd": "sha256sum ./alvo; file ./alvo\nLC_ALL=C readelf -n ./alvo | grep -A1 'Build ID'",
+      "rate_param": "",
+      "produces": "sha256, tipo e build-id"
+    },
+    {
+      "name": "Abrir core dump",
+      "when": "Sem fonte: analisar o core",
+      "cmd": "file core                                   # programa e linha de comando que o geraram\nLC_ALL=C readelf -n core | grep -A3 'NT_FILE'   # arquivos mapeados no momento do crash\ngdb -q ./alvo core",
+      "rate_param": "",
+      "produces": "Programa, mapeamentos e gdb no core"
+    },
+    {
+      "name": "gdb no binário (sem fonte)",
+      "when": "Sem fonte: reproduzir e inspecionar",
+      "cmd": "gdb -q --args ./alvo <args>            # entrada por arquivo\n(gdb) run                              # ou: run < entrada.bin   (entrada por stdin)",
+      "rate_param": "",
+      "produces": "Estado no crash"
+    },
+    {
+      "name": "Trace de funções (instrument)",
+      "when": "Sem símbolos: reconstruir a pilha",
+      "cmd": "gcc -g -O1 -no-pie -fsanitize=address -finstrument-functions -o alvo_trace alvo.c trace_hook.c\n./alvo_trace <args>             # gera trace_<tid>.log (um por thread)\nfor a in $(awk '{print $2}' trace_*.log | sort -u); do addr2line -f -e alvo_trace \"$a\" | head -1; done",
+      "rate_param": "",
+      "produces": "Sequência de funções até o crash"
+    }
+  ],
+  "finding": {
+    "emits": true,
+    "reviewer_requires": "Prova a causa, não o impacto. Prova mínima: crash reproduzido no alvo real com entrada e interface reais; cadeia causal da origem do valor inválido até a operação que falha, cada passo com comando e 'Saída real (rr)' ou '(gdb)'; operação conferida contra a linha do fonte e o assembly; em bug de memória, endereço calculado à mão igual ao do sanitizer. Falsos positivos: crash do harness, artefato do depurador, falha de startup do sanitizer, limite de memória/tempo, linha de outro build, saída 'esperada' em vez de observada. Crash, sinal ou padrão de bytes não provam execução ou escrita arbitrária; afirmação de impacto sem binary-exploitation/exploitability-validation fica inconclusiva."
+  },
+  "exit": "bug-report.md com a origem (URL e data, registro de campanha ou observação local). Com fonte: saída do sanitizer do alvo arquivada, gravação/trace/cobertura coletados ou a ausência justificada, hipótese em *-confirmed.md ou o último rebuttal após 3 iterações. Sem fonte: causa raiz mínima com saída do gdb e o inferido marcado. Um veredito da tabela e o relatório de seis itens no log.md; alteração de host restaurada. Pedido parcial: bug-report, a evidência do passo, o veredito parcial e o que não foi feito.",
+  "next": [
+    {
+      "when": "Causa raiz confirmada ou mínima, pergunta de viabilidade de exploit",
+      "skill": "binary-exploitation"
+    },
+    {
+      "when": "Falta decidir alcançabilidade e pré-condições no produto real",
+      "skill": "exploitability-validation"
+    },
+    {
+      "when": "O crash veio de campanha e há outros a triar, ou variantes a procurar",
+      "skill": "fuzzing"
+    },
+    {
+      "when": "Sem fonte e a função precisa ser entendida",
+      "skill": "reverse-engineering"
+    },
+    {
+      "when": "Sem fonte e falta evidência de heap em execução",
+      "skill": "frida-instrumentation"
+    },
+    {
+      "when": "Veredito dado, pronto para relatório",
+      "skill": "report-retest"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "O que o revisor exige",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "5db9a41a2aefece805c5dbe0045d5629e86ececcdd8c8c1d806d33e0fe44a315"
+}

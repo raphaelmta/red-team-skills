@@ -5,6 +5,7 @@
 | Caminho | O que é | Quem edita |
 |---|---|---|
 | `skills/<grupo>/<slug>/SKILL.md` | Fonte única da skill. Recursos lidos sob demanda ficam na mesma pasta. | Você, Claude Code ou Codex |
+| `skills/<grupo>/<slug>/card.json` | Cartão compacto de despacho (sinais, faixa, fase, gates, receitas, achado, saída, próximas e o `sha256` do `SKILL.md`). O orquestrador e o executor agem por ele via `tools/cards.py`, sem reler a prosa | `gen_card.py` semeia; revisão à mão; `stamp` atualiza o hash |
 | `skills/manifest.json` | Grupo, precedência, limite de linhas, contrato, revisão e hash de cada skill; lista `install_dirs` | À mão para metadados; `stamp` grava hash e revisão |
 | `skills/README.md` | Índice por grupo | Gerado por `index`; não edite |
 | `skills/routing-map.json` | Mapa de sinais: sinal observado, fato a observar, skill, faixa de modelo e fase. O orquestrador consulta por `tools/routing_map.py` em vez de ler descrições; nomes de modelo só em `tiers` | À mão |
@@ -60,9 +61,12 @@ Tudo roda da raiz do projeto, com Python 3 e as dependências de `tools/requirem
 
 | Comando | Faz |
 |---|---|
-| `bash tools/verify.sh` | Validação, testes e conferência dos links. Rode antes de dar qualquer mudança por pronta |
-| `python3 tools/skill_framework.py validate` | Regras do catálogo (lista abaixo) |
-| `... stamp <slug>...` | Grava o hash atual e a data de hoje como `revision`. Sem nome, carimba todas as alteradas |
+| `bash tools/verify.sh` | Validação, cartões (`card_check.py` e `card_eval.py`), testes e conferência dos links. Rode antes de dar qualquer mudança por pronta |
+| `python3 tools/skill_framework.py validate` | Regras do catálogo (lista abaixo); exige um `card.json` válido por skill |
+| `... stamp <slug>...` | Grava o hash atual e a data de hoje como `revision` e **atualiza o `sha256_skill` do cartão**. Sem nome, carimba todas as alteradas |
+| `python3 tools/gen_card.py --skill <slug>` | Semeia o `card.json` de uma skill nova a partir do `SKILL.md` e do manifesto; revise à mão antes de confiar |
+| `python3 tools/card_check.py` | Confere todo `card.json`: esquema, `sha256` preso ao `SKILL.md`, sinais presentes no `routing-map.json` e casamento com o manifesto |
+| `python3 tools/card_eval.py` | Ida e volta cartões ↔ mapa: todo sinal do cartão roteia para a própria skill e todo sinal roteado no mapa está no cartão da skill |
 | `... index` | Regenera `skills/README.md` |
 | `... sync` / `... check` | Cria ou confere os symlinks em todos os `install_dirs` e `agent_install_dirs` (ou nas pastas de usuário, com `--global`); `sync` também remove link órfão que aponte para `skills/` ou `agents/` |
 | `... stale --days 90` | Lista skills sem revisão há mais de N dias |
@@ -70,7 +74,7 @@ Tudo roda da raiz do projeto, com Python 3 e as dependências de `tools/requirem
 | `python3 tools/routing_eval.py --runner claude\|codex [--reps 3] [--only caso]` | Pergunta a cada CLI qual skill usaria em cada caso e grava o resultado em `routing-results/` |
 | `python3 tools/verifier_eval.py --runner claude [--reps 3] [--only caso]` | Roda o revisor (`agents/finding-verifier.md`) sobre os casos fictícios de `skills/evals/verifier-cases/` (cada um com `contract.md`, `findings/F-001.json`, `evidence/` e `expect.json` com `verdict` e, opcional, `severity_max`), numa cópia temporária e só com Read, Grep, Glob e Edit, e grava `routing-results/<data>-verifier-claude.json`. Armadilha aceita: ajuste o agente ou a seção do revisor da skill, não o caso |
 
-O que o `validate` reprova: skill fora de `skills/<grupo>/<slug>/SKILL.md`; frontmatter inválido ou `name` diferente do slug; descrição com slug partido por quebra de linha (`crash- analysis`); precedência genérica ou repetida; skill ausente de `docs/skill-routing.md`; skill sem caso positivo ou sem caso de quase colisão; referência a outra skill por nome de arquivo em vez de slug; link local quebrado (inclusive dentro de recursos); arquivo acima de `max_lines`; contrato sem as seções obrigatórias ou sem estado de verificação quando há comandos; as regras de tamanho, duplicação e passagem do contrato v2 (abaixo); mapa de sinais com skill, faixa ou fase desconhecida ou par repetido; nome listado em `.origin-terms`; conteúdo alterado sem `stamp`; índice desatualizado. Em `agents/*.md`: frontmatter ausente, `name` diferente do nome do arquivo, `description` vazia ou acima de 220 caracteres, referência a máquina específica ou nome de `.origin-terms`.
+O que o `validate` reprova: skill fora de `skills/<grupo>/<slug>/SKILL.md`; frontmatter inválido ou `name` diferente do slug; descrição com slug partido por quebra de linha (`crash- analysis`); precedência genérica ou repetida; skill ausente de `docs/skill-routing.md`; skill sem caso positivo ou sem caso de quase colisão; referência a outra skill por nome de arquivo em vez de slug; link local quebrado (inclusive dentro de recursos); arquivo acima de `max_lines`; contrato sem as seções obrigatórias ou sem estado de verificação quando há comandos; as regras de tamanho, duplicação e passagem do contrato v2 (abaixo); mapa de sinais com skill, faixa ou fase desconhecida ou par repetido; nome listado em `.origin-terms`; conteúdo alterado sem `stamp`; skill sem `card.json` válido (as mesmas conferências de `card_check.py`, inclusive o hash preso ao `SKILL.md`); índice desatualizado. Em `agents/*.md`: frontmatter ausente, `name` diferente do nome do arquivo, `description` vazia ou acima de 220 caracteres, referência a máquina específica ou nome de `.origin-terms`.
 
 ## Agentes
 
@@ -83,12 +87,13 @@ Os quatro subagentes de `agents/` servem ao fluxo orquestrado: o orquestrador ro
 ## Ciclo de mudança
 
 1. Edite a fonte. Skill nova: crie `skills/<grupo>/<slug>/SKILL.md`, a entrada no manifesto (slug, grupo, precedência própria, `max_lines: 500`, `contract: "v2"`), a linha em `docs/skill-routing.md` e ao menos um caso positivo e um de quase colisão. Skill com `routed_by: signal` ganha ao menos dois sinais em `skills/routing-map.json` (`observe` diz o fato observável, não a conclusão); sem entrada no mapa o `validate` reprova. Conferência: `python3 tools/routing_map.py signals`.
-2. Mudou regra do validador ou do sync: escreva antes o teste que falha em `tests/`, depois implemente.
-3. `stamp <slug>`, `index` se mudou `name`, `description` ou grupo, e `sync` se a skill é nova, foi renomeada ou removida.
-4. Mudou `description`, precedência ou fronteira entre skills: rode `routing_eval.py` nos dois runners e compare com a última rodada em `routing-results/`. Caso que passa a falhar é regressão; corrija a descrição ou o caso, uma coisa por vez, e rode de novo com `--only`. Os casos são dados de avaliação, não autorização para executar técnicas.
-5. Skill com comandos dependentes de ferramenta: confira `--help` na versão instalada ou a documentação oficial e registre na skill o que foi **executado**, só **conferido** ou segue **não verificado**. As três categorias não são equivalentes.
-6. `bash tools/verify.sh` e commit.
-7. Falha observada em laboratório: registre hipótese, comando, saída, efeito e rollback no formato de `docs/engagement-contract.md`; ajuste a skill só quando a evidência mostrar uma regra generalizável.
+2. Cartão. Skill nova: depois de criada a entrada no manifesto e os sinais no mapa, rode `python3 tools/gen_card.py --skill <slug>` para semear o `card.json` e **revise à mão** (gates, receitas, próximas skills e os sinais que a acionam; `gen_card.py` só preenche o que consegue deduzir). Skill existente cujo `SKILL.md` mudou: a **qualquer** alteração do `SKILL.md` — não só em skill nova —, releia à mão `gates`, `recipes`, `next` e `exit` do cartão contra a fonte atual, antes de (ou no mesmo passo que) o `stamp`. Mudou "Entrada exigida", técnica, receita, taxa, saída ou próximas? Atualize esses campos do cartão. Não edite o `card.json` só para o hash — o `stamp` refaz o `sha256_skill` no passo 4. **O `stamp` refaz o hash sem conferir o conteúdo do cartão:** ele só recarimba os bytes atuais do `SKILL.md`, então a trava de hash não pega deriva de conteúdo (cartão carimbado com `gates`/`recipes`/`next` velhos passa em `card_check.py` e `card_eval.py`) — só a releitura à mão pega. O cartão **não pode divergir** da fonte: `card_check.py` reprova qualquer `sha256_skill` que não bata com o `SKILL.md` atual, e `card_eval.py` reprova sinal do cartão que não roteie para a própria skill (ou sinal roteado no mapa que falte no cartão), mas nenhum dos dois confere `gates`, `recipes`, `next` nem `exit`.
+3. Mudou regra do validador ou do sync: escreva antes o teste que falha em `tests/`, depois implemente.
+4. `stamp <slug>` (grava hash e revisão da skill **e atualiza o hash do cartão**), `index` se mudou `name`, `description` ou grupo, e `sync` se a skill é nova, foi renomeada ou removida.
+5. Mudou `description`, precedência ou fronteira entre skills: rode `routing_eval.py` nos dois runners e compare com a última rodada em `routing-results/`. Caso que passa a falhar é regressão; corrija a descrição ou o caso, uma coisa por vez, e rode de novo com `--only`. Os casos são dados de avaliação, não autorização para executar técnicas.
+6. Skill com comandos dependentes de ferramenta: confira `--help` na versão instalada ou a documentação oficial e registre na skill o que foi **executado**, só **conferido** ou segue **não verificado**. As três categorias não são equivalentes.
+7. `bash tools/verify.sh` e commit.
+8. Falha observada em laboratório: registre hipótese, comando, saída, efeito e rollback no formato de `docs/engagement-contract.md`; ajuste a skill só quando a evidência mostrar uma regra generalizável.
 
 ## Contrato v2
 

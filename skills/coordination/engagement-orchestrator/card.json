@@ -1,0 +1,88 @@
+{
+  "skill": "engagement-orchestrator",
+  "group": "coordination",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "forte",
+  "phase": "exploracao",
+  "gates": [
+    {
+      "contract_field": "contract.md sem campo vazio aplicável",
+      "applies_when": "Antes de qualquer onda (passo 1); o orquestrador não autoriza nada, o contrato autoriza",
+      "on_missing": "Pare e vá a `engagement-recon` com a lacuna, campo a campo; nenhum item começa"
+    },
+    {
+      "contract_field": "Limite de taxa",
+      "applies_when": "Ao montar cada onda; taxa por executor = requisições por segundo // executores (mínimo 1)",
+      "on_missing": "Pare: sem taxa não há cota de onda; vá a `engagement-recon`"
+    },
+    {
+      "contract_field": "Tentativas de autenticação",
+      "applies_when": "Ao repartir cota entre executores (`split_budget`)",
+      "on_missing": "Executor sem parte recebe cota 0; a soma das partes nunca passa do saldo do log.md"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Vocabulário de sinais (batedor)",
+      "when": "Passo 3; o que o recon-scout pode devolver",
+      "cmd": "python3 tools/routing_map.py signals",
+      "rate_param": "",
+      "produces": "Lista sinal<TAB>observe para o despacho do recon-scout"
+    },
+    {
+      "name": "Plano e visão de despacho por cartão",
+      "when": "Passo 4; a partir dos sinais gravados no log.md",
+      "cmd": "python3 tools/cards.py plan <sinal> <sinal> ...   # routing_map.py plan corre por baixo e dá unmatched/fase",
+      "rate_param": "",
+      "produces": "Visão de despacho (tier, gates, recipes, finding, exit, ponteiro do manual) por skill roteada; `unmatched` e fase via `routing_map.py plan`"
+    },
+    {
+      "name": "Escopo estruturado e cota",
+      "when": "Passos 2 e 5; modo paralelo e divisão de cota",
+      "cmd": "python3 -c 'from tools.contract_scope import load_scope, split_budget; s=load_scope(open(\"engagements/<id>/contract.md\")); print(s); print(split_budget(<saldo>, <executores>))'",
+      "rate_param": "",
+      "produces": "Bloco estruturado (paralelo/sequencial) e as partes de tentativa por executor"
+    },
+    {
+      "name": "Conferência mecânica de achados",
+      "when": "Passo 8; antes do revisor",
+      "cmd": "python3 tools/finding_check.py engagements/<id>\npython3 tools/finding_check.py engagements/<id> --finding F-001",
+      "rate_param": "",
+      "produces": "Achado aprovado ou rejeitado (volta uma vez ao executor; rejeitado de novo vira `inconclusiva`)"
+    }
+  ],
+  "finding": {
+    "emits": false,
+    "reviewer_requires": "n/a — não emite achado próprio; coordena ondas de subagentes e entrega a `report-retest` os achados com `review.verdict == \"confirmada\"`, cada um revisado por um `finding-verifier` isolado (ou, sem subagente, com a marca \"revisão independente: não\")."
+  },
+  "exit": "Engajamento completo: todo par do plano está `tentado`, `bloqueado (motivo)` ou \"não testado, motivo\"; todo achado aprovado tem bloco `review`; o log.md tem fragmentos, vereditos e saldo em dia; nenhuma alteração no alvo sem comando de remoção ou pendência com motivo. Nenhum executor passou da própria cota; todo achado entregue a `report-retest` como confirmado tem `review.verdict` `confirmada` (no modo \"Sem subagentes\", bloco da própria sessão com a marca \"revisão independente: não\"). Pedido parcial: os passos pedidos feitos, o resto \"fora do pedido\". Pare antes disso numa condição de parada do contrato, com os itens abertos `inconclusiva`.",
+  "next": [
+    {
+      "when": "Achados revisados e cobertura fechada",
+      "skill": "report-retest"
+    },
+    {
+      "when": "Contrato ausente, campo vazio ou ativo fora do escopo",
+      "skill": "engagement-recon"
+    },
+    {
+      "when": "Plano esgotado sem achado aceito e sem sinal novo",
+      "skill": "progression"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "c3c0212e0b1eb0b8aae70ef0b33801e37a36a06feb62645da4b4bc007b0b1f7b"
+}

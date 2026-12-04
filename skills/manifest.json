@@ -15,7 +15,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "eb5bc2b3d46d257b37849b28755ef10835b990ec2aa96384fd69eaf8ce7e4bca",
+      "sha256": "192a8f54e74aa716692bbd5060b283a3c922e03ac8483b4dceed1cdc85dde9d2",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"
@@ -27,7 +27,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "d957644d9123c2b699e827960dc293424dd9d9c5398d957b6b9060e68207fe78",
+      "sha256": "0fa97e80a3c933edf3687db34a4004e69ff1ae236ddff82ca840330cf0cbaa7f",
       "description_max": 260,
       "routed_by": "artifact",
       "emits_findings": true
@@ -39,7 +39,7 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "a1f1b769548fbada424044c73e362191f26cb3b96c934b1dc2015b67b870c1c3",
+      "sha256": "179156b9a8c06909263d6fb5c5976aad0bc5489d61ca8e1f0a840de505785171",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -51,7 +51,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "d41c8df0b6e59060ae9031466a964d10c0ca9da3acd1b20a8602aa924feffe0f",
+      "sha256": "6e95b45dafee3be0112f2fca533b53b2104ee57d82efe9832c6626efe42bb0b6",
       "description_max": 260,
       "routed_by": "artifact",
       "emits_findings": false
@@ -63,7 +63,7 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "8e79b241b8f930ce6d63f1fd37df5db769844d2cb5bfd2e5b4a6f17c382558a3",
+      "sha256": "dd6c3efa597490b627598b3de3cf82c9305aafb02e596378b207730233944a2f",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -75,7 +75,7 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "e83e4c245193e3b3b57d989c48865b56f4ebdbc6a033b09d685557c573c803fc",
+      "sha256": "e1684364bbc87b4f90c6e226c2426959846da294d8f41e62b8d6e7d3a770803b",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -87,7 +87,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "d7f2b85eafee82de9b692d5a976e197f4fe7a23b4dce07ed6d93aca2be123936",
+      "sha256": "e1223b151f65f366b0614f63a942330b2730ea2c8b81bc59f1a7f5146cce863b",
       "description_max": 260,
       "routed_by": "artifact",
       "emits_findings": true
@@ -99,7 +99,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "2d1b9a8be9fe641e52e4203451f38591397fb7370136fe8b31e49e3fc4dba7ac",
+      "sha256": "81621f22641040a4738f82dd850f256990dddc84874cd91ee210f4739b7e453f",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "artifact"
@@ -111,7 +111,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "8b2048edd1a42d9d40f93d562b99262fb96bf21af2c85f3d729372e0613a7d28",
+      "sha256": "1c068857a3d4607ef08d80720d5e17a190f0c7891a02074906a9c27f6c3cdfbc",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -123,7 +123,7 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "52753c3c52350d06632e8a886a58e059025ed2daabb70a64f93dce1f46da8844",
+      "sha256": "8c4ad4d7943243117acb466baa45b5648de9a45ada672d836dec1a5fc56e93f4",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -135,7 +135,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "21526fc79ed355d7e40a1749583fc671bdd8a7be9033fe8fe7db80499ba4e62b",
+      "sha256": "97ed5b43927d96d5b3e9693da2acf83c285450ea8b4656e8fe5ec414d37aa158",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -145,9 +145,9 @@
       "group": "coordination",
       "precedence": "Engajamento tecnico com contrato pronto a conduzir em ondas de subagentes; abrir contrato em engagement-recon; destravar sem delegar em progression.",
       "max_lines": 500,
-      "revision": "2026-11-30",
+      "revision": "2026-12-04",
       "contract": "v2",
-      "sha256": "96ffec92024ea52d0d496ce7fdd55eb5beb51bb9abdd5feb8d2ff56b4baa94f6",
+      "sha256": "a783d2bdbdd7635a6b1b248ac90a29a31c16f0823a4363d8c7028b60863c70cb",
       "routed_by": "artifact",
       "emits_findings": false
     },
@@ -158,7 +158,7 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "df05bc186f4c709680d90149618b9d63ac24a3621be62d6786ed65800bed04a8",
+      "sha256": "3f42b17021bf17952e1553bfc9b448768aff43612299a76be0ab82e4d96d9de2",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -170,7 +170,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "b30cd148af71b3f8b2fdc8d7416d2584cb4a05742ab0223b3960f41f86c1ac09",
+      "sha256": "c38bac65628aecfe2846eb7833e64062d6b2613d586e9d8bfca339f76a2b58ae",
       "description_max": 260,
       "routed_by": "artifact",
       "emits_findings": true
@@ -182,7 +182,7 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "8b50c9fe16a680f21ca07ba6db6b2211be0b04624be3c4b7d42f270e561c85b3",
+      "sha256": "348afe64b7189cc47c5d1009148e30b9a8c45a056be09a48b3d7c1a1124b6783",
       "description_max": 260,
       "routed_by": "artifact",
       "emits_findings": false
@@ -194,7 +194,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "61efdd858534b7fbbe769ca1978973617364db66b77feb864f93ea0f3fa15534",
+      "sha256": "2956dde89ef6a7c7abfe6327b5b79621fe6bf7450f1d14ec7c31196804030ad9",
       "description_max": 260,
       "routed_by": "artifact",
       "emits_findings": true
@@ -206,7 +206,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "fb6b9ed148391bf513b02307e92ecd79b2094c555e5db7ee8c838a0dce4ebb8a",
+      "sha256": "892a3e432b4afced50c89480163ee7119743902eb57162104417a1b4aec3bf96",
       "description_max": 260,
       "routed_by": "artifact",
       "emits_findings": true
@@ -218,7 +218,7 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "5fbe6806a40cad1445572a4c42b7b99f42fff846b98c6b872e588b1e47af4c3e",
+      "sha256": "4068fe795a5b7433799885864693d493e5c8a4ed9d7df415160a6def29e0b2a3",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -230,7 +230,7 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "1b215ee91a2bcec062935156e2d55a032f94818e3065963736019d88b60ee2b3",
+      "sha256": "3107e5899b82c8e960ad8cd8adabc92050af3da83b70ca25f62a577d27d5629e",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -242,7 +242,7 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "b67e8c02c28ce7bd2c9f71a22ecf861d32ff99be426e310eb937e1c1d934f8f7",
+      "sha256": "680c0eb29858eaf84ff05471e185ed006ca05c512924ed57028711be724840a1",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -254,7 +254,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "0afc68449e7e13e548a3833a9bb8751879099c06ffc609f88fd5a26235ac0031",
+      "sha256": "ea9fc22ad53bf71ea9697dec53040ad31c81a1c2d9d9abe2ce032708d9b9ab86",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -265,7 +265,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "17bc5e382b5a9e6aaf5ed104023145c1ae58f6820cf228d4f3c6f1d20cce8ff0",
+      "sha256": "9a7f94b4ca88f13b4039fe3558c662f25665dae34417468f4cfef6c303eb539f",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -276,7 +276,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "d98fa1d6f5b921f4cb9fd882e527f41a000ad48b5e2c6bfc8bd7a4eb39e3f0c9",
+      "sha256": "1c478789b35cb7ef42cd016bc765beb807b6cf6fb55a7666dbb7ef718e9641dc",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -287,7 +287,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "3ef794378d98eb9b5f4f0eb11adc45af4e2d2442ca2ba3191a96b74e7fcec47c",
+      "sha256": "4e5e33a094ccdc05aec680cd7cd5abd791f6bbb6990a71a099d7883a2179ccc5",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -298,7 +298,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "5fb3000fd6addcf7fd7b5a0682464df6a03d7345442a3bd19c82d8f48bd9acf7",
+      "sha256": "be5171ed31ad711f07761ec631a52e5edc3ddcb3b8fb23c467bcde34778022d8",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -309,7 +309,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "c29347dc9c88df97e731eae31f2d360552a50743cb4dfe3029c170a7ac663f7b",
+      "sha256": "1c5acc72172ad6a766aa71eb654efb7b9ddf5232f7ef537a36612c2554f5a260",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"
@@ -321,7 +321,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "9fe0515710de036621979aeb8b01d7dce5c6efebbac4ed87b283cc33ac8d8cfc",
+      "sha256": "036cf3884d8e267fa6b36d8328b3421beab58f10899faa37aef46d3a40f790fa",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "artifact"
@@ -333,7 +333,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "f3e317fce675ca1b9584ac49f982f10cbb2847904f05f023c7590a2e8a41385f",
+      "sha256": "5792b76ae98bd5f8af44e1e30d3bd880cb758b71a06a1af610c1f711659c3b3f",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "artifact"
@@ -345,7 +345,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "8ee258557a23d0c6dd94e2f4511c5def7ebd2742ea8b2853bab2eb2204be69d8",
+      "sha256": "562d198eb08076dab70a7d85f2190977dc22f84a9b383c99148e18c217603ca3",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "artifact"
@@ -357,7 +357,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "be00bba20078440acb580f1507905018e6adae0b5f06ae2fe81105802078a830",
+      "sha256": "c14b7ce79d6df5474c950b15e29b819ebe256745b02b8a1fb3eb345cd5197b02",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -368,7 +368,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "7997df41eb948dfdabbf3d5c8de96f24fcc0695972bd18d53b62bf31c1d41dc1",
+      "sha256": "42334f52125aed6e02b75908fdfc08e23ed6bc745c562ed327b74b1bba367257",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -380,7 +380,7 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "7d6e8bd9acb6fa6b6697c08384202dda5e04b0896979eabe1d50beaf5d2ef7b1",
+      "sha256": "182c743def065d1db2c7043a3b3975b10fbb2a203a95f18e8fb2a9ca52c0b63e",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -392,7 +392,7 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "b3ea963ff18c58ffda30e6d64bc3a6f525644be7b44643d8442a0a76116b7d1b",
+      "sha256": "e0e8457e0d415a0fff512ccb3a32520a01a60749858dbe7f7a23ca335a0d4d0d",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -404,7 +404,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "df1b58e80b1cece2d744e36e0cbd995ccf911e93b80627e57f76ce1cbea921fb",
+      "sha256": "239a336c1c4d7a3edd936bf455ba50c4361599396ef1d7650e067dd5954fcc8e",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"
@@ -416,7 +416,7 @@
       "max_lines": 500,
       "revision": "2026-11-27",
       "contract": "v2",
-      "sha256": "75dae16963ca2dfe8859defc4ef3a9f69929f69a8abf6261140fb26bec38f179",
+      "sha256": "1613c5ebdf758e61bfcb1788a48e1848547e30bc7bc5ba39dc697a8a6628de00",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -428,7 +428,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "d583ecc8ac218f7b8131a741b12f7ee557bda0bc75d8c373e8e94a476d8e0911",
+      "sha256": "c8c3375be544e81f0f08a85444f101e87663ec182057398712cc050dfca4c3b9",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "artifact"
@@ -440,7 +440,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "a0213bb73942968c95a9c79858ae1823e96911b0be91a900e8cd15be858fa6f8",
+      "sha256": "03832a8a40f5d95635a59a7d24ae11291e544c45ed529f79a4d211a787cfab43",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "artifact"
@@ -452,7 +452,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "7f8a63518e799a674c51823024e05333ce4026dee6c8d996388c4a3dbd5d5e7f",
+      "sha256": "137465d5f5cf69595df3a019631e90619d3c43f5149f7919efd1f0c17a882507",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "artifact"
@@ -464,7 +464,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "1042ed1a8cf76cce3e376c2964bed94d4a7829ae80bc8b588ec92d0f80276c87",
+      "sha256": "371c80549beef7b183c2fd9fc81c2a4a859ba597ea487efc54098981aea3271e",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -476,7 +476,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "5a27be8e75d355fb474481a78bfdbd36c16bef3a8c9ca5ad00eb50e3200b4721",
+      "sha256": "43d5900a9a98aaca63738731843f531d46dfb63684cca8d8dfd2b64808fe975e",
       "description_max": 260,
       "emits_findings": false,
       "routed_by": "artifact"
@@ -488,7 +488,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "e0b0111fc8d1e326722f828d3a5738b82e6d78d02e512a458c7a5a432d10e3ed",
+      "sha256": "470c5a5187ea3400c0deaf958f71b5142a9a1e3dc29faaf9a6997bc3e8118dd4",
       "description_max": 260,
       "routed_by": "artifact",
       "emits_findings": true
@@ -500,7 +500,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "db1d8989d2d10742594f787d83a2ca9d0460c1f97d21fbd5d34bebe414e7974f",
+      "sha256": "0abcfde39f3f037d0fa4236e54e73d59542742fb5cb867bf6274a69a1f14607a",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "artifact"
@@ -512,7 +512,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "10c1534716ec5a74c52a1a2e42793343e5fd0487aa4bb72b7fbb73fbc224779f",
+      "sha256": "ca617420f37a29aac3e9ebd08b2887cc16cdf2a3dad0c2be1ccd9c9c45886fed",
       "description_max": 260,
       "routed_by": "artifact",
       "emits_findings": true
@@ -524,7 +524,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "53269124bc43783d252ff0bbe87539d792fb6bf6b352cb5c20e1548dc7a9627c",
+      "sha256": "e4bb734be0c35fb8f1c90a21d3d973ab9ea3a3bcef3f7111c3b8da1910f13535",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -535,7 +535,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "75f5965810098e390824754c0fb9717ae7e4cc581b985378b7728bbcd6e59bce",
+      "sha256": "cf46753bf215a7a4a6b1cc955c515498d2c26434bb747fd0588a204b87d7454c",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -546,7 +546,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "6170dcdfeaece494e984c64b1554d73e4342f56a87a74265cf6e3bfefc8e0922",
+      "sha256": "41f81e1dcdf6f76c4361cce79cfac29fad3a40364032fc12c377744b0b74694e",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -557,7 +557,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "886b2f1407660fbefd67cb17a6c4d51ed4cd4223b42353be58e316115c7fe486",
+      "sha256": "a09a02995bdd741d9ceb98aa8650d8cacb0e4a06ad7e320a84e5ed6ee68b6a7d",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -568,7 +568,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "48476b7919b00d5fec0b32c639fccefd833f2e80a0f83866b662052562002b32",
+      "sha256": "2c1297f3a583efcfb5a7d8eff7d8a6e19a96d97edd8c14c1691f459dac89125b",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"
@@ -580,7 +580,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "7c7139bbaa0fd4351ecca46818e8301a834d35dd5ce81d4035fdd1c6fb5627b9",
+      "sha256": "6de6f6c3ce3406684460d55927d714eb06dfa0848540c3a9e2abeb43f2ded23e",
       "description_max": 260,
       "emits_findings": true,
       "routed_by": "signal"
@@ -592,7 +592,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "335557c3021739f2dc84dd9f60884f6bd4c8e5618c3ca33b7fdfcceced0483b6",
+      "sha256": "13af59bdece62ba4099f6042bc47ac07d08cda466dcbbaffcef1758aa73054a9",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -603,7 +603,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "36b6fab15f4ad860dae615fa38a8bd60e8280011864731663d97e177bf168aff",
+      "sha256": "3452b699c41fc24f577927f69b4cb0cab5fa5e60af0168b6251eacc7ae4c908a",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -614,7 +614,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "ac268550172782e8f477251dfaa2d8f3a90bb76de182b954000fe0f2881b99ba",
+      "sha256": "c63b27109e865e25dbb5e9db46b32b0cd89ae431b546389521de88b2f157213d",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -625,7 +625,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "8f3d78fc6096e4cff300c7634f4c3200328db4b3f32e7b2e586da5b43f2fcb33",
+      "sha256": "70588443becd9fdc9a7a4cb9f773da22d65745186687207445801f5228072f6c",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -636,7 +636,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "f6c5f49bdfd0f5adcb55690d78f688551f84aa882d52da447e196fa1475e17ef",
+      "sha256": "3f45d05ce808014b7eabfb408e4c02b4b81b435cfb1cb96d9c99cfe8a5a3d244",
       "emits_findings": true,
       "routed_by": "artifact"
     },
@@ -647,7 +647,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "67a5c0d4bbbe5a0bb02a0221f85b7529bb6e4977f3e967651bf0a84c285708cd",
+      "sha256": "91133401d6e65ecff78423cf8142ee7d3c826ee8b40b956d493a0b0c9d0049fb",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -658,7 +658,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "67cdb826123d413994cf19219d148618baeaeb96a9232835b45050da7f64c10c",
+      "sha256": "777604b314981976cd2dc96e5821392c75635f1cd817df34784c9176287ff723",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -669,7 +669,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "283a367894343513f3e3b48cb52c1225ff3fb7b9d4bf1c9b2ba4e56bd026665f",
+      "sha256": "a9361c3e0d3b10701fafd15ad4c297c7afc9c50bb0973769e04fb270057e3b0d",
       "emits_findings": true,
       "routed_by": "signal"
     },
@@ -680,7 +680,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "c579fc6f04d89ff14fd8dce1c0290e4898463f9df44695efc6f0d85586da96d5",
+      "sha256": "ba78317ffd443391f3bd2d020dc34cde5d2b8f483cf11c4821e2b2195d146b3a",
       "emits_findings": true,
       "routed_by": "artifact"
     },
@@ -691,7 +691,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "3ec15fa8f9904a8a107b0351fff2b25a6e092a3bc19074601b6a41f99fb5ccc1",
+      "sha256": "e9cc7e88d1080922af36d6185163a4817464eccca43c76128cf6ebb3b936d464",
       "emits_findings": true,
       "routed_by": "artifact"
     },
@@ -702,7 +702,7 @@
       "max_lines": 500,
       "revision": "2026-11-30",
       "contract": "v2",
-      "sha256": "2fd46628da40c7940475f209ab148d5353ff3b2c36f0b21cb0b17fdf0be50ac7",
+      "sha256": "480e1f5baa9669825dfd182bd39bd21883e6e7efdad556383e7b0653e79f07ce",
       "emits_findings": true,
       "routed_by": "signal"
     }

@@ -1,0 +1,17 @@
+{
+  "description": "Scope gate: dentro de engagements/<id>/, bloqueia Bash e ferramentas mcp__kali__ contra alvo fora do escopo do contrato. Fora de um engajamento não faz nada.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|mcp__kali__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scope-gate.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
