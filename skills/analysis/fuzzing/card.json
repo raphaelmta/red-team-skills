@@ -1,0 +1,151 @@
+{
+  "skill": "fuzzing",
+  "group": "analysis",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "analise",
+  "gates": [
+    {
+      "contract_field": "Técnicas permitidas",
+      "applies_when": "Antes da campanha; fuzzing em \"Técnicas permitidas\" e o alvo em escopo (em CTF, o regulamento e a máquina)",
+      "on_missing": "Pare e peça; campo desconhecido não autoriza a campanha"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Detectar instrumentação no binário",
+      "when": "Triagem: saber como foi fuzzado",
+      "cmd": "nm -D ./alvo 2>/dev/null | grep -E '__afl_area_ptr|__asan_init|LLVMFuzzerTestOneInput'\nnm ./alvo 2>/dev/null | grep -E '__afl_area_ptr|__asan_init|LLVMFuzzerTestOneInput'   # não stripped\nstrings ./alvo | grep -E '__afl_|__asan_|LLVMFuzzerTestOneInput'",
+      "rate_param": "",
+      "produces": "Presença de AFL/ASAN/libFuzzer"
+    },
+    {
+      "name": "Build instrumentado (AFL++/libFuzzer)",
+      "when": "Preparar harness e alvo",
+      "cmd": "# AFL++ (árvore com build próprio): exporte antes, para valer em configure e make\nexport AFL_USE_ASAN=1 CC=afl-clang-fast CXX=afl-clang-fast++\n./configure && make        # ou cmake/make equivalente\nsha256sum ./alvo\n# libFuzzer (harness com LLVMFuzzerTestOneInput)\nclang -g -O1 -fsanitize=fuzzer,address harness.c alvo.c -o fuzz_alvo",
+      "rate_param": "",
+      "produces": "Binário fuzzável e hash"
+    },
+    {
+      "name": "Campanha AFL++ / libFuzzer",
+      "when": "Rodar a campanha",
+      "cmd": "# uma instância, entrada por stdin, 1 h\ntimeout 3600 afl-fuzz -i corpus -o out -t 1000 -x tokens.dict -- ./alvo\n# entrada por arquivo\ntimeout 3600 afl-fuzz -i corpus -o out -t 1000 -- ./alvo @@\n# paralelo: uma principal e N-1 secundárias\nafl-fuzz -i corpus -o out -M main -- ./alvo @@\nafl-fuzz -i corpus -o out -S sec1 -- ./alvo @@\n# CmpLog (binário gêmeo compilado com AFL_LLVM_CMPLOG=1)\nafl-fuzz -c ./alvo_cmplog -i corpus -o out -- ./alvo @@\n# binário sem instrumentação\nafl-fuzz -Q -i corpus -o out -- ./alvo @@        # QEMU\nafl-fuzz -O -i corpus -o out -- ./alvo @@        # FRIDA\n# libFuzzer\n./fuzz_alvo corpus/ -max_total_time=3600 -dict=tokens.dict",
+      "rate_param": "timeout / -max_total_time",
+      "produces": "Fila, crashes e cobertura"
+    },
+    {
+      "name": "Minimizar corpus e entrada",
+      "when": "Reduzir corpus ou semente",
+      "cmd": "afl-cmin -i seeds -o seeds_min -- ./alvo @@          # reduz o conjunto preservando cobertura\nafl-tmin -i seed_grande -o seed_menor -- ./alvo @@   # reduz uma entrada\n./fuzz_alvo -merge=1 corpus_min corpus_velho         # libFuzzer",
+      "rate_param": "",
+      "produces": "Corpus mínimo preservando a cobertura"
+    },
+    {
+      "name": "Dicionário de tokens",
+      "when": "Dar gramática ao fuzzer",
+      "cmd": "afl-fuzz -x tokens.dict ...      # AFL++\n./fuzz_alvo -dict=tokens.dict    # libFuzzer",
+      "rate_param": "",
+      "produces": "Campanha guiada por tokens"
+    },
+    {
+      "name": "Checar engine e sanitizers",
+      "when": "Plano: conferir as ferramentas",
+      "cmd": "afl-fuzz --help | head -1                         # versão do AFL++\nwhich afl-clang-fast afl-clang-lto afl-cmin afl-tmin afl-showmap\n# clang tem runtime libFuzzer? (-fsanitize=fuzzer linka o main do libFuzzer: não defina main)\necho 'int LLVMFuzzerTestOneInput(const unsigned char*d,unsigned long n){return 0;}' \\\n  | clang -x c - -fsanitize=fuzzer -o /dev/null\n# sanitizers presentes? (um de cada vez; tem de compilar e linkar)\necho 'int main(){return 0;}' | clang -x c - -fsanitize=address -o /dev/null\necho 'int main(){return 0;}' | clang -x c - -fsanitize=undefined -o /dev/null\nwhich gdb lcov gcov llvm-cov",
+      "rate_param": "",
+      "produces": "Versões e capacidades presentes"
+    },
+    {
+      "name": "Ajustes do host para a campanha",
+      "when": "Preparar e restaurar core_pattern e CPU",
+      "cmd": "# sem alterar o host\nexport AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES=1 AFL_SKIP_CPUFREQ=1\n\n# alterando o host: guarde, altere, restaure (anote os dois valores no log.md)\nantes=$(cat /proc/sys/kernel/core_pattern)\necho core | sudo tee /proc/sys/kernel/core_pattern\n# ... campanha ...\necho \"$antes\" | sudo tee /proc/sys/kernel/core_pattern        # restauração",
+      "rate_param": "",
+      "produces": "Host pronto, com os valores anotados para reverter"
+    },
+    {
+      "name": "cargo-fuzz (Rust)",
+      "when": "Alvo em Rust",
+      "cmd": "cargo install cargo-fuzz\ncargo fuzz init            # cria fuzz/ com um alvo de exemplo\ncargo fuzz add parse_input # novo alvo\ncargo fuzz list\ncargo +nightly fuzz run parse_input",
+      "rate_param": "-max_total_time",
+      "produces": "Alvo cargo-fuzz criado/rodando"
+    },
+    {
+      "name": "Jazzer (Java/JVM)",
+      "when": "Alvo na JVM",
+      "cmd": "jazzer --cp=<classpath> --target_class=com.example.ParserFuzz -max_total_time=600",
+      "rate_param": "-max_total_time",
+      "produces": "Campanha Jazzer"
+    },
+    {
+      "name": "Coletar e deduplicar por conteúdo",
+      "when": "Triagem: juntar crashes únicos",
+      "cmd": "mkdir -p triagem && cp out/*/crashes/id:* triagem/ 2>/dev/null     # AFL++, todas as instâncias\nsha256sum triagem/* | sort | awk '!v[$1]++ {print $2}' > unicos-conteudo.txt",
+      "rate_param": "",
+      "produces": "Lista de crashes únicos por sha256"
+    },
+    {
+      "name": "Agrupar por assinatura de sanitizer",
+      "when": "Triagem: agrupar por causa",
+      "cmd": "N=5      # quantos frames comparar; menos frames junta mais, mais frames separa mais\nwhile read -r f; do\n  out=$(ASAN_OPTIONS=detect_leaks=0 timeout 20 ./alvo_asan \"$f\" 2>&1 < /dev/null)   # entrada por arquivo\n  # entrada por stdin:  out=$(ASAN_OPTIONS=detect_leaks=0 timeout 20 ./alvo_asan < \"$f\" 2>&1)\n  # harness libFuzzer:  out=$(timeout 20 ./fuzz_alvo \"$f\" 2>&1 < /dev/null)\n  # (< /dev/null: sem ele o alvo herda o stdin do laço e pode consumir a lista de entradas)\n  tipo=$(printf '%s\\n' \"$out\" | grep -m1 -oE 'AddressSanitizer: [a-z-]+|runtime error: .*' || echo \"sem-relatorio\")\n  acesso=$(printf '%s\\n' \"$out\" | grep -m1 -oE '^(READ|WRITE) of size [0-9]+' || true)\n  chave=$(printf '%s\\n' \"$out\" | grep -E '^ +#[0-9]+ ' | head -n \"$N\" \\\n          | sed -E 's/^ +#[0-9]+ 0x[0-9a-f]+ (in )?//; s/ \\(BuildId.*//' | sha256sum | cut -c1-16)\n  printf '%s\\t%s\\t%s\\t%s\\n' \"$chave\" \"$tipo\" \"$acesso\" \"$f\"\ndone < unicos-conteudo.txt | sort > grupos.tsv\ncut -f1-3 grupos.tsv | uniq -c | sort -rn        # um grupo por linha, com a contagem",
+      "rate_param": "",
+      "produces": "Grupos por tipo e topo da pilha"
+    },
+    {
+      "name": "Minimizar o crash",
+      "when": "Triagem: reduzir a entrada",
+      "cmd": "afl-tmin -i triagem/<entrada> -o min/<nome> -- ./alvo_asan @@           # AFL++\n./fuzz_alvo -minimize_crash=1 -max_total_time=120 crash-xxxx             # libFuzzer",
+      "rate_param": "",
+      "produces": "Entrada mínima que mantém o crash"
+    },
+    {
+      "name": "Reexecutar sob gdb",
+      "when": "Triagem: confirmar fora do fuzzer",
+      "cmd": "gdb -q --args ./alvo entrada                 # entrada por arquivo\ngdb -q -ex 'run < entrada' --args ./alvo     # entrada por stdin",
+      "rate_param": "",
+      "produces": "Crash reproduzido no binário"
+    }
+  ],
+  "finding": {
+    "emits": true,
+    "reviewer_requires": "Entrega crashes ordenados e campanha registrada; não aceita crash sem reprodução fora do fuzzer nem campanha vazia como segurança. Prova mínima de 'crash reproduzível': registro com a entrada (sha256), o binário (sha256, build, sanitizers), o comando da campanha, o tipo do relatório do sanitizer obtido ao reexecutar fora do fuzzer (saída colada, não contagem) e o grupo de deduplicação. Falsos positivos: crash só dentro do fuzzer, exceção esperada, limite de memória/tempo, sig:06 lido como classe, crash do harness, duplicatas da mesma causa. Rótulo de explorabilidade é rejeitado; 'nada encontrado' exige cobertura e duração."
+  },
+  "exit": "Plano (alvo, engine e motivo, harness, corpus, parâmetros e bloqueios) por escrito; campanha com build e hash do binário, comando, duração, instâncias e execuções/s, saída preservada, ou 'nada encontrado nesta campanha' com cobertura e as tentativas de destravar; triagem com os crashes únicos (todos até 10, ou os 10 primeiros e a contagem do resto), cada um com o registro completo e os que não reproduzem marcados. Alteração de host restaurada e anotada no log.md.",
+  "next": [
+    {
+      "when": "Crash reproduzível, com ou sem fonte, um por vez",
+      "skill": "crash-analysis"
+    },
+    {
+      "when": "Causa raiz já explicada e pergunta de viabilidade em binário nativo",
+      "skill": "binary-exploitation"
+    },
+    {
+      "when": "Alcançabilidade do crash no produto real",
+      "skill": "exploitability-validation"
+    },
+    {
+      "when": "Só há binário e falta o ponto de entrada ou o formato",
+      "skill": "reverse-engineering"
+    },
+    {
+      "when": "Faltam sementes realistas de um serviço em execução",
+      "skill": "frida-instrumentation"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "O que o revisor exige",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "d2539c23085b2071ff6c89fd3b0f2ec5fa8c07dff9c7f023b086189f1c3a709e"
+}

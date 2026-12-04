@@ -1,0 +1,127 @@
+{
+  "skill": "hypothesis-audit",
+  "group": "analysis",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "analise",
+  "gates": [
+    {
+      "contract_field": "Técnicas permitidas",
+      "applies_when": "Para build do alvo e reprodutores que executam o código (a leitura precisa só do contrato cobrindo o código, em ambiente isolado)",
+      "on_missing": "Sem cobertura para ler: pare. Sem cobertura para executar: só ferramentas que não executam o alvo, e registre a perda"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Delta desde a cobertura",
+      "when": "Reabrir a revisão após mudança",
+      "cmd": "git diff --stat <commit-da-revisao>..HEAD -- src/      # o que mudou desde a cobertura registrada\ngit log -p <commit-da-revisao>..HEAD -- src/arquivo.c  # como mudou",
+      "rate_param": "",
+      "produces": "O que mudou desde o commit revisado"
+    },
+    {
+      "name": "Regra Semgrep da hipótese",
+      "when": "Validar hipótese com regra própria",
+      "cmd": "semgrep scan --config rules/unchecked-index.yaml src/ --json > evidencias/unchecked-index.json\nsemgrep scan --config rules/unchecked-index.yaml src/ --sarif > evidencias/unchecked-index.sarif",
+      "rate_param": "",
+      "produces": "Matches em JSON e SARIF"
+    },
+    {
+      "name": "Coccinelle (patch semântico)",
+      "when": "Hipótese de padrão em C",
+      "cmd": "spatch --sp-file rules/neg-index.cocci --dir src/ > evidencias/neg-index.txt",
+      "rate_param": "",
+      "produces": "Matches do spatch"
+    },
+    {
+      "name": "Banco CodeQL",
+      "when": "Preparar análise CodeQL",
+      "cmd": "# C/C++: --command executa o build do alvo; rode dentro da sandbox. Modos de build por linguagem e\n# ressalvas no recurso de comandos de static-analysis-triage. Python e JS/TS não usam --command\ncodeql database create db-cpp --language=cpp --command=make\ncodeql database create db-py  --language=python",
+      "rate_param": "",
+      "produces": "Banco por linguagem (build na sandbox para C/C++)"
+    },
+    {
+      "name": "Instalar pack CodeQL",
+      "when": "Resolver dependências da query",
+      "cmd": "cd q && codeql pack install && cd ..",
+      "rate_param": "",
+      "produces": "Pack resolvido"
+    },
+    {
+      "name": "Rodar query CodeQL",
+      "when": "Validar hipótese com dataflow",
+      "cmd": "codeql database analyze --format=sarif-latest --output=evidencias/codeql.sarif -- db-cpp q/flow.ql\ncodeql query run --database=db-cpp -- q/flow.ql",
+      "rate_param": "",
+      "produces": "SARIF do fluxo"
+    },
+    {
+      "name": "Joern (CPG)",
+      "when": "Explorar dataflow interativo",
+      "cmd": "joern                                # shell interativo",
+      "rate_param": "",
+      "produces": "Shell com o CPG"
+    },
+    {
+      "name": "Testar a regra contra fixtures",
+      "when": "Controle duplo antes de usar a regra",
+      "cmd": "semgrep --test rules/",
+      "rate_param": "",
+      "produces": "Resultado do semgrep --test"
+    },
+    {
+      "name": "Analisador do compilador e reprodutor",
+      "when": "Checar caminho e reproduzir (sandbox)",
+      "cmd": "gcc -fanalyzer -c src/arquivo.c 2> evidencias/analyzer.txt     # avisos -Wanalyzer-*: caminhos de código\nclang --analyze src/arquivo.c\ngcc -E src/arquivo.c > evidencias/expandido.c                  # sinks escondidos em macros: rode as regras sobre isto também\ngcc -o build/test build/test.c && ./build/test                 # reprodutor mínimo; dentro da sandbox, com execução autorizada\ngit log -S'nome_da_funcao' --oneline -- src/arquivo.c          # correções anteriores na função",
+      "rate_param": "",
+      "produces": "Avisos do analyzer e efeito do reprodutor"
+    }
+  ],
+  "finding": {
+    "emits": true,
+    "reviewer_requires": "finding aqui é 'em validação', não vulnerabilidade provada. Exige hipótese no formato 'a entrada Y chega ao sink Z sem a checagem W', ao menos uma validação mecânica no diário (match revisado contra os guards, dataflow, sat ligado às declarações reais, ou reprodutor com efeito) e o caminho até a função. Falsos positivos: match de Semgrep sem ler os guards, sat com variáveis livres, função sem chamador tratada como alcançável, alegação de outro scanner, código morto. 'Sem match' só refuta com as três condições; sem elas é suspicious."
+  },
+  "exit": "Cada função do escopo tem entrada no diário com status, hipóteses, ferramentas rodadas e saídas, refletida no log.md. Todo `finding` cita arquivo:linha, a premissa violada, a saída guardada e como é alcançável; nenhum `clean` se apoia em 'sem match' sem as três condições de refutação. Padrão repetível vira regra em rules/ sob controle duplo; gaps e limitações registrados. Pedido parcial: só a função ou regra pedida.",
+  "next": [
+    {
+      "when": "`finding`, e `dark` do inventário",
+      "skill": "exploitability-validation"
+    },
+    {
+      "when": "Falta mapa, ou o escopo cresceu para subsistema desconhecido",
+      "skill": "code-understanding"
+    },
+    {
+      "when": "Regra generalizada com muitos matches",
+      "skill": "static-analysis-triage"
+    },
+    {
+      "when": "Hipótese sobre parser que só se decide exercitando entradas",
+      "skill": "fuzzing"
+    },
+    {
+      "when": "Só `clean`, `suspicious`, `dormant` e leads",
+      "skill": "report-retest"
+    },
+    {
+      "when": "Função que é contrato EVM a provar em fork",
+      "skill": "smart-contract-audit"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "O que o revisor exige",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "f7d3c601dd76f8400e10dffe1ffd2bcce396d2d6810e26b08014be5f5261b684"
+}

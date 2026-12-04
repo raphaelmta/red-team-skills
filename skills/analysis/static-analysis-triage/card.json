@@ -1,0 +1,137 @@
+{
+  "skill": "static-analysis-triage",
+  "group": "analysis",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "analise",
+  "gates": [
+    {
+      "contract_field": "engagements/<id>/contract.md",
+      "applies_when": "Antes de analisar o repositório e antes de qualquer build (repositório, commit e o que pode ser executado em escopo)",
+      "on_missing": "Pare e peça; em CTF vale o regulamento da plataforma"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Símbolo próprio no binário de debug",
+      "when": "Descartar por binário oracle (símbolo)",
+      "cmd": "LC_ALL=C nm -C binario_debug | grep -w 'process_input'                       # símbolo próprio\nLC_ALL=C readelf --debug-dump=info binario_debug | grep -B2 -A8 'DW_AT_name.*: process_input$'",
+      "rate_param": "",
+      "produces": "Confirma símbolo do projeto"
+    },
+    {
+      "name": "Proporção de símbolos do projeto",
+      "when": "Medir proveniência do binário de debug",
+      "cmd": "LC_ALL=C nm -C binario_debug | awk '{print $NF}' | sort -u > simbolos.txt\ngrep -c -w -F -f nomes-do-projeto.txt simbolos.txt      # quantos dos nomes amostrados aparecem (não verificado)",
+      "rate_param": "",
+      "produces": "Fração de nomes amostrados presentes (não verificado)"
+    },
+    {
+      "name": "Semgrep por pacote de regras",
+      "when": "Rodar scanners (SARIF por pack)",
+      "cmd": "# SARIF por pacote de regras, para poder inspecionar cada um depois\nsemgrep scan --config p/security-audit --sarif --sarif-output=out/semgrep-security-audit.sarif --metrics=off <alvo>\nsemgrep scan --config p/owasp-top-ten  --sarif --sarif-output=out/semgrep-owasp.sarif          --metrics=off <alvo>\nsemgrep scan --config p/secrets        --sarif --sarif-output=out/semgrep-secrets.sarif        --metrics=off <alvo>",
+      "rate_param": "",
+      "produces": "SARIF por pacote de regras"
+    },
+    {
+      "name": "Semgrep com regras locais (offline)",
+      "when": "Alvo isolado, sem rede",
+      "cmd": "curl -sS https://semgrep.dev/c/p/security-audit -o regras/security-audit.yaml     # com rede, antes de isolar\nsemgrep scan --config regras/security-audit.yaml --sarif --sarif-output=out/semgrep-security-audit.sarif --metrics=off <alvo>",
+      "rate_param": "",
+      "produces": "SARIF a partir de regra baixada antes"
+    },
+    {
+      "name": "CodeQL por modo de build",
+      "when": "Rodar CodeQL conforme a confiança no alvo",
+      "cmd": "codeql resolve languages                      # extratores disponíveis\n\n# Linguagens interpretadas: sem build\ncodeql database create db-py --language=python --source-root=<alvo>\n\n# Compiladas, alvo NÃO confiável: sem executar o build (se a CLI oferece o modo para a linguagem)\ncodeql database create db-java --language=java --source-root=<alvo> --build-mode=none\n\n# Compiladas, alvo confiável, dentro da sandbox: build real, instrumentado\ncodeql database create db-cpp --language=cpp --source-root=<alvo> --command='make -j4'\n\n# Análise: suite de segurança, saída SARIF\ncodeql database analyze db-java \\\n  codeql/java-queries:codeql-suites/java-security-and-quality.qls \\\n  --format=sarif-latest --output=out/codeql-java.sarif --sarif-add-snippets --threads=0",
+      "rate_param": "--threads",
+      "produces": "SARIF de segurança do CodeQL"
+    },
+    {
+      "name": "Joern scan",
+      "when": "Rodar as queries do Joern Query Database",
+      "cmd": "joern-scan <alvo>                            # queries do Joern Query Database\njoern-scan <alvo> --overwrite                # regera o CPG\njoern-scan <alvo> --tags all                 # todas as queries (default: tag \"default\")\njoern-scan <alvo> --names call-to-gets,multiple-returns\njoern-scan --updatedb                        # atualiza o banco de queries",
+      "rate_param": "",
+      "produces": "Achados do joern-scan"
+    },
+    {
+      "name": "Coccinelle e analisador do compilador",
+      "when": "Regras estruturais por unidade",
+      "cmd": "spatch --sp-file regra.cocci --dir <alvo>/src     # Coccinelle: patch semântico por regra\ngcc -fanalyzer -c arquivo.c -o /dev/null          # compilador como analisador, por unidade\nclang --analyze arquivo.c",
+      "rate_param": "",
+      "produces": "Matches do spatch e avisos"
+    },
+    {
+      "name": "Normalizar SARIF para JSON",
+      "when": "Triar: unificar a saída dos scanners",
+      "cmd": "jq -s '[.[].runs[] | .tool.driver as $d | $d.name as $t | (.results // [])[] | {\n    tool: $t,\n    rule: .ruleId,\n    level: (.level\n            // (if .ruleIndex != null then $d.rules[.ruleIndex].defaultConfiguration.level else null end)\n            // \"warning\"),\n    file: .locations[0].physicalLocation.artifactLocation.uri,\n    line: .locations[0].physicalLocation.region.startLine,\n    msg: .message.text,\n    flows: (.codeFlows | length),\n    suppressed: ((.suppressions // []) | length)\n  }]' out/*.sarif > out/findings.json",
+      "rate_param": "",
+      "produces": "Lista única (tool, regra, arquivo, linha, flows)"
+    },
+    {
+      "name": "Filtrar fora de escopo",
+      "when": "Triar: remover teste/vendor",
+      "cmd": "jq '[.[] | select(.file | test(\"(^|/)(test|tests|vendor|node_modules|fixtures)/\") | not)]' \\\n  out/findings.json > out/findings-scope.json",
+      "rate_param": "",
+      "produces": "Achados só do código em escopo"
+    },
+    {
+      "name": "Deduplicar por local e regra",
+      "when": "Triar: juntar duplicatas",
+      "cmd": "jq 'group_by([.file, .line, .rule, .msg])\n    | map({n: length, tools: (map(.tool) | unique), keep: (sort_by(.flows) | reverse | .[0])})' \\\n  out/findings-scope.json > out/findings-dedup.json",
+      "rate_param": "",
+      "produces": "Achados deduplicados"
+    },
+    {
+      "name": "Ranquear por local e corroboração",
+      "when": "Triar: ordenar os candidatos",
+      "cmd": "jq 'group_by([.keep.file, .keep.line])\n    | map({file: .[0].keep.file, line: .[0].keep.line,\n           ntools: (map(.tools[]) | unique | length), tools: (map(.tools[]) | unique),\n           level: (map(.keep.level) | min_by({\"error\":0,\"warning\":1,\"note\":2}[.] // 3)),\n           flows: (map(.keep.flows) | max), rules: map(.keep.rule)})\n    | sort_by(({\"error\":0,\"warning\":1,\"note\":2}[.level] // 3), -.ntools, -.flows)' \\\n  out/findings-dedup.json > out/findings-ranked.json",
+      "rate_param": "",
+      "produces": "Lista ranqueada por nível e nº de ferramentas"
+    }
+  ],
+  "finding": {
+    "emits": true,
+    "reviewer_requires": "Só entrega candidatos; nunca aceito como vulnerabilidade provada. Exige regra, arquivo e linha lidos no código atual, a source_class com a linha, o sanitizer lido (ou prova de que não há) e a confiança com a pergunta aberta; o trecho do SARIF sozinho não é evidência. Descarte exige fonte internal_value/runtime_constant lida, sanitizer adequado em todo o caminho, ou inalcançabilidade provada. Relatório vazio, timeout, regra pulada ou extração parcial é lacuna inconclusiva; 'limpo' sem o gate de completude é rejeitado."
+  },
+  "exit": "Escopo, commit, versões e exclusões registrados; tabela de completude preenchida e marcada 'parcial' se houve lacuna. Lista deduplicada e ordenada com as contagens, arquivo de supressões com motivo e evidência, e cada selecionado com dossiê (arquivo:linha por passo, veredito, confiança, próxima ação). Nada chamado de 'limpo' sem o gate. Pedido parcial: 'só rodar' fecha com os SARIF e a completude; 'só triar', com a lista sobre o SARIF recebido.",
+  "next": [
+    {
+      "when": "Candidato",
+      "skill": "exploitability-validation"
+    },
+    {
+      "when": "Falta entender entradas, fronteiras de confiança ou variantes antes de julgar",
+      "skill": "code-understanding"
+    },
+    {
+      "when": "Achado que pede regra nova ou hipótese por função",
+      "skill": "hypothesis-audit"
+    },
+    {
+      "when": "Confirmar em execução se um sink dispara",
+      "skill": "frida-instrumentation"
+    },
+    {
+      "when": "Rodada encerrada sem candidatos",
+      "skill": "report-retest"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "O que o revisor exige",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "ed67d6ef0b4477934b2dd1ff5e95fa6f9a6b316c2a86e3784987d07ac0fda352"
+}

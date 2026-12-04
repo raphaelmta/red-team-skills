@@ -1,0 +1,263 @@
+{
+  "skill": "reverse-engineering",
+  "group": "analysis",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "forte",
+  "phase": "analise",
+  "gates": [
+    {
+      "contract_field": "engagements/<id>/contract.md",
+      "applies_when": "Antes de extrair ou abrir o artefato (a análise do artefato em escopo; em CTF, o regulamento)",
+      "on_missing": "Pare e registre a lacuna; não extraia nem abra nada"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Extrair libs nativas do APK",
+      "when": "APK: achar os .so por ABI",
+      "cmd": "sha256sum app.apk\nunzip -l app.apk 'lib/*'                       # bibliotecas por ABI\nunzip -o app.apk 'lib/arm64-v8a/*' -d app_lib\nsha256sum app_lib/lib/arm64-v8a/*.so",
+      "rate_param": "",
+      "produces": "Bibliotecas nativas com hash"
+    },
+    {
+      "name": "Ligações JNI",
+      "when": "APK: mapear a fronteira Java↔nativa",
+      "cmd": "nm -D --defined-only app_lib/lib/arm64-v8a/libfoo.so | grep ' Java_'    # ligações estáticas\nnm -D --defined-only app_lib/lib/arm64-v8a/libfoo.so | grep JNI_OnLoad  # registro dinâmico provável\ngrep -rn 'native ' <saída do decompilador>/sources | head               # declarações Java",
+      "rate_param": "",
+      "produces": "Símbolos Java_ e JNI_OnLoad"
+    },
+    {
+      "name": "Identificar snapshot Flutter/Dart",
+      "when": "APK Flutter: a versão do runtime",
+      "cmd": "unzip -l app.apk 'lib/*/libapp.so' 'lib/*/libflutter.so'\nunzip -o app.apk 'lib/arm64-v8a/libapp.so' -d fl\nLC_ALL=C grep -obUaP '\\xf5\\xf5\\xdc\\xdc' fl/lib/arm64-v8a/libapp.so | cut -d: -f1   # offset do magic do snapshot Dart\nxxd -s $((<offset>+20)) -l 32 fl/lib/arm64-v8a/libapp.so       # hash do snapshot: 32 caracteres hexadecimais ASCII\nstrings -a fl/lib/arm64-v8a/libflutter.so | grep -E 'Dart VM version|\\(stable\\)|\\(beta\\)'",
+      "rate_param": "",
+      "produces": "Offset e hash do snapshot Dart"
+    },
+    {
+      "name": "Decompilar .NET (ilspycmd)",
+      "when": "Artefato .NET: ler os tipos",
+      "cmd": "objdump -p App.dll | grep 'CLR Runtime Header'   # Entry e <RVA> <tamanho> CLR Runtime Header\nobjdump -p App.dll | awk '/CLR Runtime Header/ { print (($3 ~ /^0+$/ && $4 ~ /^0+$/) ? \"sem CLR: PE nativo\" : \"CLR presente: candidato a assembly\") }'\nilspycmd -l c App.dll                       # lista classes\nilspycmd -t Namespace.Tipo App.dll          # decompila um tipo\nilspycmd -il -t Namespace.Tipo App.dll      # IL do tipo\nilspycmd -p -o ./App_src App.dll            # projeto compilável inteiro",
+      "rate_param": "",
+      "produces": "IL/C# por tipo e projeto"
+    },
+    {
+      "name": "Bundle .NET único",
+      "when": "App .NET self-contained",
+      "cmd": "ilspycmd App                                # lista os assemblies do bundle quando é pacote\nilspycmd --bundle-entry App.dll -p -o ./App_src App",
+      "rate_param": "",
+      "produces": "Assemblies do bundle e a fonte"
+    },
+    {
+      "name": "Instalar ferramentas de unpack",
+      "when": "Preparar unpackers (.NET/py/Electron)",
+      "cmd": "pip3 install pefile\ndotnet tool install --global ilspycmd              # exige .NET SDK\ngit clone https://github.com/extremecoders-re/pyinstxtractor\ngit clone https://github.com/zrax/pycdc && (cd pycdc && cmake . && make)\nnpm install --global @electron/asar @electron/fuses    # instala os comandos asar e electron-fuses",
+      "rate_param": "",
+      "produces": "ilspycmd, pyinstxtractor, asar..."
+    },
+    {
+      "name": "Extrair firmware",
+      "when": "Firmware: separar as regiões",
+      "cmd": "sha256sum fw.bin\nbinwalk fw.bin                          # regiões por assinatura\nbinwalk -E fw.bin                       # entropia (não combina com -e)\nbinwalk -e --directory ./bw_out fw.bin  # extração; -M para recursão\nunblob --show-external-dependencies     # extratores faltando\nunblob -e ./ub_out --report ub.json fw.bin\nmodinfo ./rootfs/lib/modules/x.ko       # módulo de kernel extraído\nscripts/extract-ikconfig vmlinux        # .config do kernel (só se CONFIG_IKCONFIG)",
+      "rate_param": "",
+      "produces": "Regiões, rootfs e módulos extraídos"
+    },
+    {
+      "name": "Extrair app.asar (Electron)",
+      "when": "Electron: abrir o código",
+      "cmd": "find App -name 'app.asar*'                     # resources/app.asar e app.asar.unpacked/\nnpx @electron/asar list app.asar | head\nnpx @electron/asar extract app.asar ./app_src  # arquivos unpacked vêm de app.asar.unpacked/\nsha256sum app.asar",
+      "rate_param": "",
+      "produces": "Fonte JS do app.asar"
+    },
+    {
+      "name": "Ler fuses do Electron",
+      "when": "Electron: estado dos fuses",
+      "cmd": "npx @electron/fuses read --app /Applications/Foo.app   # ou o executável principal (Win/Linux)",
+      "rate_param": "",
+      "produces": "Fuses (ex.: runAsNode)"
+    },
+    {
+      "name": "Blob de SEA (Node)",
+      "when": "Node SEA: extrair o payload",
+      "cmd": "grep -c 'NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2:1' app   # fuse virado (>0)\nreadelf -lW app | grep NOTE                    # Offset, FileSiz e Align de cada PT_NOTE\nreadelf -nW app | grep -B1 -A3 NODE_SEA_BLOB   # confirma o dono (não mostra o offset)\npython3 -I notes.py app <Offset_do_PT_NOTE> <FileSiz> <Align>   # imprime desc_offset/desc_size\ndd if=app of=sea.blob bs=1 skip=$((<desc_offset>)) count=<desc_size>\nstrings -a -n 8 sea.blob | head",
+      "rate_param": "",
+      "produces": "sea.blob e strings do payload"
+    },
+    {
+      "name": "Grafo do Bun/Deno",
+      "when": "Bun/Deno compilado: extrair o JS",
+      "cmd": "objcopy --dump-section .bun=bun_graph.bin app_bun      # ELF/PE\nrabin2 -S app_bun_macho | grep __bun                   # Mach-O: paddr e size da seção __BUN,__bun\ndd if=app_bun_macho of=bun_graph.bin bs=1 skip=$((<paddr>)) count=$((<size>))\nstrings -a -n 8 bun_graph.bin | grep -E '/\\$bunfs/|\\.js'\nreadelf -nW app_deno | grep -B1 -A3 SUI                # Deno ELF (nota SUI, nome d3n0l4nd)",
+      "rate_param": "",
+      "produces": "Seção do grafo e os caminhos .js"
+    },
+    {
+      "name": "Cabeçalho de bytecode JSC",
+      "when": "JSC: ler o cabeçalho",
+      "cmd": "xxd -l 32 -g 4 -e modulo.jsc     # palavras de 32 bits little-endian do cabeçalho",
+      "rate_param": "",
+      "produces": "Palavras do cabeçalho"
+    },
+    {
+      "name": "Triagem e empacotador",
+      "when": "Identidade e pistas de runtime",
+      "cmd": "export LC_ALL=C\nfile alvo; sha256sum alvo\nxxd -l 64 alvo                                   # magic\nstrings -a -n 8 alvo | head -200                 # pistas de runtime e empacotador\ngrep -c -aPz 'MEI\\x0c\\x0b\\x0a\\x0b\\x0e' alvo      # cookie do CArchive PyInstaller (>0 = presente)\nreadelf -n alvo 2>/dev/null | grep -E 'NODE_SEA_BLOB|SUI'       # notas ELF de empacotadores JS\nobjdump -h alvo 2>/dev/null | grep -E '\\.bun|NODE_SEA'          # seções de empacotadores JS",
+      "rate_param": "",
+      "produces": "Magic, runtime e cookies de packer"
+    },
+    {
+      "name": "Arquitetura e formato",
+      "when": "Identificar o binário",
+      "cmd": "rabin2 -I alvo            # arquitetura, bits, formato, stripped, linguagem detectada\nreadelf -h alvo           # ELF: classe, máquina, e_type (EXEC/DYN/REL), entry\nobjdump -f alvo           # qualquer formato BFD (PE incluso)\nrabin2 -A app_universal   # Mach-O FAT: lista as fatias (arch/bits)\nrabin2 -x app_universal   # extrai cada fatia para analisar separadamente",
+      "rate_param": "",
+      "produces": "Arch, bits, formato, stripped"
+    },
+    {
+      "name": "Mitigações e seções (ELF)",
+      "when": "Ler as proteções declaradas",
+      "cmd": "readelf -hlW alvo | grep -E 'Type:|INTERP|GNU_STACK|GNU_RELRO'\nreadelf -dW alvo  | grep -E 'FLAGS|BIND_NOW|RPATH|RUNPATH|NEEDED|SONAME'\nreadelf --dyn-syms -W alvo | grep -E ' UND .*(__stack_chk_fail|_chk@)'\nreadelf -nW alvo           # build-id, notas de propriedade GNU (CET, BTI/PAC)\nreadelf -SW alvo | grep -E '\\.symtab|\\.debug_'",
+      "rate_param": "",
+      "produces": "NX/RELRO/INTERP e seções de debug"
+    },
+    {
+      "name": "Cabeçalho PE",
+      "when": "PE: ler diretórios e imports",
+      "cmd": "objdump -p app.exe        # DllCharacteristics, Data Directories, tabela de imports\npython3 -c 'import pefile,sys; print(pefile.PE(sys.argv[1]).dump_info())' app.exe > app.pefile.txt",
+      "rate_param": "",
+      "produces": "DllCharacteristics e a tabela de imports"
+    },
+    {
+      "name": "Imports/exports e inicializadores",
+      "when": "Mapear dependências e construtores",
+      "cmd": "readelf -dW alvo | grep NEEDED          # ordem de DT_NEEDED (duplicatas importam)\nreadelf -VW alvo                        # versões GNU exigidas (ex.: maior GLIBC_x.y)\nnm -D --undefined-only alvo | c++filt   # imports\nnm -D --defined-only alvo               # exports ELF\nrabin2 -i alvo; rabin2 -E alvo; rabin2 -l alvo   # imports/exports/libs em qualquer formato\nreadelf -dW alvo | grep -E 'INIT|FINI'  # DT_INIT/INIT_ARRAY/FINI_ARRAY\nreadelf -x .init_array alvo             # ponteiros dos construtores\npython3 - app.exe <<'EOF'\nimport pefile, sys\npe = pefile.PE(sys.argv[1])\nfor e in getattr(pe, \"DIRECTORY_ENTRY_IMPORT\", []):\n    print(e.dll, [i.name or i.ordinal for i in e.imports])\nfor e in getattr(pe, \"DIRECTORY_ENTRY_DELAY_IMPORT\", []):\n    print(\"delay:\", e.dll, [i.name or i.ordinal for i in e.imports])\nprint(\"imphash:\", pe.get_imphash())\nEOF",
+      "rate_param": "",
+      "produces": "DT_NEEDED, imports/exports e init_array"
+    },
+    {
+      "name": "Proveniência do build",
+      "when": "Toolchain, Go/Rust e debuglink",
+      "cmd": "readelf -nW alvo | grep -A2 'Build ID'           # GNU build-id\nreadelf -p .gnu_debuglink alvo                    # nome do arquivo de debug separado + CRC\nreadelf -p .comment alvo                          # compilador declarado\nreadelf --debug-dump=info alvo | grep -E 'DW_AT_(producer|name|comp_dir)' | head\ngo version -m alvo_go                             # Go: versão, módulos, replaces, build settings\ncargo audit bin alvo_rust                         # Rust com cargo-auditable (.dep-v0, JSON zlib)\nstrings -a alvo_rust | grep -oE '/rustc/[0-9a-f]{40}/' | sort -u   # commit do rustc (inferido)",
+      "rate_param": "",
+      "produces": "Compilador, versão e metadados de build"
+    },
+    {
+      "name": "Wasm e captura de rede",
+      "when": "Formatos auxiliares",
+      "cmd": "wasm2wat mod.wasm -o mod.wat                          # WebAssembly; o texto gerado não é o fonte\ntshark -r arq -Y '<filtro>' -T fields -e <campo>      # captura gravada (.pcap, .pcapng)",
+      "rate_param": "",
+      "produces": "WAT do módulo ou campos do pcap"
+    },
+    {
+      "name": "Mapa com rizin (afl/strings/xref)",
+      "when": "Levantar funções e referências",
+      "cmd": "r2 -A -q -c 'afl > funcs.txt; ii > imports.txt; iE > exports.txt; ie > entradas.txt; izz > strings.txt; agCd > callgraph.dot' alvo\nr2 -A -q -c 'axt @ sym.imp.memcpy' alvo         # quem chama um import sensível\nr2 -A -q -c 'pdf @ entry0' alvo                  # desmontagem a partir do ponto de entrada\nr2 -A -q -c 'pdf @ fcn.00401a30' alvo            # função sem símbolo: o nome vem de funcs.txt\nr2 -A -q -c 'pdc @ fcn.00401a30' alvo            # pseudo-C (rascunho, camada decompiler_inferred)",
+      "rate_param": "",
+      "produces": "Funções, imports, strings e callgraph"
+    },
+    {
+      "name": "Complexidade e CFG de função",
+      "when": "Priorizar as funções",
+      "cmd": "r2 -A -q -c 'afCc @ fcn.00401a30' alvo                 # complexidade ciclomática\nr2 -A -q -c 'agfd @ fcn.00401a30' alvo > cfg.dot       # grafo de blocos básicos",
+      "rate_param": "",
+      "produces": "Complexidade e grafo de blocos"
+    },
+    {
+      "name": "Referências a uma string",
+      "when": "Seguir uma string até o código",
+      "cmd": "r2 -A -q -c 'izz~blob' alvo                       # endereço da string (~ é o filtro interno)\n  r2 -A -q -c 'axt @ 0x<endereço_da_string>' alvo   # funções que a usam",
+      "rate_param": "",
+      "produces": "Funções que usam a string"
+    },
+    {
+      "name": "Ghidra headless",
+      "when": "Decompilação em lote por script",
+      "cmd": "# importar com auto-análise, sem salvar o projeto\nanalyzeHeadless ./ghproj alvo -import ./alvo -readOnly\n# importar e rodar um script seu de exportação (decompilação, referências) depois da análise\nanalyzeHeadless ./ghproj alvo -import ./alvo -scriptPath ./scripts -postScript MeuExport.java -deleteProject\n# reprocessar programa já importado\nanalyzeHeadless ./ghproj alvo -process alvo -postScript MeuExport.java -readOnly",
+      "rate_param": "",
+      "produces": "Decompilação exportada"
+    },
+    {
+      "name": "Diff de versões (radiff2)",
+      "when": "Comparar binários",
+      "cmd": "radiff2 -A -C antigo novo                       # pares de funções com taxa de similaridade\n   radiff2 -A -g <função> antigo novo > diff.dot   # diff do grafo de uma função",
+      "rate_param": "",
+      "produces": "Pares de funções e diff do grafo"
+    },
+    {
+      "name": "Extrair PyInstaller e decompilar",
+      "when": "Python empacotado: recuperar a fonte",
+      "cmd": "LC_ALL=C grep -obUaPz 'MEI\\x0c\\x0b\\x0a\\x0b\\x0e' app.exe | tr '\\0' '\\n' | cut -d: -f1   # offset do cookie\npython3 pyinstxtractor.py app.exe                   # cria app.exe_extracted/\nsha256sum app.exe app.exe_extracted/*.pyc\nxxd -l 16 app.exe_extracted/main.pyc                # magic (versão) + flags/mtime/hash PEP 552\n./pycdas main.pyc > main.dis                         # disassembly\n./pycdc main.pyc > main.py                           # decompilação (pode falhar/ficar parcial)\npython3.X -c 'import dis,marshal,sys; f=open(sys.argv[1],\"rb\"); f.seek(16); dis.dis(marshal.load(f))' main.pyc",
+      "rate_param": "",
+      "produces": ".pyc extraídos e decompilação (parcial)"
+    }
+  ],
+  "finding": {
+    "emits": true,
+    "reviewer_requires": "Entrega leads estruturais (`suspeita`), nunca vulnerabilidade provada. Prova mínima: hash do alvo e dos derivados, camada de aplicação identificada e, para cada conclusão, a camada que a sustenta (xref_backed, header_backed, decompiler_inferred...) com comando, saída e o limite da busca negativa; 'fato estrutural' precisa de cabeçalho ou xref, pseudocódigo é inferência. Falsos positivos: cabeçalho hostil como decisão, ausência de metadado lida como 'desligado', chamada a memcpy/system lida como fluxo, bootloader do packer no lugar do programa, offset de arquivo confundido com VA. Rejeita lead chamado de vulnerabilidade, alcançabilidade sem execução, `confirmada`/`descartada` (só produz `suspeita` e `inconclusiva`)."
+  },
+  "exit": "Registro de identidade (hash, tamanho e tipo do alvo e de cada derivado); camada de aplicação identificada e os gates do ramo cumpridos; cada conclusão rotulada observada/inferida/desconhecida com camada, comando e saída, buscas negativas com o limite; cada pergunta respondida, parcialmente respondida ou não resolvida. Caixa-preta: três melhores leads e a fila, cada lead no log.md como `suspeita`. Pedido parcial: identidade, o passo pedido com seu gate e a lista do que não foi examinado.",
+  "next": [
+    {
+      "when": "O binário cai com uma entrada, ou há core dump a explicar; ou a leitura pedida por `crash-analysis` ficou pronta",
+      "skill": "crash-analysis"
+    },
+    {
+      "when": "O estático não responde e a execução foi autorizada",
+      "skill": "frida-instrumentation"
+    },
+    {
+      "when": "Causa raiz já dada por `crash-analysis`, pergunta de viabilidade",
+      "skill": "binary-exploitation"
+    },
+    {
+      "when": "Lead que precisa de prova de alcançabilidade",
+      "skill": "exploitability-validation"
+    },
+    {
+      "when": "Fronteira de parser com contrato chamável",
+      "skill": "fuzzing"
+    },
+    {
+      "when": "APK ou IPA em que a pergunta virou avaliação do app Android",
+      "skill": "mobile-android"
+    },
+    {
+      "when": "APK ou IPA em que a pergunta virou avaliação do app iOS",
+      "skill": "mobile-ios"
+    },
+    {
+      "when": "Indícios de que o artefato é malicioso",
+      "skill": "malware-analysis"
+    },
+    {
+      "when": "Nomes de serviço e método (ou `.proto`) recuperados do artefato e serviço em escopo a testar",
+      "skill": "grpc-pentest"
+    },
+    {
+      "when": "Bundle de Next.js lido e site em escopo a testar",
+      "skill": "nextjs-exploitation"
+    },
+    {
+      "when": "Firmware analisado e a pergunta voltou ao aparelho físico ou ao broker",
+      "skill": "iot-pentest"
+    },
+    {
+      "when": "Perguntas respondidas, sem lead a seguir",
+      "skill": "report-retest"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "O que o revisor exige",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "4e0ebd15d335805cb7c3d8ac2f52f2196797f075ab37de133fd9690e36e54d33"
+}

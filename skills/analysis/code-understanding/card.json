@@ -1,0 +1,150 @@
+{
+  "skill": "code-understanding",
+  "group": "analysis",
+  "routed_by": "artifact",
+  "signals": [],
+  "tier": "padrao",
+  "phase": "analise",
+  "gates": [
+    {
+      "contract_field": "engagements/<id>/contract.md",
+      "applies_when": "Antes de ler o código-fonte do alvo (repositório e commit em escopo)",
+      "on_missing": "Pare e peça; em CTF vale o regulamento da plataforma"
+    },
+    {
+      "contract_field": "Técnicas permitidas",
+      "applies_when": "Para a sonda de execução (rodar o binário em sandbox/VM)",
+      "on_missing": "Pule a sonda; registre a perda"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Inventário de arquivos e símbolos",
+      "when": "MAP: levantar o que existe",
+      "cmd": "git ls-files | head                                            # o que existe (respeita .gitignore)\nrg --files -t py -t js | wc -l                                 # arquivos por tipo (rg --type-list lista os tipos)\nctags -R --output-format=json --fields=+neKSs -f - src/ > symbols.jsonl   # símbolos com linha, fim e assinatura",
+      "rate_param": "",
+      "produces": "Arquivos por tipo e símbolos com arquivo:linha"
+    },
+    {
+      "name": "Entry points e handlers",
+      "when": "MAP: achar rotas e entradas de dados",
+      "cmd": "rg -n -t py '@(app|router|bp)\\.(route|get|post|put|delete)|@.*Mapping\\('  src/\nrg -n -t js -t ts '\\.(get|post|put|delete|use)\\(\\s*[\\x27\"`]/' src/\nrg -n -t go 'http\\.HandleFunc|\\.(GET|POST|PUT|DELETE)\\(' .\nrg -n -t java '@(Get|Post|Put|Delete|Request)Mapping|@(WebServlet|Path)\\b' .\nrg -n 'argparse|getopt|argv|os\\.Args|clap::|recv\\(|accept\\(|fread\\(|fgets\\(|Listen\\(' src/",
+      "rate_param": "",
+      "produces": "Entry points por linguagem"
+    },
+    {
+      "name": "Autenticação e troca de privilégio",
+      "when": "MAP: achar guards e drop de privilégio",
+      "cmd": "rg -n -i 'authenticate|login_required|@(auth|permission|requires)|isAuthenticated|authorize|check_perm' src/\nrg -n 'setuid|seteuid|setgid|drop_priv|capset|sudo ' src/",
+      "rate_param": "",
+      "produces": "Pontos de authz e setuid"
+    },
+    {
+      "name": "Sinks perigosos por linguagem",
+      "when": "MAP: localizar sinks (SQL, exec, deserialize)",
+      "cmd": "rg -n -t py 'cursor\\.execute|\\.raw\\(|text\\(|subprocess\\.|os\\.(system|popen)|pickle\\.loads?|yaml\\.load\\(|eval\\(|exec\\(' src/\nrg -n -t c -t cpp 'strcpy|strcat|sprintf|gets\\(|memcpy|system\\(|popen\\(|execv' src/\nrg -n -t java 'Runtime\\.getRuntime\\(\\)\\.exec|ProcessBuilder|\\.lookup\\(|DocumentBuilderFactory|SAXParserFactory|ObjectInputStream|createStatement\\(' .\nrg -n -t js -t ts 'child_process|\\beval\\(|new Function|innerHTML|dangerouslySetInnerHTML' src/",
+      "rate_param": "",
+      "produces": "Sinks candidatos com arquivo:linha"
+    },
+    {
+      "name": "Chamadores e definição de um símbolo",
+      "when": "TRACE: subir de um sink/função",
+      "cmd": "rg -n -w -uu 'run_query' src/                    # chamadores e definição (palavra inteira)\nctags -R -x src/ | rg -w run_query               # onde está definido",
+      "rate_param": "",
+      "produces": "Call sites e definição"
+    },
+    {
+      "name": "Sink e enforcer juntos",
+      "when": "TRACE: confrontar sink com o enforcer",
+      "cmd": "rg -n -w -uu 'run_query' src/    # todos os chamadores do sink\nrg -n -w -uu 'enforce_acl' src/  # onde o enforcer é aplicado",
+      "rate_param": "",
+      "produces": "Onde o sink roda e onde o controle é aplicado"
+    },
+    {
+      "name": "HUNT: variantes de um sink",
+      "when": "HUNT: caçar ocorrências de um padrão",
+      "cmd": "rg -n -t py 'cursor\\.execute\\(\\s*(f[\\x27\"]|[^,)]*(%|\\+))' src/      # sink + formas de montar string\nrg -n -t py -U 'execute\\(\\s*\\n?\\s*f[\\x27\"]' src/                  # f-string em várias linhas (-U = multilinha)\nrg -n -l -uu -t py 'cursor\\.execute' src/                          # só os arquivos\nsemgrep scan -l python -e '$C.execute(...)' --json src/ > hunt.json  # estrutural: `...` casa zero ou mais itens; $C é metavariável",
+      "rate_param": "",
+      "produces": "Matches do sink e formas de montar a string"
+    },
+    {
+      "name": "Sonda de execução (syscalls)",
+      "when": "Confirmar comportamento com a sonda autorizada",
+      "cmd": "strace -f -o probe.txt -e trace=file,network ./binario [args]     # não verificado",
+      "rate_param": "",
+      "produces": "Arquivos e rede tocados em runtime (não verificado)"
+    },
+    {
+      "name": "Estruturas e padrões de ciclo de vida",
+      "when": "Entender mecanismo (refcount, lock, alloc)",
+      "cmd": "ctags -R --output-format=json --fields=+neKSs -f - src/ | rg '\"kind\": \"(struct|function|member)\"'\nrg -n 'refcount|kref|atomic_(inc|dec)|_get\\(|_put\\(|alloc|free|lock|unlock|READ_ONCE|copy_from_user|goto (err|out|fail)' src/",
+      "rate_param": "",
+      "produces": "Membros e pontos de alloc/free/lock"
+    },
+    {
+      "name": "Taint com Semgrep",
+      "when": "HUNT/TRACE: dataflow estrutural",
+      "cmd": "semgrep scan --config taint.yml --json src/ > taint.json\nsemgrep scan --config taint.yml --dataflow-traces src/    # como o valor chega (saída em texto)",
+      "rate_param": "",
+      "produces": "Caminhos source→sink do taint.yml"
+    }
+  ],
+  "finding": {
+    "emits": false,
+    "reviewer_requires": "Não emite finding; entrega candidatos (trace, variante, `confirmed_tainted`) com os campos do vocabulário de passagem, mapa e trace para a skill de validação."
+  },
+  "exit": "Notas no modelo do modo completas: MAP com todo entry point, boundary e sink em arquivo:linha e os fluxos sem checagem; TRACE com o fluxo até sink/sanitização/beco e veredito por passo; HUNT com a base varrida e cada match classificado. Cada candidato traz os campos do vocabulário de passagem. Pedido parcial: só o modo pedido, o resto declarado.",
+  "next": [
+    {
+      "when": "MAP concluído",
+      "skill": "code-understanding"
+    },
+    {
+      "when": "Candidato de trace ou `confirmed_tainted`",
+      "skill": "exploitability-validation"
+    },
+    {
+      "when": "`likely_tainted`",
+      "skill": "code-understanding"
+    },
+    {
+      "when": "Revisão sistemática das funções mapeadas, ou invariantes do estudo a testar",
+      "skill": "hypothesis-audit"
+    },
+    {
+      "when": "Padrão confirmado que deve virar regra permanente",
+      "skill": "hypothesis-audit"
+    },
+    {
+      "when": "Rodar ou triar scanners com o mapa como contexto",
+      "skill": "static-analysis-triage"
+    },
+    {
+      "when": "Confirmar em execução que um caminho roda",
+      "skill": "frida-instrumentation"
+    },
+    {
+      "when": "Import de pacote suspeito ou inexistente",
+      "skill": "sca-supply-chain"
+    },
+    {
+      "when": "Contrato EVM (`.sol` ou endereço) que o código chama ou assina",
+      "skill": "smart-contract-audit"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "Procedimento",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "712858175f6fb0656dc4fa02fedf0fcbc37e2c141f27920578f885137dd6e748"
+}
