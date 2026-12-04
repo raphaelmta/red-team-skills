@@ -1,0 +1,88 @@
+{
+  "skill": "web-api-authorization",
+  "group": "operations",
+  "routed_by": "signal",
+  "signals": [
+    "identificador-na-url",
+    "varios-papeis-ou-tenants",
+    "endpoint-sem-checagem-aparente"
+  ],
+  "tier": "padrao",
+  "phase": "exploracao",
+  "gates": [
+    {
+      "contract_field": "Limite de taxa",
+      "applies_when": "sempre",
+      "on_missing": "Pare: volte a `engagement-recon`"
+    },
+    {
+      "contract_field": "Persistência e modificações",
+      "applies_when": "Para ação que altera estado",
+      "on_missing": "Teste só leitura; registre a lacuna"
+    }
+  ],
+  "recipes": [],
+  "finding": {
+    "emits": true,
+    "reviewer_requires": "Estado do objeto depois do pedido (não o código HTTP): conta ou papel de teste leu ou alterou o que a matriz proibia, com pedido, resposta, estado final e controle positivo (o dono fazendo a mesma ação). Objeto de usuário real ou varredura de IDs não vale. Sem controle positivo ou estado final, inconclusiva."
+  },
+  "exit": "Matriz preenchida (esperado x observado) por célula testada; cada hipótese com veredito e estado no log.md, com pedido/resposta redigidos, estado final e controle positivo; alterações revertidas e conferidas. Pedido parcial: basta a célula pedida com controle, veredito e reversão.",
+  "next": [
+    {
+      "when": "Apareceu classe de injeção, XSS ou SSRF",
+      "skill": "web-exploitation"
+    },
+    {
+      "when": "A falha está na assinatura ou na aceitação do token",
+      "skill": "jwt-pentest"
+    },
+    {
+      "when": "A falha está no fluxo de autorização ou no login por provedor",
+      "skill": "oauth-oidc"
+    },
+    {
+      "when": "A pergunta é a superfície do GraphQL (schema, lote, profundidade, mutation sem controle)",
+      "skill": "graphql-pentest"
+    },
+    {
+      "when": "A pergunta é a superfície do gRPC (reflexão, métodos sem `.proto`, metadado, entrada malformada)",
+      "skill": "grpc-pentest"
+    },
+    {
+      "when": "A pergunta é o canal WebSocket (Origin, autenticação por mensagem, assinatura em canal alheio)",
+      "skill": "websocket-pentest"
+    },
+    {
+      "when": "A pergunta é a chamada de ferramenta que um agente faz por texto controlado (abuso de ferramenta, memória, servidor de ferramentas)",
+      "skill": "agent-pentest"
+    },
+    {
+      "when": "A falha só aparece com pedidos simultâneos na mesma operação (uso único, limite ultrapassado)",
+      "skill": "race-condition"
+    },
+    {
+      "when": "Achado confirmado, ou matriz concluída",
+      "skill": "report-retest"
+    },
+    {
+      "when": "Próximo passo incerto",
+      "skill": "progression"
+    }
+  ],
+  "manual": {
+    "path": "SKILL.md",
+    "sections": [
+      "Quando usar e quando não usar",
+      "Entrada exigida",
+      "Fluxo de decisão",
+      "Regras e limites",
+      "O que o revisor exige",
+      "Procedimento: o que decide",
+      "Critério de saída",
+      "Próxima skill",
+      "Recursos",
+      "Referências"
+    ]
+  },
+  "sha256_skill": "573787afe60ccc6c04b4188634d5264a2dbf2b3d0d8eea0cefc05bf500f97b7f"
+}
