@@ -5,7 +5,24 @@ Lê o evento em JSON na entrada padrão (tool_name, tool_input, cwd). Sai com 0 
 liberar e com 2 para bloquear, com o motivo no stderr (que volta ao modelo).
 
 Fora de um engajamento não faz nada: sem `engagements/<id>/contract.md` acima do
-cwd, ou com contrato sem bloco estruturado, a saída é sempre 0.
+cwd, ou com contrato sem bloco estruturado, a saída é sempre 0. Sem PyYAML (de que
+o leitor do contrato depende) o hook também libera, em vez de travar a sessão.
+
+Sempre liberados, antes da conferência de escopo: `localhost`, endereços de loopback
+(127.0.0.0/8, ::1) e os endereços de bind 0.0.0.0 e ::. Túneis, proxies SOCKS e
+listeners locais são trabalho normal de pivoting e de entrega de payload.
+
+Limites por decisão de projeto (não são defeitos):
+
+- Infraestrutura externa (github.com, registros do pip e semelhantes) e o IP do
+  operador ou do listener (por exemplo o LHOST do msfvenom) continuam bloqueados
+  dentro do engajamento. O operador os inclui no escopo do contrato ou roda a
+  instalação com o cwd fora da pasta do engajamento.
+- Nome de host só é alvo quando é argumento posicional de uma ferramenta de rede
+  conhecida, ou valor de uma flag de host (--url, --host, -h, --target, --rhosts).
+  Valor de qualquer outra flag não é examinado.
+- Passam sem conferência: host de um rótulo só (`ssh dc01`), listas de alvos em
+  arquivo (`nmap -iL`), variáveis de shell e IPv6 solto fora de URL.
 """
 import ipaddress
 import json
@@ -51,6 +68,20 @@ FILE_EXTS = frozenset(
     ps1 bat cmd vbs lua nse tmp dat raw img iso apk ipa plist toml lock req resp har
     """.split()
 )
+# Flags cujo valor é um host: único caso em que valor de flag vira candidato a alvo.
+HOST_FLAGS = frozenset("--url --host -h --target --rhosts".split())
+# Flags sem valor: a palavra seguinte continua sendo argumento posicional. Qualquer
+# outra flag é tratada como tendo valor, e a palavra seguinte é ignorada.
+BOOL_LETTERS = frozenset("svkLiINfnq46AOFzCg")
+BOOL_SHORT_RE = re.compile(r"-(?:v+|s[A-Za-z]{1,3}|Pn|p-|[A-Za-z]\d[\w,.:-]*)")
+BOOL_LONG = frozenset(
+    """
+    -- --quiet --batch --open --insecure --silent --location --verbose --head --random-agent --reason
+    --traceroute --no-check-certificate --forms --dbs --tables --dump --compressed --fail
+    --include --ssl --no-pass --continue-on-success --local-auth --shares --users --pass-pol
+    """.split()
+)
+LOOPBACK_V4 = ipaddress.ip_network("127.0.0.0/8")
 # Argumentos de ferramenta MCP que carregam o alvo.
 TARGET_KEYS = frozenset(
     "target targets host hosts hostname url urls ip address rhost rhosts domain server".split()
@@ -142,12 +173,35 @@ def _net_tool_args(segment: list[str]) -> list[str] | None:
     return None
 
 
+def _takes_no_value(flag: str) -> bool:
+    if flag.startswith("--"):
+        return flag in BOOL_LONG
+    return bool(BOOL_SHORT_RE.fullmatch(flag)) or all(c in BOOL_LETTERS for c in flag[1:])
+
+
+def _host_candidates(args: list[str]) -> list[str]:
+    """Argumentos posicionais e valores de flag de host; valor de outra flag fica de fora."""
+    candidates, index = [], 0
+    while index < len(args):
+        word = args[index]
+        index += 1
+        if not word.startswith("-") or word == "-":
+            candidates.append(word)
+        elif "=" in word:
+            flag, value = word.split("=", 1)
+            if flag in HOST_FLAGS:
+                candidates.append(value)
+        elif word in HOST_FLAGS:
+            if index < len(args):
+                candidates.append(args[index])
+            index += 1
+        elif not _takes_no_value(word):
+            index += 1
+    return candidates
+
+
 def _hostname(word: str) -> str | None:
     """Nome de host de um argumento como user@host:/caminho; None se não parece host."""
-    if word.startswith("-"):
-        if "=" not in word:
-            return None
-        word = word.split("=", 1)[1]
     word = word.lstrip("/\\").rsplit("@", 1)[-1]
     host = re.split(r"[/:\\]", word, maxsplit=1)[0].lower().rstrip(".")
     if not FQDN_RE.match(host) or host.rsplit(".", 1)[1] in FILE_EXTS:
@@ -159,7 +213,7 @@ def _from_command(command: str) -> list[str]:
     found = _from_urls_and_ips(command)
     without_urls = URL_RE.sub(" ", command)
     for segment in _segments(_words(without_urls)):
-        for word in _net_tool_args(segment) or ():
+        for word in _host_candidates(_net_tool_args(segment) or []):
             host = _hostname(word)
             if host:
                 found.append(host)
@@ -265,6 +319,20 @@ def refusal(scope, target: str) -> str | None:
     return f"a faixa {target} não cabe inteira em nenhum ativo de scope.assets"
 
 
+def is_local(target: str) -> bool:
+    """Loopback, localhost ou endereço de bind: nunca é alvo de terceiro."""
+    if target == "localhost":
+        return True
+    try:
+        if "/" in target:
+            network = ipaddress.ip_network(target, strict=False)
+            return network.version == 4 and network.subnet_of(LOOPBACK_V4)
+        address = ipaddress.ip_address(target)
+    except ValueError:
+        return False
+    return address.is_loopback or address.is_unspecified
+
+
 def decide(event) -> tuple[int, str]:
     if not isinstance(event, dict):
         return ALLOW, ""
@@ -273,10 +341,14 @@ def decide(event) -> tuple[int, str]:
         return ALLOW, ""
     try:
         targets = extract_targets(event.get("tool_name"), event.get("tool_input"))
+        targets = [target for target in targets if not is_local(target)]
         if not targets:
             return ALLOW, ""
         scope = _scope_tools().load_scope(contract)
-    except (ValueError, ImportError) as exc:
+    except ImportError:
+        # Sem PyYAML não há como ler o contrato: o hook fica sem efeito em vez de travar tudo.
+        return ALLOW, ""
+    except ValueError as exc:
         return BLOCK, (
             f"scope-gate: ação bloqueada. O contrato {contract} não tem escopo utilizável: {exc}. "
             "Corrija o bloco '## Escopo e limites estruturados' antes de agir contra um alvo."

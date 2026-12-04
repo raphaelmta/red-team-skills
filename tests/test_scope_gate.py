@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -155,6 +156,98 @@ class ScopeGateHookTests(unittest.TestCase):
         result = self.run_hook({"command": "curl -s http://evil.test"}, tool_name="mcp__kali__execute_command")
         self.assertEqual(result.returncode, 2)
 
+    # --- revisão: loopback e endereços de bind são liberados ---
+
+    def test_loopback_and_bind_targets_allow_on_bash(self):
+        for command in (
+            "curl http://127.0.0.1:8080/",
+            "curl -s http://localhost:8000/x",
+            "curl http://[::1]:8080/",
+            "nc -lvnp 4444 -s 127.0.0.1",
+            "nmap -sT 127.0.0.0/8",
+            "nmap 127.0.5.0/24",
+            "python3 -m http.server 8000 --bind 0.0.0.0",
+            "socat TCP-LISTEN:9001,bind=0.0.0.0,fork TCP:127.0.0.1:22",
+            "proxychains curl http://127.8.9.1/",
+        ):
+            with self.subTest(command=command):
+                result = self.bash(command)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_loopback_and_bind_targets_allow_on_mcp(self):
+        cases = (
+            ("mcp__kali__nmap_scan", {"target": "127.0.0.1"}),
+            ("mcp__kali__nmap_scan", {"target": "localhost"}),
+            ("mcp__kali__nmap_scan", {"target": "::1"}),
+            ("mcp__kali__nmap_scan", {"target": "0.0.0.0"}),
+            ("mcp__kali__nmap_scan", {"target": "127.0.0.0/8"}),
+            ("mcp__kali__gobuster_scan", {"url": "http://[::1]:8080/"}),
+            ("mcp__kali__gobuster_scan", {"url": "http://localhost:8080/"}),
+            ("mcp__kali__execute_command", {"command": "curl http://127.0.0.1:1080"}),
+            ("mcp__kali__metasploit_run", {"module": "x", "options": {"RHOSTS": "10.0.0.5", "SRVHOST": "0.0.0.0"}}),
+        )
+        for tool_name, tool_input in cases:
+            with self.subTest(tool=tool_name, args=tool_input):
+                result = self.run_hook(tool_input, tool_name=tool_name)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_pivot_through_in_scope_host_allows(self):
+        result = self.bash("ssh -L 8080:127.0.0.1:80 user@10.0.0.5")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_loopback_does_not_cover_other_targets(self):
+        result = self.bash("ssh -L 8080:127.0.0.1:80 user@10.9.9.9")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("10.9.9.9", result.stderr)
+        self.assertNotIn("127.0.0.1", result.stderr)
+        self.assertEqual(self.bash("nmap 126.0.0.0/7").returncode, 2)
+
+    # --- revisão: valor de flag não é alvo ---
+
+    def test_flag_values_are_not_targets(self):
+        for command in (
+            "hydra -l john.doe -P rockyou.txt 10.0.0.5 ssh",
+            "crackmapexec smb 10.0.0.5 -u john.doe -p x -d corp.local",
+            "ffuf -w words.big -u http://10.0.0.5/FUZZ",
+            "curl -o out.html.bak2 http://10.0.0.5/",
+            "nmap --script=smb-vuln.ms17 10.0.0.5",
+            "nmap --script smb-vuln.ms17 10.0.0.5",
+            "curl -H 'Host: outro.vhost.test' http://10.0.0.5/",
+        ):
+            with self.subTest(command=command):
+                result = self.bash(command)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_positional_and_host_flag_hostnames_still_checked(self):
+        for command in (
+            "nmap -sV -Pn fora.empresa.test",
+            "curl -sk fora.empresa.test/login",
+            "sqlmap --url=fora.empresa.test/?id=1 --batch",
+            "mysql --host=fora.empresa.test -u root",
+            "mysql -h fora.empresa.test -u root",
+            "hydra -l john.doe -P rockyou.txt fora.empresa.test ssh",
+        ):
+            with self.subTest(command=command):
+                result = self.bash(command)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("fora.empresa.test", result.stderr)
+
+    # --- revisão: sem PyYAML o hook continua sem efeito ---
+
+    def test_missing_yaml_allows(self):
+        stub = self.root / "stub"
+        stub.mkdir()
+        (stub / "yaml.py").write_text("raise ImportError('No module named yaml')\n")
+        event = {"tool_name": "Bash", "tool_input": {"command": "curl http://evil.test"}, "cwd": str(self.eng)}
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT)],
+            input=json.dumps(event),
+            capture_output=True,
+            text=True,
+            env={**os.environ, "PYTHONPATH": str(stub)},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_malformed_event_allows(self):
         self.assertEqual(self.run_hook({}, raw="isto não é json").returncode, 0)
         self.assertEqual(self.run_hook({}, raw="[]").returncode, 0)
@@ -193,6 +286,11 @@ class ExtractTargetTests(unittest.TestCase):
 
     def test_bash_without_target(self):
         for command in (
+            "hydra -l john.doe -P rockyou.txt ssh",
+            "crackmapexec smb -u john.doe -p x -d corp.local",
+            "curl -o out.html.bak2",
+            "nmap --script=smb-vuln.ms17",
+            "ffuf -w words.big",
             "ls -la",
             "cat notes.md",
             "python3 tools/finding_check.py findings/F-001.json",
