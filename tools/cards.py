@@ -37,6 +37,12 @@ def plan_cards(signals: list[str], root: Path) -> list[dict]:
     return views
 
 
+def plan_unmatched(signals: list[str], root: Path) -> list[str]:
+    """Sinais observados que não roteiam para nenhuma skill no mapa; nenhum cartão os cobre."""
+    routing = load_map(Path(root) / "skills/routing-map.json")
+    return plan(routing, signals, [])["unmatched"]
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=PROJECT, help="raiz do catálogo (padrão: este repositório)")
@@ -50,7 +56,8 @@ def main(argv=None) -> int:
         if args.command == "view":
             result = dispatch_view(load_card(args.skill, args.root))
         else:
-            result = plan_cards(args.signals, args.root)
+            result = {"plan": plan_cards(args.signals, args.root),
+                      "unmatched": plan_unmatched(args.signals, args.root)}
     except FileNotFoundError as exc:
         print(exc, file=sys.stderr)
         return 1

@@ -100,10 +100,14 @@ class CardsTests(unittest.TestCase):
         self.assertEqual(out, "")
         self.assertIn("nao-existe", err)
 
-    def test_main_plan_prints_cards(self):
+    def test_main_plan_prints_cards_and_unmatched(self):
         code, out, _ = self.run_main("plan", "jwt-na-resposta", "sinal-novo")
         self.assertEqual(code, 0)
-        self.assertEqual(json.loads(out), [cards.dispatch_view(self.jwt)])
+        self.assertEqual(json.loads(out), {"plan": [cards.dispatch_view(self.jwt)], "unmatched": ["sinal-novo"]})
+
+    def test_plan_unmatched_surfaces_unrouted_signal(self):
+        self.assertEqual(cards.plan_unmatched(["sinal-novo", "jwt-na-resposta"], self.root), ["sinal-novo"])
+        self.assertEqual(cards.plan_unmatched(["jwt-na-resposta"], self.root), [])
 
 
 if __name__ == "__main__":

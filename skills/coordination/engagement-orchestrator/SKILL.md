@@ -41,9 +41,9 @@ Comandos e modelos de mensagem de cada passo: [despacho-e-ondas.md](despacho-e-o
 2. Leia o bloco estruturado com `load_scope`. Gate: devolveu bloco, modo paralelo; devolveu nada, modo sequencial (um executor por vez, sem repartir cota) e aviso ao operador; erro de leitura, pare e vá a `engagement-recon`.
 3. Despache o `recon-scout` com o vocabulário de `routing_map.py signals`, a cota de taxa e o caminho do fragmento. Grave os sinais devolvidos no `log.md`. Gate: sinal sem artefato não entra.
 4. Monte o plano com `cards.py plan <sinais>` a partir dos sinais gravados: ele roteia os sinais pelo mapa
-   (por baixo é `routing_map.py plan`) e devolve, uma vez por skill roteada, a visão de despacho (`dispatch_view`)
-   de cada skill — `tier`, `gates`, `recipes`, `finding`, `exit` e o ponteiro do manual, sem a prosa do `SKILL.md`.
-   Os `unmatched` (sinal sem entrada no mapa) e a fase de cada par vêm de `routing_map.py plan`, que segue por baixo.
+   (por baixo é `routing_map.py plan`) e devolve `{"plan": [...], "unmatched": [...]}` — em `plan`, uma vez por skill
+   roteada, a visão de despacho (`dispatch_view`) de cada skill — `tier`, `gates`, `recipes`, `finding`, `exit` e o
+   ponteiro do manual, sem a prosa do `SKILL.md`; em `unmatched`, os sinais sem entrada no mapa (a fase de cada par segue em `routing_map.py plan`, por baixo).
    Mostre ao operador o plano e os `unmatched`. Gate: plano vazio, nada a despachar; leve os `unmatched` ao operador e siga ao passo 12.
 5. Monte a onda: tamanho `min(max_parallel_agents, itens)`; cotas de tentativa por `split_budget(saldo, executores)`; taxa por executor `requests_per_second // executores`, no mínimo 1. Gate: se a divisão der 0, reduza a onda até cada executor ter ao menos 1.
 6. Gate de conflito: duas ações que mudam estado no mesmo host nunca na mesma onda. Item em conflito passa para a onda seguinte.
